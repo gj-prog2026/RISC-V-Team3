@@ -4,7 +4,7 @@ module sign_extend #(
 )(
     input logic [2:0] ImmSrc_D,
     /* verilator lint_off UNUSED */
-    input logic [INSTR_WIDTH-1:0] Instr_D,
+    input logic [INSTR_WIDTH-1:7] Instr_D,
     /* verilator lint_on UNUSED */
     output logic [IMM_WIDTH-1:0] ImmExt_D
 );
