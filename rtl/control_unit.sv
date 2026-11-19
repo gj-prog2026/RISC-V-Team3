@@ -5,13 +5,12 @@ module control_unit(
     output logic RegWrite_D,
     output logic [1:0] ResultSrc_D,
     output logic MemWrite_D,
-    output logic [2:0] funct3_D,
     output logic Jump_D,
     output logic Branch_D,
     output logic Jalr_D,
     output logic [3:0] ALUCtrl_D,
-    output logic ALUSrcB_D,
     output logic [1:0] ALUSrcA_D,
+    output logic ALUSrcB_D,
     output logic [2:0] ImmSrc_D
 );
 
@@ -19,7 +18,6 @@ always_comb begin
     RegWrite_D = 1'b0;
     ResultSrc_D = 2'b0;
     MemWrite_D = 1'b0;
-    funct3_D = funct3;
     Jump_D = 1'b0;
     Branch_D = 1'b0;
     Jalr_D = 1'b0;
