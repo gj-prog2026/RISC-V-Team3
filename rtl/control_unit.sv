@@ -1,6 +1,4 @@
-module control_unit #(
-    parameter INSTR_WIDTH = 32
-)(
+module control_unit(
     input logic [6:0] op,
     input logic [2:0] funct3,
     input logic funct7_5,
