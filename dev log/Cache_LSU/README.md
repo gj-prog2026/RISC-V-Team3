@@ -1,8 +1,8 @@
-# Cache and LSU Development Log
+# Cache and LSU Development Log (Bertha)
 
 [← Back to cache README](../../Cache_LSU/README.md)
 
-Direct-mapped data cache (b = 1) and LSU, by Bertha. This log is about how the design got to where it is: what I decided, what I got wrong, and how I fixed it. For the final design, ports and how to run the tests, see the [cache README](../../Cache_LSU/README.md).
+Direct-mapped data cache (b = 1) and LSU. This log is about how the design got to where it is: what I decided, what I got wrong, and how I fixed it. For the final design, ports and how to run the tests, see the [cache README](../../Cache_LSU/README.md).
 
 | Stage | Summary |
 |-------|---------|
@@ -12,7 +12,8 @@ Direct-mapped data cache (b = 1) and LSU, by Bertha. This log is about how the d
 | [4](#stage-4-fill-and-fsm) | Found that fill only wrote Data; designed the write-through FSM and stall |
 | [5](#stage-5-write-port-muxes) | Write-port muxes for store hit vs fill; completed diagram |
 | [6](#stage-6-writing-the-rtl-and-testing) | Wrote the RTL; fixed `mem_ready` reset, a write hang and the macOS build; 17/17 tests pass |
-| [7](#stage-7-lsu-testbench) | Tested the LSU on its own; fixed folder names with spaces, relative paths, a missing newline and a garbled paste; 120/120 pass |
+| [7](#stage-7-lsu-testbench) | Tested the LSU on its own; fixed folder names with spaces, relative paths, a missing newline and a garbled paste; 120/120 pass (520/520 in the latest run) |
+| [8](#stage-8-lsu--cache--memory-together) | Tested everything together through `cache_top`; fixed a file name mismatch and another missing newline; made the run scripts work on Linux too; 15/15 pass |
 
 ![Simple overview](../../images/Cache_LSU/simple_overview.png)
 
@@ -95,13 +96,35 @@ Getting it to build took longer than writing it:
 - **Verilator `-Wall` error on `lsu.sv`.** The file had no newline at the end, which `-Wall` flags (EOFNEWLINE). Added the newline.
 - **Garbled testbench.** I first made `lsu_tb.cpp` by pasting a heredoc into the terminal, and the paste messed up the file. Recreated it in VS Code instead.
 
-Directed tests: 0 fails, 120/120 passed.
+Directed tests: 0 fails, 120/120 passed. (The latest run is 520/520.)
 
 ![LSU testbench passing](../../images/Cache_LSU/lsu_tb_pass.png)
 
+## Stage 8: LSU + cache + memory together
+
+With the cache and the LSU each passing on their own, I tested them together through `cache_top` (`tb/Cache_LSU/cache_top_tb.cpp`, run with `bash run_cache_top_tb.sh`). This time the testbench drives the CPU-side signals (`alu_result`, `rs2data`, `funct3`, `rd_en`, `wr_en`) and checks `load_data`, so it covers the whole path from a store, through the cache and memory, back out of a load.
+
+I wrote 15 directed tests and worked out the expected values by hand:
+
+- `sw` then `lw` to the same address: miss first, then hit.
+- `sb` into each byte of a word, then read it back with `lw`, `lb` and `lbu` to check sign vs zero extension.
+- `sh` into both halves, then `lw`, `lh` and `lhu`.
+- `sb` to a word that's already in the cache, to check a store hit only changes one byte.
+- `0x400` and `0x500` map to the same set, so loading one evicts the other (conflict miss).
+
+**Errors**
+
+- **Script couldn't find the testbench.** I'd named the file `cache_top_tb.cpp` but the run script was looking for `tb_cache_top.cpp`. Made the names match.
+- **Another missing newline.** Same `-Wall` EOFNEWLINE error as in stage 7, this time on a different `.sv` file.
+
+I also wrapped the macOS compiler fix in the run scripts in `if [[ "$(uname)" == "Darwin" ]]`, so teammates on Linux can run the same scripts without it breaking their build.
+
+All 15 pass.
+
+![cache_top testbench passing](../../images/Cache_LSU/cache_top_tb_pass.png)
+
 ## Next
 
-- Test LSU + cache + memory together through `cache_top`.
 - Check waveforms for `stall` timing and the `mem_req` / `mem_ready` handshake.
 - Put the cache in the MEM stage and connect `stall` to the hazard unit.
 - Run the reference program with the cache in place.
