@@ -6,13 +6,13 @@ the cache only stores and returns aligned 32-bit words. When it can't answer in
 the same cycle it raises `stall` to the hazard unit.
 
 How it was designed, and the bugs found along the way, are in the
-[dev log](<../dev log/Cache and LSU/README.md>).
+[dev log](<../dev log/Cache_LSU/README.md>).
 
-![Simple overview](../images/Cache/simple_overview.png)
+![Simple overview](../images/Cache_LSU/simple_overview.png)
 
 ## Design
 
-![Direct-mapped block diagram](../images/Cache/direct_mapping_diagram.png)
+![Direct-mapped block diagram](../images/Cache_LSU/direct_mapping_diagram.png)
 
 | Parameter    | Value |
 |--------------|-------|
@@ -34,7 +34,7 @@ stall = ((state != IDLE) && !mem_ready) || (state == IDLE && ((rd_en && !hit) ||
 
 ### FSM
 
-![Direct-mapped FSM](../images/Cache/FSM_direct_mapping.png)
+![Direct-mapped FSM](../images/Cache_LSU/FSM_direct_mapping.png)
 
 | From      | Condition       | To        | Action |
 |-----------|-----------------|-----------|--------|
@@ -45,7 +45,7 @@ stall = ((state != IDLE) && !mem_ready) || (state == IDLE && ((rd_en && !hit) ||
 
 ## LSU
 
-![LSU diagram](../images/LSU/LSU_diagram_direct_2way.png)
+![LSU diagram](../images/Cache_LSU/LSU_diagram_direct_2way.png)
 
 - **Stores:** `byte_en` = mask shifted left by `addr[1:0]` (SB `0001`, SH `0011`, SW `1111`), `wr_data` = `rs2` copied into every lane.
 - **Loads:** `rd_data` shifted right by `addr[1:0] * 8`, then sign-extended (LB, LH) or zero-extended (LBU, LHU).
@@ -69,14 +69,17 @@ stall = ((state != IDLE) && !mem_ready) || (state == IDLE && ((rd_en && !hit) ||
 | `rtl/Cache/directmap/data_cache.sv`  | Cache: arrays, hit logic, FSM, `stall` |
 | `rtl/Cache/directmap/main_memory.sv` | 128 KB memory, 32-bit port, `byte_en` writes |
 | `rtl/Cache/directmap/cache_top.sv`   | LSU → cache → memory |
-| `rtl/LSU/lsu.sv`                     | Load/store unit |
-| `tb/cache/dm_cache_tb.cpp`, `tb/cache/dm_cache_tb_top.sv` | Cache + memory testbench |
-| `tb/cache/tb_cache_top.cpp`          | LSU + cache + memory testbench |
-| `tb/lsu/tb_lsu.cpp`                  | LSU testbench |
-| `run_dm_cache_tb.sh`                 | Build and run the cache testbench |
+| `rtl/Cache/directmap/lsu.sv`         | Load/store unit |
+| `tb/Cache_LSU/dm_cache_tb.cpp`, `tb/Cache_LSU/dm_cache_tb_top.sv` | Cache + memory testbench |
+| `tb/Cache_LSU/lsu_tb.cpp`            | LSU testbench |
+| `run_dm_cache_tb.sh`, `run_lsu_tb.sh` | Build and run the testbenches (from the repo root) |
 | `*.pdf`, `make_*.py`                 | Diagrams and the scripts that make them (incl. 2-way, 4-word and LRU) |
 
 ## Testing
+
+Run from the repo root.
+
+**Cache + memory** (no LSU):
 
 ```
 bash run_dm_cache_tb.sh
@@ -84,13 +87,24 @@ bash run_dm_cache_tb.sh
 
 Checks data and stall cycles for read miss/hit, write hit/miss (no allocate),
 conflict miss, `sb` / `sh` byte writes, reset, and 10,000 random loads/stores
-against a C++ copy of memory. All 17 pass. The LSU and `cache_top` testbenches
-pass too.
+against a C++ copy of memory. All 17 pass.
 
-![Testbench passing](../images/Cache/dm_cache_tb_pass.png)
+![Cache testbench passing](../images/Cache_LSU/dm_cache_tb_pass.png)
 
-macOS with conda Verilator: the run script uses
-`-MAKEFLAGS "CXX=/usr/bin/clang++ LINK=/usr/bin/clang++"` and sets `SDKROOT`.
+**LSU** (on its own):
+
+```
+bash run_lsu_tb.sh
+```
+
+Directed tests of loads and stores (`lb` / `lh` / `lw` / `lbu` / `lhu` /
+`sb` / `sh` / `sw`), checking `byte_en`, `wr_data` and `load_data`. 0 directed
+fails, 120/120 pass.
+
+![LSU testbench passing](../images/Cache_LSU/lsu_tb_pass.png)
+
+macOS with conda Verilator: both run scripts use `$PWD/` paths,
+`-MAKEFLAGS "CXX=/usr/bin/clang++ LINK=/usr/bin/clang++"` and set `SDKROOT`.
 
 ## Status
 
@@ -99,7 +113,9 @@ macOS with conda Verilator: the run script uses
 | Diagrams (direct-mapped, 2-way, 4-word, LSU) | ✅ Done |
 | Direct-mapped RTL, `main_memory`, `cache_top` | ✅ Done |
 | LSU RTL | ✅ Done |
-| Testbenches (cache, LSU, `cache_top`) | ✅ Done |
+| Cache + memory testbench | ✅ Done |
+| LSU testbench | ✅ Done |
+| `cache_top` testbench (LSU + cache + memory together) | ⬜ To do |
 | Check waveforms for `stall` and the `mem_req` / `mem_ready` handshake | ⬜ To do |
 | Connect to the pipeline MEM stage and hazard unit, run the reference program | ⬜ To do |
 | 2-way set associative (one LRU bit per set), then 4-word blocks, then compare hit rates | ⬜ To do |
