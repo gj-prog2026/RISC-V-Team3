@@ -17,7 +17,9 @@ This log covers the core RV32I datapath: how we planned it, which modules exist,
 
 ## Stage 1: Planning the pipeline
 
-![Full pipelined processor without hazard unit](images/full_pipelined_processor_without_hazard_unit.JPG)
+<a href="images/full_pipelined_processor_without_hazard_unit.JPG"><img src="images/full_pipelined_processor_without_hazard_unit.JPG" alt="Full pipelined processor without hazard unit" width="100%"></a>
+
+*Click the diagram to open it at full size.*
 
 We drew the datapath one stage at a time, then joined the stages into the full pipeline above. Every signal has a suffix for the stage it belongs to (`_F`, `_D`, `_E`, `_M`, `_W`), so it's clear which pipeline register (`F/D`, `D/E`, `E/M`, `M/W`) each wire passes through.
 
@@ -25,7 +27,7 @@ This version has **no hazard unit**. The forwarding muxes and the stall/flush si
 
 ### Fetch
 
-![Fetch stage](images/fetch_stage.JPG)
+<a href="images/fetch_stage.JPG"><img src="images/fetch_stage.JPG" alt="Fetch stage" align="right" width="300"></a>
 
 - `pc_mux` chooses the next PC, selected by `PCSrc` (from branch logic in Execute):
 
@@ -40,9 +42,11 @@ This version has **no hazard unit**. The forwarding muxes and the stall/flush si
 - `PC_F` goes to the instruction memory (giving `Instr_F`) and to the `+4` adder (giving `PCPlus4_F`).
 - The branch and jump targets are not computed in Fetch. `PCTarget` and `JalrTarget` are computed in Execute and come back to the PC mux. (The Fetch diagram labels them `PCTarget_F` / `JalrTarget_F` and the select line `PCSrc_F`, but they are the same signals as `PCTarget_E`, `JalrTarget_E` and `PCSrc_E`.)
 
+<br clear="right">
+
 ### Decode
 
-![Decode stage](images/decode_stage.JPG)
+<a href="images/decode_stage.JPG"><img src="images/decode_stage.JPG" alt="Decode stage" align="right" width="260"></a>
 
 `Instr_D` is split into fields:
 
@@ -62,9 +66,11 @@ The register file has two read ports (`addr1` → `RD1_D`, `addr2` → `RD2_D`) 
 
 Control unit outputs: `RegWrite_D`, `ResultSrc_D`, `MemWrite_D`, `Jump_D`, `Branch_D`, `Jalr_D`, `ALUCtrl_D`, `ALUSrcA_D`, `ALUSrcB_D`, `ImmSrc_D`.
 
+<br clear="right">
+
 ### Execute
 
-![Execute stage](images/execute_stage.JPG)
+<a href="images/execute_stage.JPG"><img src="images/execute_stage.JPG" alt="Execute stage" align="right" width="280"></a>
 
 - **Forwarding muxes** (highlighted in yellow, controlled by the hazard unit) sit in front of the ALU on both sides. Each picks between `RD_E` (`00`), `Result_W` (`01`) and `ALUResult_M` (`10`). These are **added later, together with the hazard unit**. Until then, `RD1_E` / `RD2_E` go straight to the `ALUSrcA` / `ALUSrcB` muxes.
 - **`ALUSrcA` mux**:
@@ -81,6 +87,8 @@ Control unit outputs: `RegWrite_D`, `ResultSrc_D`, `MemWrite_D`, `Jump_D`, `Bran
 - **`PCTarget_E = PC_E + ImmExt_E`** comes from a separate adder and goes to the PC mux (`jal`, branches).
 - **`JalrTarget_E = {ALUResult_E[31:1], 1'b0}`**: the ALU computes `rs1 + imm`, and bit 0 is cleared because `jalr` targets must be even. This also goes to the PC mux.
 - `Rd_E`, `Rs1_E`, `Rs2_E` and `PCPlus4_E` pass straight through to the next stage.
+
+<br clear="right">
 
 #### Design decision: branches compare using flags
 
@@ -99,7 +107,7 @@ One subtractor handles every comparison, and the control unit doesn't need to kn
 
 ### Memory
 
-![Memory stage](images/memory_stage.JPG)
+<a href="images/memory_stage.JPG"><img src="images/memory_stage.JPG" alt="Memory stage" align="right" width="300"></a>
 
 - `data_mem` is word-addressed: `ALUResult_M[31:2]` picks the row (the 32-bit word).
 - The **store unit** decides which bytes get written. It takes `WriteData_M`, `funct3_M`, `MemWrite_M` and `ALUResult_M[1:0]` (the byte offset), and outputs:
@@ -110,9 +118,11 @@ One subtractor handles every comparison, and the control unit doesn't need to kn
 
 This is a plain data memory. The direct-mapped cache + LSU in `rtl/Cache/directmap/` ([cache README](../../Cache_LSU/README.md)) is meant to replace it once the core works.
 
+<br clear="right">
+
 ### Writeback
 
-![Writeback stage](images/writeback_stage.JPG)
+<a href="images/writeback_stage.JPG"><img src="images/writeback_stage.JPG" alt="Writeback stage" align="right" width="260"></a>
 
 - **Load extend** takes `ReadData_W` and outputs `LoadData_W`. It selects the right byte or halfword and sign- or zero-extends it, for `lb` / `lh` / `lbu` / `lhu` / `lw`.
 - The **result mux** (2-bit `ResultSrc_W`) selects `Result_W`:
@@ -126,11 +136,15 @@ This is a plain data memory. The direct-mapped cache + LSU in `rtl/Cache/directm
 - `Result_W` goes to the register file's `WD3` port. It also goes back to the forwarding muxes in Execute.
 - `RegWrite_W` and `Rd_W` go to the register file (`WEN3`, `addr3`) and to the hazard unit.
 
+<br clear="right">
+
 ---
 
 ## Stage 2: Result mux design choice
 
-![Result mux design choice](images/result_mux_design_choice.JPG)
+<p align="center">
+  <a href="images/result_mux_design_choice.JPG"><img src="images/result_mux_design_choice.JPG" alt="Result mux design choice" width="550"></a>
+</p>
 
 `lui` (`rd = imm << 12`) and `auipc` (`rd = PC + (imm << 12)`) can be done in two ways:
 
