@@ -8,8 +8,8 @@ class TestSignExtend : public ::testing::Test {
 public:
     void set(uint32_t instr, uint8_t immsrc) {
         // because the value here starts at bit 0 but the module requires starting at bit 7
-        top->Instr_D = instr >> 7;
-        top->ImmSrc_D = immsrc;
+        top->Instr = instr >> 7;
+        top->ImmSrc = immsrc;
         top->eval();
     }
 
