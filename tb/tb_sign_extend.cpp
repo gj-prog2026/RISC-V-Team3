@@ -14,7 +14,7 @@ public:
     }
 
     uint32_t immext_val(void){
-        return top->ImmExt_D;
+        return top->ImmExt;
     }
 };
 
