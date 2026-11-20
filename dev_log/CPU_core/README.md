@@ -46,7 +46,7 @@ This version has **no hazard unit**. The forwarding muxes and the stall/flush si
 
 ### Decode
 
-<a href="images/decode_stage.JPG"><img src="images/decode_stage.JPG" alt="Decode stage" align="right" width="260"></a>
+<a href="images/decode_stage.JPG"><img src="images/decode_stage.JPG" alt="Decode stage" align="right" width="240"></a>
 
 `Instr_D` is split into fields:
 
