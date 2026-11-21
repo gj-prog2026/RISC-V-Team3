@@ -3,7 +3,7 @@ set -e
 cd "$(dirname "$0")"
 
 RTL="$PWD/rtl/Cache/directmap"
-TB="$PWD/tb/Cache_LSU"
+TB="$PWD/tb/Cache_LSU/directmap"
 
 EXTRA=()
 if [ "$(uname)" == "Darwin" ]; then
