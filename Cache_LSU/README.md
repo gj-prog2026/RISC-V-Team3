@@ -4,7 +4,7 @@ Data cache for the MEM stage, built in three versions with the same total size
 (64 words) so their hit rates can be compared:
 
 1. **Direct-mapped, b = 1**: done and tested.
-2. **2-way set associative, b = 1** (one LRU bit per set): RTL done, testing to do.
+2. **2-way set associative, b = 1** (one LRU bit per set): done and tested.
 3. **2-way set associative, 4-word blocks**: RTL done, testing to do.
 
 All three are write-through and no-write-allocate. A load/store unit (LSU) in
@@ -28,7 +28,7 @@ How it was designed, and the bugs found along the way, are in the
 | Word in block | none | none | `[3:2]` |
 | Replacement | none | 1 LRU bit per set | 1 LRU bit per set |
 | Read miss | 1 memory access | 1 memory access | 4 memory accesses (one per word) |
-| RTL | `rtl/Cache/directmap/` | `rtl/twoway/` (`tw_*`) | `rtl/twoway_fourblock/` (`tw4_*`) |
+| RTL | `rtl/Cache/directmap/` | `rtl/Cache/twoway/` (`tw_*`) | `rtl/Cache/twoway_fourblock/` (`tw4_*`) |
 
 ## Direct-mapped cache (b = 1)
 
@@ -139,11 +139,13 @@ fill_done = 4th word written           // V, Tag and LRU set here
 | `rtl/Cache/directmap/main_memory.sv` | 128 KB memory, 32-bit port, `byte_en` writes |
 | `rtl/Cache/directmap/cache_top.sv`   | LSU → cache → memory |
 | `rtl/Cache/directmap/lsu.sv`         | Load/store unit |
-| `rtl/twoway/tw_data_cache.sv`, `tw_main_memory.sv`, `tw_lsu.sv`, `tw_cache_top.sv` | 2-way (b = 1) versions |
-| `rtl/twoway_fourblock/tw4_*.sv`      | 2-way, 4-word block versions |
-| `tb/Cache_LSU/dm_cache_tb.cpp`, `dm_cache_tb_top.sv` | Direct-mapped cache + memory testbench |
+| `rtl/Cache/twoway/tw_data_cache.sv`, `tw_main_memory.sv`, `tw_lsu.sv`, `tw_cache_top.sv` | 2-way (b = 1) versions |
+| `rtl/Cache/twoway_fourblock/tw4_*.sv` | 2-way, 4-word block versions |
+| `tb/Cache_LSU/directmap/dm_cache_tb.cpp`, `dm_cache_tb_top.sv` | Direct-mapped cache + memory testbench |
 | `tb/Cache_LSU/lsu_tb.cpp`            | LSU testbench |
-| `tb/Cache_LSU/cache_top_tb.cpp`      | Direct-mapped LSU + cache + memory testbench |
+| `tb/Cache_LSU/directmap/cache_top_tb.cpp` | Direct-mapped LSU + cache + memory testbench |
+| `tb/Cache_LSU/twoway/tw_cache_tb.cpp`, `tw_cache_tb_top.sv` | 2-way cache + memory testbench |
+| `tb/Cache_LSU/twoway/tw_cache_top_tb.cpp` | 2-way LSU + cache + memory testbench |
 | `run_*.sh`                           | Build and run each testbench (from the repo root) |
 | `*.pdf`, `make_*.py`                 | Diagrams and the scripts that make them |
 
@@ -183,14 +185,45 @@ fails, 520/520 pass.
 bash run_cache_top_tb.sh
 ```
 
-15 directed tests with hand-worked expected values: `sw` / `lw` miss then hit,
+15 directed tests: `sw` / `lw` miss then hit,
 `sb` into each byte then `lw` / `lb` / `lbu`, `sh` into both halves then
 `lw` / `lh` / `lhu`, `sb` to a line that's already cached, and a same-set
 conflict (`0x400` / `0x500`). All 15 pass.
 
 ![cache_top testbench passing](../images/Cache_LSU/dm_cache/cache_top_tb_pass.png)
 
-### 2-way (b = 1) and 2-way, 4-word blocks
+### 2-way (b = 1)
+
+**Cache + memory** (no LSU):
+
+```
+bash run_tw_cache_tb.sh
+```
+
+Checks stall timing, store miss (no write-allocate), cold miss then hit, two
+tags in the same set both staying cached, LRU eviction, store hits with byte
+enables in each way (without touching the other way), a store hit updating LRU,
+a store miss not disturbing the set, and reset. Then a random test against a
+reference model of a 2-way LRU cache: 0 data mismatches and 0 hit/miss
+mismatches. 0 failed.
+
+![2-way cache testbench passing](../images/Cache_LSU/tw_cache/tw_cache_tb_pass.png)
+
+**LSU + cache + memory** (through `tw_cache_top`):
+
+```
+bash run_tw_cache_top_tb.sh
+```
+
+`sw` / `lw` miss then hit, `sb` into every byte then `lb` / `lbu`, `sh` into
+both halves then `lh` / `lhu`, `sb` / `sh` only writing their own bytes,
+sub-word loads and stores on both ways of one set (with an eviction, and the
+write-through data still in memory afterwards), then a random test of every
+load/store type against a byte model. All tests pass.
+
+![2-way cache_top testbench passing](../images/Cache_LSU/tw_cache/tw_cache_top_tb_pass.png)
+
+### 2-way, 4-word blocks
 
 To do.
 
@@ -209,7 +242,7 @@ this is inside an `uname` = `Darwin` check, so the same scripts work on Linux.
 | LSU RTL + testbench | ✅ Done |
 | 2-way (b = 1) RTL with LRU | ✅ Done |
 | 2-way, 4-word blocks RTL | ✅ Done |
-| 2-way (b = 1) testing | ⬜ To do |
+| 2-way (b = 1) testing (cache + memory, and through `tw_cache_top`) | ✅ Done |
 | 2-way, 4-word blocks testing | ⬜ To do |
 | Check waveforms for `stall` and the `mem_req` / `mem_ready` handshake | ⬜ To do |
 | Compare hit rates of the three designs | ⬜ To do |
