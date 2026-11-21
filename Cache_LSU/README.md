@@ -6,7 +6,7 @@ the cache only stores and returns aligned 32-bit words. When it can't answer in
 the same cycle it raises `stall` to the hazard unit.
 
 How it was designed, and the bugs found along the way, are in the
-[dev log](<../dev log/Cache_LSU/README.md>).
+[dev log](<../dev_log/Cache_LSU/README.md>).
 
 ![Simple overview](../images/Cache_LSU/simple_overview.png)
 
