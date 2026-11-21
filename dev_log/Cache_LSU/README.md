@@ -2,7 +2,7 @@
 
 [← Back to cache README](../../Cache_LSU/README.md)
 
-Direct-mapped data cache (b = 1) and LSU. This log is about how the design got to where it is: what I decided, what I got wrong, and how I fixed it. For the final design, ports and how to run the tests, see the [cache README](../../Cache_LSU/README.md).
+Data cache (direct-mapped, then 2-way) and LSU. This log is about how the design got to where it is: what I decided, what I got wrong, and how I fixed it. For the final design, ports and how to run the tests, see the [cache README](../../Cache_LSU/README.md).
 
 | Stage | Summary |
 |-------|---------|
@@ -14,6 +14,8 @@ Direct-mapped data cache (b = 1) and LSU. This log is about how the design got t
 | [6](#stage-6-writing-the-rtl-and-testing) | Wrote the RTL; fixed `mem_ready` reset, a write hang and the macOS build; 17/17 tests pass |
 | [7](#stage-7-lsu-testbench) | Tested the LSU on its own; fixed folder names with spaces, relative paths, a missing newline and a garbled paste; 120/120 pass (520/520 in the latest run) |
 | [8](#stage-8-lsu--cache--memory-together) | Tested everything together through `cache_top`; fixed a file name mismatch and another missing newline; made the run scripts work on Linux too; 15/15 pass |
+| [9](#stage-9-2-way-set-associative-b--1) | 2-way cache with one LRU bit per set; cleaned up leftover direct-mapped names and file/module name mismatches; testing to do |
+| [10](#stage-10-2-way-with-4-word-blocks) | 2-way with 4-word blocks: word-by-word refill with a counter; testing to do |
 
 ![Simple overview](../../images/Cache_LSU/simple_overview.png)
 
@@ -38,7 +40,7 @@ For the first diagram I worked out the address split (64 sets → 6 set bits, 4 
 
 At first I drew separate blocks for loads and stores. Then I realised one LSU sitting between the CPU and the cache can do both: on the way in it builds `byte_en` and lines up the store data, and on the way out it shifts and extends the loaded word. That way the cache only deals with whole aligned words, and all the byte/halfword logic is in one place.
 
-![LSU diagram](../../images/Cache_LSU/LSU_diagram_direct_2way.png)
+![LSU diagram](../../images/Cache_LSU/lsu_diagram_direct_2way.png)
 
 ## Stage 4: Fill and FSM
 
@@ -46,7 +48,7 @@ At first I drew separate blocks for loads and stores. Then I realised one LSU si
 
 I chose write-through, no-write-allocate, because then there's no dirty bit and no write-back on eviction, which keeps the FSM to three states (IDLE / READ_MISS / WRITE).
 
-![Direct-mapped FSM](../../images/Cache_LSU/FSM_direct_mapping.png)
+![Direct-mapped FSM](../../images/Cache_LSU/dm_cache/fsm_direct_mapping.png)
 
 For stall, my first version was:
 
@@ -62,7 +64,7 @@ I also realised the FSM needs the full `address[31:0]` (= `alu_result`) to drive
 
 Two things can write the arrays, a store hit and a fill, so the write port needs a mux on the data and on `byte_en`, both selected by `fill`. A fill always writes all 4 bytes; a store hit uses the LSU's `byte_en`. I drew this as a separate detail (`write_port_mux.pdf`) so the main diagram stays readable.
 
-![Direct-mapped cache, b = 1](../../images/Cache_LSU/direct_mapping_diagram.png)
+![Direct-mapped cache, b = 1](../../images/Cache_LSU/dm_cache/direct_mapping_diagram.png)
 
 One thing missing from the diagram at this point: the LSU's `wr_data` and `byte_en` also need to go to the FSM, because on a write-through they become `mem_wdata` and `mem_byte_en`.
 
@@ -83,7 +85,7 @@ Two changes from the diagram while writing it:
 
 **Testing.** I tested the cache and memory on their own first (no LSU), checking both the data and how many cycles it stalls, so a wrong stall shows up even when the data is right. All 17 checks pass.
 
-![Testbench passing](../../images/Cache_LSU/dm_cache_tb_pass.png)
+![Testbench passing](../../images/Cache_LSU/dm_cache/dm_cache_tb_pass.png)
 
 ## Stage 7: LSU testbench
 
@@ -121,11 +123,56 @@ I also wrapped the macOS compiler fix in the run scripts in `if [[ "$(uname)" ==
 
 All 15 pass.
 
-![cache_top testbench passing](../../images/Cache_LSU/cache_top_tb_pass.png)
+![cache_top testbench passing](../../images/Cache_LSU/dm_cache/cache_top_tb_pass.png)
+
+## Stage 9: 2-way set associative (b = 1)
+
+Next I made the cache 2-way to cut conflict misses. To keep the comparison with direct-mapped fair I kept the same total size, 64 words: 32 sets × 2 ways. With one fewer set bit, the tag grows by one bit to `[31:7]` (25 b) and the set is `[6:2]` (5 b).
+
+![2-way block diagram](../../images/Cache_LSU/tw_cache/two_way_diagram.png)
+
+What changed and what didn't:
+
+- **Same:** the LSU, main memory and the FSM (IDLE / READ_MISS / WRITE). `tw_cache_top` only swaps module names.
+- **Two of everything in the cache:** two V / Tag / Data arrays, two comparators giving `hit0` and `hit1`, `hit = hit0 | hit1`, and a mux on `rd_data` picked by `hit_way = hit1`.
+- **One LRU bit per set**, pointing at the way to replace next, so `victim = lru_q[set]`.
+
+![LRU diagram](../../images/Cache_LSU/lru_diagram_2ways.png)
+
+For the LRU I worked out when it should change: only on a hit or when a fill finishes (`lru_we = hit | fill_done`). After a fill the other way becomes LRU (`~victim`); after a hit, the way that wasn't used becomes LRU (`~hit_way`). A fill writes into the victim way and a store hit writes into the hit way. I gated the store hit with `state == IDLE` so a store doesn't write the array twice (once when it's seen, again while waiting in WRITE).
+
+I put everything in `rtl/twoway/` and gave every file and module a `tw_` prefix (`tw_data_cache`, `tw_main_memory`, `tw_lsu`, `tw_cache_top`) so they don't clash with the direct-mapped ones.
+
+**Errors**
+
+- **Leftovers from the direct-mapped version.** I copied `data_cache.sv` and missed some old names: `valid` / `tag` / `data` instead of the per-way arrays, a reset loop still going to 64, `addr_tag` still 24 bits and assigned twice, `rd` instead of `rd_en`, and `rd_data` not going through the way mux. Went through the file line by line and fixed each one.
+- **File name vs module name.** Verilator expects them to match. `tw_main_memory.sv` still declared `main_memory`, and the testbench wrapper still instantiated `main_memory`. Renamed both.
+**Testing:** to do.
+
+## Stage 10: 2-way with 4-word blocks
+
+The last version uses 4-word blocks for spatial locality. Still 64 words in total, so 8 sets × 2 ways × 4 words. The address becomes tag `[31:7]`, set `[6:4]`, word `[3:2]`.
+
+![2-way, 4-word block diagram](../../images/Cache_LSU/tw4_cache/two_way_four_block_diagram.png)
+
+I kept main memory's 32-bit port instead of going back to the old 128-bit one, so a miss has to fetch the block one word at a time. A counter `cnt` goes 0 to 3 and builds the address:
+
+```
+mem_addr = {addr[31:4], cnt, 2'b00}
+```
+
+V, Tag and the LRU bit are only set on the 4th word (`fill_done`), and `stall` stays high until then, so the CPU never sees half a block. The LRU logic is the same as for b = 1.
+
+![2-way, 4-word FSM](../../images/Cache_LSU/tw4_cache/fsm_twoway4.png)
+
+The RTL is in `rtl/twoway_fourblock/` (`tw4_` prefix).
+
+**Testing:** to do.
 
 ## Next
 
+- Test the 2-way cache (b = 1), then the 4-word-block version.
+- Compare hit rates of the three designs.
 - Check waveforms for `stall` timing and the `mem_req` / `mem_ready` handshake.
 - Put the cache in the MEM stage and connect `stall` to the hazard unit.
 - Run the reference program with the cache in place.
-- 2-way set associative with one LRU bit per set, then 4-word blocks.
