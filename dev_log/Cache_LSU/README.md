@@ -14,7 +14,7 @@ Data cache (direct-mapped, then 2-way) and LSU. This log is about how the design
 | [6](#stage-6-writing-the-rtl-and-testing) | Wrote the RTL; fixed `mem_ready` reset, a write hang and the macOS build; 17/17 tests pass |
 | [7](#stage-7-lsu-testbench) | Tested the LSU on its own; fixed folder names with spaces, relative paths, a missing newline and a garbled paste; 120/120 pass (520/520 in the latest run) |
 | [8](#stage-8-lsu--cache--memory-together) | Tested everything together through `cache_top`; fixed a file name mismatch and another missing newline; made the run scripts work on Linux too; 15/15 pass |
-| [9](#stage-9-2-way-set-associative-b--1) | 2-way cache with one LRU bit per set; cleaned up leftover direct-mapped names and file/module name mismatches; testing to do |
+| [9](#stage-9-2-way-set-associative-b--1) | 2-way cache with one LRU bit per set; cleaned up leftover direct-mapped names and file/module name mismatches; moved to the team repo; both tests pass |
 | [10](#stage-10-2-way-with-4-word-blocks) | 2-way with 4-word blocks: word-by-word refill with a counter; testing to do |
 
 ![Simple overview](../../images/Cache_LSU/simple_overview.png)
@@ -89,9 +89,9 @@ Two changes from the diagram while writing it:
 
 ## Stage 7: LSU testbench
 
-Before putting the LSU and cache together, I tested the LSU on its own (`tb/Cache_LSU/lsu_tb.cpp`, run with `bash run_lsu_tb.sh`). It's purely combinational, so the testbench just sets `alu_result`, `rs2data`, `funct3` and `rd_data` and checks `byte_en`, `wr_data` and `load_data` for the different load and store types. That way if something breaks later in `cache_top`, I know it's not the byte shifting or sign extension.
+Before putting the LSU and cache together, I tested the LSU on its own (`tb/Cache_LSU/lsu_tb.cpp`, run with `bash run_lsu_tb.sh`). It's combinational, so the testbench sets `alu_result`, `rs2data`, `funct3` and `rd_data` and checks `byte_en`, `wr_data` and `load_data` for the different load and store types. That way if something breaks later in `cache_top`, I know it's not the byte shifting or sign extension.
 
-Getting it to build took longer than writing it:
+Build problems:
 
 - **`make` can't handle spaces in folder names.** My folders were called things like `Cache and LSU`, and the Verilator-generated makefile split the paths at the spaces. Renamed them all to `Cache_LSU` (`images/`, `tb/` and `dev log/`).
 - **Relative paths failed.** `make` runs inside `obj_dir`, so paths like `rtl/...` didn't point anywhere from there. Fixed by using `$PWD/` in front of every path in the run script.
@@ -104,9 +104,9 @@ Directed tests: 0 fails, 120/120 passed. (The latest run is 520/520.)
 
 ## Stage 8: LSU + cache + memory together
 
-With the cache and the LSU each passing on their own, I tested them together through `cache_top` (`tb/Cache_LSU/cache_top_tb.cpp`, run with `bash run_cache_top_tb.sh`). This time the testbench drives the CPU-side signals (`alu_result`, `rs2data`, `funct3`, `rd_en`, `wr_en`) and checks `load_data`, so it covers the whole path from a store, through the cache and memory, back out of a load.
+With the cache and the LSU each passing on their own, I tested them together through `cache_top` (`tb/Cache_LSU/directmap/cache_top_tb.cpp`, run with `bash run_cache_top_tb.sh`). This time the testbench drives the CPU-side signals (`alu_result`, `rs2data`, `funct3`, `rd_en`, `wr_en`) and checks `load_data`, so it covers the whole path from a store, through the cache and memory, back out of a load.
 
-I wrote 15 directed tests and worked out the expected values by hand:
+15 directed tests:
 
 - `sw` then `lw` to the same address: miss first, then hit.
 - `sb` into each byte of a word, then read it back with `lw`, `lb` and `lbu` to check sign vs zero extension.
@@ -139,15 +139,33 @@ What changed and what didn't:
 
 ![LRU diagram](../../images/Cache_LSU/lru_diagram_2ways.png)
 
-For the LRU I worked out when it should change: only on a hit or when a fill finishes (`lru_we = hit | fill_done`). After a fill the other way becomes LRU (`~victim`); after a hit, the way that wasn't used becomes LRU (`~hit_way`). A fill writes into the victim way and a store hit writes into the hit way. I gated the store hit with `state == IDLE` so a store doesn't write the array twice (once when it's seen, again while waiting in WRITE).
+The LRU bit only changes on a hit or when a fill finishes (`lru_we = hit | fill_done`). After a fill the other way becomes LRU (`~victim`); after a hit, the way that wasn't used becomes LRU (`~hit_way`). A fill writes into the victim way and a store hit writes into the hit way. I gated the store hit with `state == IDLE` so a store doesn't write the array twice (once when it's seen, again while waiting in WRITE).
 
-I put everything in `rtl/twoway/` and gave every file and module a `tw_` prefix (`tw_data_cache`, `tw_main_memory`, `tw_lsu`, `tw_cache_top`) so they don't clash with the direct-mapped ones.
+I put everything in `rtl/Cache/twoway/` and gave every file and module a `tw_` prefix (`tw_data_cache`, `tw_main_memory`, `tw_lsu`, `tw_cache_top`) so they don't clash with the direct-mapped ones.
 
 **Errors**
 
-- **Leftovers from the direct-mapped version.** I copied `data_cache.sv` and missed some old names: `valid` / `tag` / `data` instead of the per-way arrays, a reset loop still going to 64, `addr_tag` still 24 bits and assigned twice, `rd` instead of `rd_en`, and `rd_data` not going through the way mux. Went through the file line by line and fixed each one.
+- **Leftovers from the direct-mapped version.** I copied `data_cache.sv` and missed some old names: `valid` / `tag` / `data` instead of the per-way arrays, a reset loop still going to 64, `addr_tag` still 24 bits and assigned twice, `rd` instead of `rd_en`, and `rd_data` not going through the way mux. Fixed each one.
 - **File name vs module name.** Verilator expects them to match. `tw_main_memory.sv` still declared `main_memory`, and the testbench wrapper still instantiated `main_memory`. Renamed both.
-**Testing:** to do.
+**Testing.** Same order as direct-mapped: cache + memory first, then everything through `tw_cache_top`. The tests in `tb/Cache_LSU/twoway/` focus on what's new in 2-way:
+
+- two tags in the same set both staying cached (which would evict each other in direct-mapped),
+- LRU eviction picking the right way, and a store hit counting as a use,
+- store hits in one way not touching the other way,
+- a random test against a reference model of a 2-way LRU cache, checking both the data and whether each access hit or missed.
+
+The `tw_cache_top` test then runs every load/store type on both ways of one set, and a random test against a byte model.
+
+Moving the files into the team repo broke the build at first:
+
+- **Run-script paths.** I moved the direct-mapped testbenches into `tb/Cache_LSU/directmap/` and the 2-way ones into `tb/Cache_LSU/twoway/`, so the paths in the run scripts were wrong. Updated every script.
+- **Stale `obj_dir`.** Even with the scripts fixed, the build still looked for the old `tb/cache/` path, because the generated makefiles in `obj_dir` still had it. Fixed with `rm -rf obj_dir` and a clean rebuild.
+
+Both pass on my Mac: the cache test with 0 failed (0 data and 0 hit/miss mismatches in the random test), and `tw_cache_top` with all tests passed.
+
+![2-way cache testbench passing](../../images/Cache_LSU/tw_cache/tw_cache_tb_pass.png)
+
+![2-way cache_top testbench passing](../../images/Cache_LSU/tw_cache/tw_cache_top_tb_pass.png)
 
 ## Stage 10: 2-way with 4-word blocks
 
@@ -165,13 +183,13 @@ V, Tag and the LRU bit are only set on the 4th word (`fill_done`), and `stall` s
 
 ![2-way, 4-word FSM](../../images/Cache_LSU/tw4_cache/fsm_twoway4.png)
 
-The RTL is in `rtl/twoway_fourblock/` (`tw4_` prefix).
+The RTL is in `rtl/Cache/twoway_fourblock/` (`tw4_` prefix).
 
 **Testing:** to do.
 
 ## Next
 
-- Test the 2-way cache (b = 1), then the 4-word-block version.
+- Test the 4-word-block version.
 - Compare hit rates of the three designs.
 - Check waveforms for `stall` timing and the `mem_req` / `mem_ready` handshake.
 - Put the cache in the MEM stage and connect `stall` to the hazard unit.
