@@ -5,7 +5,7 @@ Data cache for the MEM stage, built in three versions with the same total size
 
 1. **Direct-mapped, b = 1**: done and tested.
 2. **2-way set associative, b = 1** (one LRU bit per set): done and tested.
-3. **2-way set associative, 4-word blocks**: RTL done, testing to do.
+3. **2-way set associative, 4-word blocks**: done and tested.
 
 All three are write-through and no-write-allocate. A load/store unit (LSU) in
 front of the cache handles all byte/halfword work, so the cache only stores and
@@ -28,7 +28,7 @@ How it was designed, and the bugs found along the way, are in the
 | Word in block | none | none | `[3:2]` |
 | Replacement | none | 1 LRU bit per set | 1 LRU bit per set |
 | Read miss | 1 memory access | 1 memory access | 4 memory accesses (one per word) |
-| RTL | `rtl/Cache/directmap/` | `rtl/Cache/twoway/` (`tw_*`) | `rtl/Cache/twoway_fourblock/` (`tw4_*`) |
+| RTL | `rtl/Cache/directmap/` | `rtl/Cache/twoway/` (`tw_*`) | `rtl/Cache/twoway4/` (`tw4_*`) |
 
 ## Direct-mapped cache (b = 1)
 
@@ -108,7 +108,8 @@ mem_addr  = {addr[31:4], cnt, 2'b00}   // cnt = 0..3
 fill_done = 4th word written           // V, Tag and LRU set here
 ```
 
-`stall` stays high until `fill_done`. The LRU logic is the same as for b = 1.
+`stall` stays high until `fill_done`, so a read miss stalls 9 cycles. The LRU
+logic is the same as for b = 1.
 
 ![2-way, 4-word FSM](../images/Cache_LSU/tw4_cache/fsm_twoway4.png)
 
@@ -140,12 +141,14 @@ fill_done = 4th word written           // V, Tag and LRU set here
 | `rtl/Cache/directmap/cache_top.sv`   | LSU → cache → memory |
 | `rtl/Cache/directmap/lsu.sv`         | Load/store unit |
 | `rtl/Cache/twoway/tw_data_cache.sv`, `tw_main_memory.sv`, `tw_lsu.sv`, `tw_cache_top.sv` | 2-way (b = 1) versions |
-| `rtl/Cache/twoway_fourblock/tw4_*.sv` | 2-way, 4-word block versions |
+| `rtl/Cache/twoway4/tw4_data_cache.sv`, `tw4_main_memory.sv`, `tw4_lsu.sv`, `tw4_cache_top.sv` | 2-way, 4-word block versions |
 | `tb/Cache_LSU/directmap/dm_cache_tb.cpp`, `dm_cache_tb_top.sv` | Direct-mapped cache + memory testbench |
 | `tb/Cache_LSU/lsu_tb.cpp`            | LSU testbench |
 | `tb/Cache_LSU/directmap/cache_top_tb.cpp` | Direct-mapped LSU + cache + memory testbench |
 | `tb/Cache_LSU/twoway/tw_cache_tb.cpp`, `tw_cache_tb_top.sv` | 2-way cache + memory testbench |
 | `tb/Cache_LSU/twoway/tw_cache_top_tb.cpp` | 2-way LSU + cache + memory testbench |
+| `tb/Cache_LSU/twoway4/tw4_cache_tb.cpp`, `tw4_cache_tb_top.sv` | 2-way 4-word cache + memory testbench |
+| `tb/Cache_LSU/twoway4/tw4_cache_top_tb.cpp` | 2-way 4-word LSU + cache + memory testbench |
 | `run_*.sh`                           | Build and run each testbench (from the repo root) |
 | `*.pdf`, `make_*.py`                 | Diagrams and the scripts that make them |
 
@@ -225,13 +228,54 @@ load/store type against a byte model. All tests pass.
 
 ### 2-way, 4-word blocks
 
-To do.
+**Cache + memory** (no LSU):
+
+```
+bash run_tw4_cache_tb.sh
+```
+
+| Group | What it checks |
+|-------|----------------|
+| Cold miss, then the rest of the block hits | `lw 0x004` misses, then words 0–3 of that block all hit |
+| Different set | `0x018` misses into set 1, set 0's block is still there |
+| Two tags in set 0 | `0x080` misses into the other way, both blocks still hit |
+| Third tag evicts the LRU way | `0x104` misses, `0x080` kept, `0x000` evicted |
+| A hit changes which way gets evicted | after a hit on `0x028`, `0x124` evicts `0x0A0` instead of `0x020` |
+| Store hit then reload | store hit takes 2 cycles, new value read back as a hit, neighbour words unchanged, `sh` / `sb` into each way, written data still in memory after eviction |
+| Store miss does not allocate | takes 2 cycles, the address is still a miss afterwards, other blocks in the set untouched |
+| Reset | `lw 0x008` misses after reset |
+
+Result: 0 failed.
+
+![2-way 4-word cache testbench passing](../images/Cache_LSU/tw4_cache/tw4_cache_tb_pass.png)
+
+**LSU + cache + memory** (through `tw4_cache_top`):
+
+```
+bash run_tw4_cache_top_tb.sh
+```
+
+| Group | What it checks |
+|-------|----------------|
+| `sw` / `lw` across one block | `lw 0x108` misses and fetches the block, other words of it hit with the right data |
+| Byte load that misses in the middle of a block | `lb 0x20B` miss with sign extension, then `lbu` / `lb` / `lh` / `lhu` on the same block |
+| `sb` into each byte of a cached word | `lw` after 4 `sb`, then `lb` / `lbu` on each byte |
+| `sh` into both halves | `lw` / `lh` / `lhu`, word next to it unchanged |
+| Sub-word stores in both ways of one set | loads from way 0 and way 1, `0x500` miss evicts `0x480` and keeps `0x400`, `sb` went through to memory |
+| Random | random mix of loads and stores against a byte model |
+
+Result: ALL TESTS PASSED.
+
+![2-way 4-word cache_top testbench passing](../images/Cache_LSU/tw4_cache/tw4_cache_top_tb_pass.png)
 
 ### macOS build notes
 
 The run scripts use `$PWD/` paths. On macOS (conda Verilator) they also pass
 `-MAKEFLAGS "CXX=/usr/bin/clang++ LINK=/usr/bin/clang++"` and set `SDKROOT`;
 this is inside an `uname` = `Darwin` check, so the same scripts work on Linux.
+If linking fails with `V..._ALL.a not found`, conda's `ar` / `ranlib` is being
+picked up: run `conda deactivate` first, or add `AR` / `RANLIB` pointing at
+`/usr/bin/` to the `MAKEFLAGS`.
 
 ## Status
 
@@ -243,7 +287,8 @@ this is inside an `uname` = `Darwin` check, so the same scripts work on Linux.
 | 2-way (b = 1) RTL with LRU | ✅ Done |
 | 2-way, 4-word blocks RTL | ✅ Done |
 | 2-way (b = 1) testing (cache + memory, and through `tw_cache_top`) | ✅ Done |
-| 2-way, 4-word blocks testing | ⬜ To do |
+| 2-way, 4-word blocks testing (cache + memory, and through `tw4_cache_top`) | ✅ Done |
 | Check waveforms for `stall` and the `mem_req` / `mem_ready` handshake | ⬜ To do |
 | Compare hit rates of the three designs | ⬜ To do |
 | Connect to the pipeline MEM stage and hazard unit, run the reference program | ⬜ To do |
+ 
