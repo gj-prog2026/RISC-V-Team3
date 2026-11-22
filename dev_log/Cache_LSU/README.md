@@ -15,7 +15,7 @@ Data cache (direct-mapped, then 2-way) and LSU. This log is about how the design
 | [7](#stage-7-lsu-testbench) | Tested the LSU on its own; fixed folder names with spaces, relative paths, a missing newline and a garbled paste; 120/120 pass (520/520 in the latest run) |
 | [8](#stage-8-lsu--cache--memory-together) | Tested everything together through `cache_top`; fixed a file name mismatch and another missing newline; made the run scripts work on Linux too; 15/15 pass |
 | [9](#stage-9-2-way-set-associative-b--1) | 2-way cache with one LRU bit per set; cleaned up leftover direct-mapped names and file/module name mismatches; moved to the team repo; both tests pass |
-| [10](#stage-10-2-way-with-4-word-blocks) | 2-way with 4-word blocks: word-by-word refill with a counter; testing to do |
+| [10](#stage-10-2-way-with-4-word-blocks) | 2-way with 4-word blocks: word-by-word refill with a counter; fixed module names, script paths, a misnamed wrapper and the Mac `ar` error; both tests pass |
 
 ![Simple overview](../../images/Cache_LSU/simple_overview.png)
 
@@ -179,17 +179,29 @@ I kept main memory's 32-bit port instead of going back to the old 128-bit one, s
 mem_addr = {addr[31:4], cnt, 2'b00}
 ```
 
-V, Tag and the LRU bit are only set on the 4th word (`fill_done`), and `stall` stays high until then, so the CPU never sees half a block. The LRU logic is the same as for b = 1.
+V, Tag and the LRU bit are only set on the 4th word (`fill_done`), and `stall` stays high until then, so the CPU never sees half a block. A read miss now stalls 9 cycles instead of 2. The LRU logic is the same as for b = 1.
 
 ![2-way, 4-word FSM](../../images/Cache_LSU/tw4_cache/fsm_twoway4.png)
 
-The RTL is in `rtl/Cache/twoway_fourblock/` (`tw4_` prefix).
+The RTL is in `rtl/Cache/twoway4/` with a `tw4_` prefix on every file and module.
 
-**Testing:** to do.
+**Errors**
+
+- **Module names not renamed.** Some modules still had their old names instead of `tw4_`, so they didn't match the file names. Renamed them.
+- **Wrong script paths.** The run scripts still pointed at the old folders. Fixed them to use `rtl/Cache/twoway4/` and `tb/Cache_LSU/twoway4/`.
+- **Wrapper saved under the wrong name.** `tw4_cache_tb_top.sv` was saved with a different file name, so the build couldn't find it. Renamed it.
+- **`Vtw4_cache_top__ALL.a` not found on Mac.** The LSU + cache build was picking up conda's `arm64-apple-darwin` `ar` / `ranlib`. Fixed with `conda deactivate` (or `AR` / `RANLIB` set to `/usr/bin/` in the `MAKEFLAGS`).
+
+**Testing.** Same two steps again (`tb/Cache_LSU/twoway4/`). The cache-only test is about what's new with 4-word blocks: one miss brings in the whole block so the other 3 words hit, two tags in one set, LRU eviction (and a hit changing which way gets evicted), store hits only changing their own word, and store misses not allocating. 0 failed.
+
+![2-way 4-word cache testbench passing](../../images/Cache_LSU/tw4_cache/tw4_cache_tb_pass.png)
+
+The `tw4_cache_top` test checks loads and stores across a block, a byte load that misses in the middle of a block, `sb` / `sh` into cached words, sub-word stores in both ways of one set, and a random test against a byte model. All tests passed.
+
+![2-way 4-word cache_top testbench passing](../../images/Cache_LSU/tw4_cache/tw4_cache_top_tb_pass.png)
 
 ## Next
 
-- Test the 4-word-block version.
 - Compare hit rates of the three designs.
 - Check waveforms for `stall` timing and the `mem_req` / `mem_ready` handshake.
 - Put the cache in the MEM stage and connect `stall` to the hazard unit.
