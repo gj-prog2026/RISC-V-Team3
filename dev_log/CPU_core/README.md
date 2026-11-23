@@ -6,11 +6,11 @@ This log covers the core RV32I datapath: how we planned it, which modules exist,
 
 | Stage | Summary |
 |-------|---------|
-| [1](#stage-1-planning-the-pipeline) | Drew all five stages and the full pipeline (without hazard unit), with `_F` / `_D` / `_E` / `_M` / `_W` signal names |
+| [1](#stage-1-planning-the-pipeline) | Drew all five stages and the full pipeline (without hazard unit), with `_F` / `_D` / `_E` / `_M` / `_W` signal names. The Memory stage is the cache (`cache_top`) |
 | [2](#stage-2-result-mux-design-choice) | Chose a 3-input result mux; `lui` / `auipc` go through the ALU |
-| [3](#stage-3-standalone-modules) | Built each block as its own module: PC mux, result mux, ALU, branch logic, IFU, control unit, sign extend |
+| [3](#stage-3-standalone-modules) | Built each block as its own module: PC mux, result mux, ALU, branch logic, IFU, control unit, sign extend. Cache + LSU written and tested, and covers the store unit, data memory and load extend |
 | [4](#stage-4-control-unit-and-sign-extend) | Control unit and sign extend written and tested; renamed ports to drop the `_D` suffix; fixed the testbenches |
-| [5](#stage-5-integrating-the-core) | Next: register file, store unit, load extend, pipeline registers, top-level wiring |
+| [5](#stage-5-integrating-the-core) | Next: register file, `MemRead` in the control unit, pipeline registers, top-level wiring with `cache_top` in Memory, hazard unit (including the cache `stall`) |
 | [Open issues](#open-issues-to-fix-before-integration) | Places where the RTL doesn't match the diagrams yet |
 
 ---
@@ -24,6 +24,8 @@ This log covers the core RV32I datapath: how we planned it, which modules exist,
 We drew the datapath one stage at a time, then joined the stages into the full pipeline above. Every signal has a suffix for the stage it belongs to (`_F`, `_D`, `_E`, `_M`, `_W`), so it's clear which pipeline register (`F/D`, `D/E`, `E/M`, `M/W`) each wire passes through.
 
 This version has **no hazard unit**. The forwarding muxes and the stall/flush signals are drawn as placeholders and are added in a later step (see [Execute](#execute)).
+
+The diagrams show a separate store unit, `data_mem` and load extend. These are replaced by the cache (`cache_top`), see [Memory](#memory).
 
 ### Fetch
 
@@ -54,7 +56,7 @@ This version has **no hazard unit**. The forwarding muxes and the stall/flush si
 |---|---|
 | `[6:0]` | `op` → control unit |
 | `[30]` | `funct7_5` → control unit |
-| `[14:12]` | `funct3` → control unit, and passed on as `funct3_D` (branch logic, store unit, load extend) |
+| `[14:12]` | `funct3` → control unit, and passed on as `funct3_D` (branch logic, LSU in `cache_top`) |
 | `[19:15]` | `addr1` of the register file, passed on as `Rs1_D` (for forwarding) |
 | `[24:20]` | `addr2` of the register file, passed on as `Rs2_D` (for forwarding) |
 | `[11:7]` | `Rd_D`, the destination register (it comes back later as `Rd_W`) |
@@ -64,7 +66,7 @@ Only bit 30 of `funct7` goes to the control unit, because that is the only bit t
 
 The register file has two read ports (`addr1` → `RD1_D`, `addr2` → `RD2_D`) and one write port (`addr3` = `Rd_W`, `WD3` = `Result_W`, `WEN3` = `RegWrite_W`), all driven from Writeback.
 
-Control unit outputs: `RegWrite_D`, `ResultSrc_D`, `MemWrite_D`, `Jump_D`, `Branch_D`, `Jalr_D`, `ALUCtrl_D`, `ALUSrcA_D`, `ALUSrcB_D`, `ImmSrc_D`.
+Control unit outputs: `RegWrite_D`, `ResultSrc_D`, `MemWrite_D`, `Jump_D`, `Branch_D`, `Jalr_D`, `ALUCtrl_D`, `ALUSrcA_D`, `ALUSrcB_D`, `ImmSrc_D`. The cache also needs `MemRead_D` (high for loads), which isn't in the control unit yet (see [Stage 5](#stage-5-integrating-the-core)).
 
 <br clear="right">
 
@@ -109,14 +111,24 @@ One subtractor handles every comparison, and the control unit doesn't need to kn
 
 <a href="images/memory_stage.JPG"><img src="images/memory_stage.JPG" alt="Memory stage" align="right" width="300"></a>
 
-- `data_mem` is word-addressed: `ALUResult_M[31:2]` picks the row (the 32-bit word).
-- The **store unit** decides which bytes get written. It takes `WriteData_M`, `funct3_M`, `MemWrite_M` and `ALUResult_M[1:0]` (the byte offset), and outputs:
-  - `WD_M`: the store data shifted into the right byte lane(s)
-  - `BE_M[3:0]`: a byte enable for each of the 4 bytes (`sw` = `1111`, `sh` = `0011` / `1100`, `sb` = a single bit set)
-- `data_mem` outputs the whole word as `ReadData_M`. Picking the byte or halfword out of it for a load happens in Writeback.
-- `RegWrite_M`, `ResultSrc_M`, `funct3_M`, `Rd_M` and `PCPlus4_M` pass through to Writeback.
+The Memory stage is `cache_top` ([cache README](../../Cache_LSU/README.md)): the LSU, the data cache and main memory in one module. It replaces the store unit, `data_mem` and load extend in the diagram, so those three are not written as separate modules.
 
-This is a plain data memory. The direct-mapped cache + LSU in `rtl/Cache/directmap/` ([cache README](../../Cache_LSU/README.md)) is meant to replace it once the core works.
+| `cache_top` port | Connected to | Notes |
+|---|---|---|
+| `alu_result` (in) | `ALUResult_M` | byte address |
+| `rs2data` (in) | `WriteData_M` | store data |
+| `funct3` (in) | `funct3_M` | size and sign of the load/store |
+| `wr_en` (in) | `MemWrite_M` | |
+| `rd_en` (in) | `MemRead_M` | high for loads; new control signal (or `ResultSrc_M == 01`) |
+| `load_data` (out) | `LoadData_M` → `M/W` → `LoadData_W` | already aligned and extended |
+| `stall` (out) | hazard unit | high while the cache waits for main memory |
+
+- **LSU (store half = the store unit):** `byte_en[3:0]` = mask shifted left by `ALUResult_M[1:0]` (`sb` = `0001`, `sh` = `0011`, `sw` = `1111`), and `wr_data` = `rs2` copied into every byte lane, so the bytes picked by `byte_en` always hold the right value.
+- **LSU (load half = load extend):** the word from the cache is shifted right by `ALUResult_M[1:0] * 8`, then sign-extended (`lb`, `lh`) or zero-extended (`lbu`, `lhu`). This happens in Memory, not Writeback.
+- **Data cache:** direct-mapped, 64 words, write-through, no-write-allocate (`rtl/Cache/directmap/`). A read hit doesn't stall. A read miss and every store raise `stall` until main memory answers.
+- **Main memory** (`main_memory.sv`) is the `data_mem`: 128 KB, word-addressed with byte enables. It sits behind the cache, so the pipeline never talks to it directly.
+- The 2-way caches (`rtl/Cache/twoway/`, `tw_cache_top`) have the same ports, so they can be swapped in for the direct-mapped one.
+- `RegWrite_M`, `ResultSrc_M`, `Rd_M` and `PCPlus4_M` pass through to Writeback, along with `ALUResult_M` and `LoadData_M`. `funct3_M` no longer needs to go to Writeback.
 
 <br clear="right">
 
@@ -124,7 +136,7 @@ This is a plain data memory. The direct-mapped cache + LSU in `rtl/Cache/directm
 
 <a href="images/writeback_stage.JPG"><img src="images/writeback_stage.JPG" alt="Writeback stage" align="right" width="260"></a>
 
-- **Load extend** takes `ReadData_W` and outputs `LoadData_W`. It selects the right byte or halfword and sign- or zero-extends it, for `lb` / `lh` / `lbu` / `lhu` / `lw`.
+- There is **no load extend** in Writeback. `LoadData_W` is the LSU's `load_data` from Memory, carried through `M/W`, and is already aligned and extended for `lb` / `lh` / `lbu` / `lhu` / `lw`.
 - The **result mux** (2-bit `ResultSrc_W`) selects `Result_W`:
 
   | `ResultSrc` | `Result_W` | Used by |
@@ -176,16 +188,18 @@ Each block was written as its own module first, so it could be tested before wir
 | PC mux | `rtl/PCmux.sv` | F | Written + tested ([details](../../CPUcoreREADME.md)) |
 | PC register + IFU | `rtl/Pc_counter.sv`, `rtl/ifu.sv` | F | Written, does not compile yet; doesn't match the diagram yet |
 | Instruction memory | `rtl/instr_mem.sv` | F | Written (512-byte, byte-addressed ROM) |
-| Control unit | `rtl/control_unit.sv` | D | Written + tested |
+| Control unit | `rtl/control_unit.sv` | D | Written + tested (`MemRead` still to add) |
 | Sign extend | `rtl/sign_extend.sv` | D | Written + tested |
 | Register file | — | D | **Not written yet** |
 | ALU | `rtl/alu.sv` | E | Written (10 ops + `Z`/`N`/`C`/`V` flags), no testbench yet |
 | Branch logic | `rtl/branch_logic.sv` | E | Written, no testbench yet |
-| Store unit | — | M | **Not written yet** |
-| Data memory | — | M | **Not written yet** (`main_memory.sv` from the cache work could be adapted) |
-| Load extend | — | W | **Not written yet** |
+| Store unit | — | M | Not needed: covered by the LSU in `cache_top` |
+| Data memory | — | M | Not needed: covered by `main_memory.sv` in `cache_top` |
+| Load extend | — | W | Not needed: covered by the LSU in `cache_top` (done in Memory) |
 | Result mux | `rtl/resultmux.sv` | W | Written + tested as 5-input; needs cutting back to 3-input |
-| Cache + LSU (later) | `rtl/Cache/directmap/` | M | Written + tested ([cache README](../../Cache_LSU/README.md)) |
+| Cache + LSU, direct-mapped (`cache_top`) | `rtl/Cache/directmap/` | M | Written + tested ([cache README](../../Cache_LSU/README.md)) |
+| Cache + LSU, 2-way, b = 1 (`tw_cache_top`) | `rtl/Cache/twoway/` | M | Written + tested, same ports as `cache_top` |
+| Cache, 2-way, 4-word blocks | `rtl/Cache/twoway_fourblock/` | M | RTL written, not tested yet |
 
 ### ALU control encoding
 
@@ -262,12 +276,11 @@ Next step:
 
 1. **Remaining modules and corresponding tb to write**:
    - `regfile.sv`: 32 × 32-bit, two read ports, one write port, `x0` always 0. Write on the falling edge (or bypass internally) so an instruction in Decode can read a value written back in the same cycle.
-   - `store_unit.sv`
-   - `data_mem.sv`: word-addressed RAM with byte enables.
-   - `load_extend.sv`: byte/halfword select + sign/zero extend.
-2. **Pipeline registers** (`F/D`, `D/E`, `E/M`, `M/W`) with `enable` (for stalls) and `clear` (for flushes) inputs from the start, so the hazard unit can be added without rewriting them.
-3. **Top level without hazard unit**, wired as in the [full pipeline diagram](#stage-1-planning-the-pipeline). Test it with programs that put enough `nop`s between dependent instructions that no hazards happen.
-4. **Basic hazard unit**: forwarding (`Rs1_E`/`Rs2_E` against `Rd_M`/`Rd_W`), load-use stall (through `pc_counter`'s `EN` and the `F/D` enable), and flush on taken branch / jump. Then rerun the programs without the `nop`s.
-5. **Program-level tests**: assemble short programs (one per instruction group, plus hazards), load them into instruction memory and check the register values at the end.
+   - `store_unit.sv`, `data_mem.sv` and `load_extend.sv` are **not needed**: `cache_top` already does all three (see [Memory](#memory)).
+2. **`MemRead` in the control unit**: `1` for loads, `0` otherwise, carried through `D/E` and `E/M` to `cache_top`'s `rd_en`. (Using `ResultSrc_M == 01` instead also works, since only loads use `ResultSrc = 01`.)
+3. **Pipeline registers** (`F/D`, `D/E`, `E/M`, `M/W`) with `enable` (for stalls) and `clear` (for flushes) inputs from the start, so the hazard unit can be added without rewriting them.
+4. **Top level without hazard unit**, wired as in the [full pipeline diagram](#stage-1-planning-the-pipeline), with `cache_top` in the Memory stage. Test it with programs that put enough `nop`s between dependent instructions that no hazards happen. The cache stalls on every store and every read miss even without data hazards, so `stall` has to hold the PC and all pipeline registers from the start (e.g. `~stall` into every `enable`).
+5. **Basic hazard unit**: forwarding (`Rs1_E`/`Rs2_E` against `Rd_M`/`Rd_W`), load-use stall (through `pc_counter`'s `EN` and the `F/D` enable), and flush on taken branch / jump. It also takes the cache's `stall`: while it is high, the PC and every pipeline register (`F/D`, `D/E`, `E/M`, `M/W`) are frozen, on top of load-use stalls. A cache stall wins over a flush, because the branch in Execute stays there and is handled once the stall ends. Then rerun the programs without the `nop`s.
+6. **Program-level tests**: assemble short programs (one per instruction group, plus hazards, plus loads/stores of every size), load them into instruction memory and check the register values at the end.
 
 ---
