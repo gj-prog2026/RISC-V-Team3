@@ -43,20 +43,16 @@ logic [1:0]       ForwardA_E, ForwardB_E;
 logic             Stall_F, Stall_D, Flush_D, Flush_E, CacheStall;
 
 //Fetch
-Pc_counter pc_counter (
-    .clk       (clk),
-    .rst       (rst),
-    .StallF    (Stall_F | CacheStall),
-    .PCsrc     (PCSrc_E),
-    .PCTargetE (PCTarget_E),
-    .ALUResult (ALUResult_E),       // jalr target, Pc_counter clears bit 0
-    .PC_out    (PC_F),
-    .PCPlus4   (PCPlus4_F)
-);
-
-instr_mem imem (
-    .addr  (PC_F[8:0]),
-    .instr (Instr_F)
+ifu ifu (
+    .clk        (clk),
+    .rst        (rst),
+    .StallF     (Stall_F | CacheStall),
+    .PCsrc      (PCSrc_E),
+    .PCTargetE  (PCTarget_E),
+    .ALUResultE (ALUResult_E),      // jalr target, Pc_counter clears bit 0
+    .PC         (PC_F),
+    .instr      (Instr_F),
+    .PCPlus4    (PCPlus4_F)
 );
 
 pipe_FD reg_FD (
