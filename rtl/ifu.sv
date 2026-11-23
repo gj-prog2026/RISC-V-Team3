@@ -13,9 +13,10 @@ module ifu(
     Pc_counter PC_inst (
         .clk(clk),
         .rst(rst),
+        .StallF(StallF),
         .PCsrc(PCsrc),
         .PCTargetE(PCTargetE),
-        .ALUResult(ALUResult),
+        .ALUResult(ALUResultE),
         .PC_out(PC),
         .PCPlus4(PCPlus4)
     );
