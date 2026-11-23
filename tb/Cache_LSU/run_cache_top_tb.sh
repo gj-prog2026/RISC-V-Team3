@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.."
 
 RTL="$PWD/rtl/Cache/directmap"
 TB="$PWD/tb/Cache_LSU/directmap"

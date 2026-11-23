@@ -2,7 +2,7 @@
 # Stage 1: tw4 cache + main memory, no LSU
 # can be run from anywhere, e.g.  ./run_tw4_cache_tb.sh
 set -e
-cd "$(dirname "$0")"              # this script lives in the repo root
+cd "$(dirname "$0")/../.."             # this script lives in the repo root
 MK=()
 if [ "$(uname)" = "Darwin" ]; then  # Mac: use Apple clang
     export SDKROOT=$(xcrun --show-sdk-path)

@@ -1,6 +1,7 @@
 #!/bin/bash
 # Stage 1: 2-way cache + main memory, no LSU. Run from the repo root.
 set -e
+cd "$(dirname "$0")/../.."
 # on a Mac, use Apple clang (same fix as run_cache_top_tb_mac.sh)
 MK=()
 if [ "$(uname)" = "Darwin" ]; then

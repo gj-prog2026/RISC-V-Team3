@@ -1,6 +1,6 @@
 #!/bin/bash
 set -e
-cd "$(dirname "$0")"
+cd "$(dirname "$0")/../.."
 MAKEFLAGS_OPT=()
 if [[ "$(uname)" == "Darwin" ]]; then
     export SDKROOT=$(xcrun --show-sdk-path)
