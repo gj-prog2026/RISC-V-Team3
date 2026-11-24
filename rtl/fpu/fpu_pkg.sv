@@ -22,7 +22,7 @@ package fpu_pkg;
     localparam logic [31:0] CANON_NAN = 32'h7fc0_0000;
 
     // rounding modes
-        typedef enum logic [2:0] {
+    typedef enum logic [2:0] {
         // round to nearest (ties to even)
         RNE = 3'b000,  
         // round towards zero
