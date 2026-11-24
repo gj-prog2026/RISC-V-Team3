@@ -1,3 +1,5 @@
+//currently cachestall logic is done in top.sv as unfinished in hazard unit
+
 module top #(
     parameter WIDTH = 32
 )(
