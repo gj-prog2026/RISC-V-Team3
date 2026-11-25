@@ -1,4 +1,4 @@
-module Pc_counter #(
+module pc_counter #(
     parameter RESET_PC = 32'hBFC0_0000
 )(
     input  logic clk,
@@ -25,7 +25,7 @@ module Pc_counter #(
     assign pc_inc = pc_reg + 32'd4;
     assign pc_jalr = {ALUResult[31:1], 1'b0};
 
-    PCmux pcmux(
+    pc_mux pcmux(
         .pcsrc(PCsrc),
         .pcplus4(pc_inc),
         .pctarget(PCTargetE),
