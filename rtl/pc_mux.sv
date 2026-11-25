@@ -1,4 +1,4 @@
-module PCmux #(
+module pc_mux #(
     parameter WIDTH = 32
 )(
     input logic [1:0] pcsrc,

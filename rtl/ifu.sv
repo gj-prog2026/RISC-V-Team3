@@ -10,7 +10,7 @@ module ifu(
     output logic [31:0] PCPlus4
 );
 
-    Pc_counter PC_inst (
+    pc_counter PC_inst (
         .clk(clk),
         .rst(rst),
         .StallF(StallF),
