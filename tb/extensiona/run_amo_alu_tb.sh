@@ -1,0 +1,10 @@
+#!/bin/bash
+# run from repo root: ./tb/extensiona/run_amo_alu_tb.sh
+set -e
+export SDKROOT=$(xcrun --show-sdk-path)
+rm -rf obj_dir
+verilator -Wall --cc --trace --exe --build -j 0 \
+    -MAKEFLAGS "CXX=/usr/bin/clang++ LINK=/usr/bin/clang++" \
+    rtl/extensiona/amo_alu.sv tb/extensiona/amo_alu_tb.cpp \
+    --top-module amo_alu -o Vamo_alu
+./obj_dir/Vamo_alu
