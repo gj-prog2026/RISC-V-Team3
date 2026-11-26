@@ -7,23 +7,21 @@
 // 5. product is 0 but c isn't
 module special_case_logic 
 import fpu_pkg::*;
-#(
-    parameter DATA_WIDTH = 32
-)
 (
-    input fp_class_t class_bits_a,
-    input fp_class_t class_bits_b,
-    input fp_class_t class_bits_c,
-    input logic [1:0] op_sel,
-    input logic eff_sub,
-    input logic sign_prod,
-    input logic sign_c_eff,
-    input logic [DATA_WIDTH-1:0] c,
-    // round mode
-    input rnd_mode_e rnd_mode,
-    output logic is_special,
-    output logic [DATA_WIDTH-1:0] special_result,
-    output logic nv
+    input fp_class_t                class_bits_a,
+    input fp_class_t                class_bits_b,
+    input fp_class_t                class_bits_c,
+    input logic [1:0]               op_sel,
+    input logic                     eff_sub,
+    input logic                     sign_prod,
+    input logic                     sign_c_eff,
+    input rnd_mode_e                rnd_mode, // round mode
+    input logic [DATA_WIDTH-1:0]    c,
+    
+
+    output logic                    is_special,
+    output logic                    nv,
+    output logic [DATA_WIDTH-1:0]   special_result
 );
 
 logic inf_prod;

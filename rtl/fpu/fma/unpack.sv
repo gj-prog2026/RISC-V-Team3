@@ -1,10 +1,6 @@
 module unpack 
 import fpu_pkg::*;
-#(
-    parameter MANT_WIDTH = 23,
-              EXP_WIDTH = 8,
-              DATA_WIDTH = 32
-)(
+(
     input logic [DATA_WIDTH-1:0] val,
     // the mantissa has the hidden bit
     // attached as the MSB

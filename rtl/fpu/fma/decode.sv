@@ -1,5 +1,5 @@
 module decode 
-    import fpu_pkg::*;
+import fpu_pkg::*;
 (   input logic [1:0] op,
     input logic op_mod,
     output logic neg_prod,

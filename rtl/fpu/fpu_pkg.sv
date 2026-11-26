@@ -36,4 +36,34 @@ package fpu_pkg;
         // dynamic: use frm (resolved by the core)
         DYN = 3'b111   
     } rnd_mode_e;
+
+    localparam int DATA_WIDTH      = 32;
+    localparam int EXP_WIDTH       = 8;
+    localparam int MANT_WIDTH      = 23;
+
+    // include the hidden bit
+    localparam int FULL_MANT_WIDTH = MANT_WIDTH + 1;
+    localparam int EXP_SIGN_WIDTH  = 10;
+    localparam int PROD_WIDTH      = 2*FULL_MANT_WIDTH;
+
+    // alignment window (bit 0 = sticky slot)
+    localparam int WINDOW_WIDTH    = 3*FULL_MANT_WIDTH + 3;
+
+    // add_sub output magnitude (bit 75 = carry)
+    localparam int SUM_WIDTH       = WINDOW_WIDTH + 1;  
+
+    // max shift is to shift 75 bits, so list of possible shifts:
+    // shift 0 bits, 1 bit ... 75 bits i.e. 76 combinations (WINDOW_WIDTH + 1)
+
+    localparam int SHAMT_WIDTH     = $clog2(WINDOW_WIDTH + 1);
+
+    // number of 0 can be SUM_WIDTH max (after being output by add_sub.sv)
+    // so number of 'possible' lead zero counts that can be found is 0, 1, ..., 76 -> SUM_WIDTH + 1 
+    localparam int LZC_WIDTH     = $clog2(SUM_WIDTH + 1);
+
+    // used in rounder.sv: exp field of largest finite normal value
+    // go from 32'b1 to 32'h0000_0100 = 256 (automatically assigned 32-bit if not declared)
+    // 8 bits so -1 to get 255 but this indicates NaN or infinite
+    // hence, - 1 again
+    localparam int EXP_MAX       = (1 << EXP_WIDTH) - 2;
 endpackage
