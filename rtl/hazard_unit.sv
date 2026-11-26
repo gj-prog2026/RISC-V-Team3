@@ -5,8 +5,10 @@ module hazard_unit (
     input logic [4:0] rd_m, rd_w,
     input logic RegWrite_M, RegWrite_W,
     input logic [1:0] ResultSrc_E, PcSrc_E,
+    input logic CacheStall,
     output logic [1:0] ForwardA_E, ForwardB_E,
-    output logic Stall_F, Stall_D, Flush_D, Flush_E
+    output logic Stall_F, Stall_D, Stall_E, Stall_M, Stall_W,
+    output logic Flush_D, Flush_E
 );
     logic memory_writes, writeback_writes;
     logic uses_rs1, uses_rs2;
@@ -43,13 +45,15 @@ module hazard_unit (
         endcase
     end
 
-    assign load_use = (ResultSrc_E == 2'b01) && (rd_e != 5'd0) &&
-                      ((uses_rs1 && (rs1_d == rd_e)) ||
-                       (uses_rs2 && (rs2_d == rd_e)));
+    assign load_use = (ResultSrc_E == 2'b01) && (rd_e != 5'd0) && ((uses_rs1 && (rs1_d == rd_e)) || (uses_rs2 && (rs2_d == rd_e)));
     assign redirect = (PcSrc_E == 2'b01) || (PcSrc_E == 2'b10);
 
-    assign Stall_F = load_use && !redirect; //PC stops update
+    assign Stall_F = CacheStall || (load_use && !redirect); //PC stops update
     assign Stall_D = Stall_F; //F/D pipeline register keeps the original value
-    assign Flush_D = redirect; //clean the D/E register value
-    assign Flush_E = load_use || redirect; //insert a bubble into Execute 
+    assign Stall_E = CacheStall; //hold the execute stage
+    assign Stall_M = CacheStall; //hold the memory stage
+    assign Stall_W = CacheStall; //hold the writeback stage
+
+    assign Flush_D = !CacheStall && redirect; //clean the D/E register value
+    assign Flush_E = !CacheStall && (redirect || load_use); //insert a bubble into Execute 
 endmodule
