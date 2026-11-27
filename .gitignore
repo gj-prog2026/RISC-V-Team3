@@ -4,3 +4,4 @@ obj_dir/
 tests/build/
 tests/waves/
 tests/test_instr_bytes.mem
+vbuddy.cfg

@@ -25,7 +25,8 @@ This log covers the 5-stage RV32I pipeline (Fetch → Decode → Execute → Mem
 
 *The planning diagram (from the [CPU core log](../README.md#stage-1-planning-the-pipeline)). The integrated version adds the forwarding muxes and the hazard unit. The store unit, `data_mem` and load extend in the diagram are one module, `data_mem.sv`, which uses the LSU to do the store unit's and load extend's jobs.*
 
-`top` has only `clk`, `rst` and an `a0` output (register `x10`, for the testbench and Vbuddy). Everything else is internal.
+`top` has `clk`, `rst`, a `trigger` input and an `a0` output (register `x10`, for the testbench and Vbuddy).
+`trigger` is required by the official testbench and is meant to start the F1 sequence, but it isn't used inside the CPU yet, because `f1.s` starts automatically. Everything else is internal.
 
 | Stage | Module (instance) | File |
 |---|---|---|
@@ -203,7 +204,16 @@ From the repo root:
 The script needs `riscv64-unknown-elf-as`, `-ld` and `-objcopy` on the `PATH`. If your toolchain has a different prefix, set it, e.g. `RISCV_PREFIX=riscv32-unknown-elf- ./tests/run_top_tb.sh`. The program is linked at `0xBFC00000` (the reset PC) so that `auipc` and the jump targets match the addresses the core really runs at.
 
 To add a program, put it in `tests/asm/` with a `main` label and add `name:expected_a0_in_hex` to `PROGRAMS` in the script.
+To run on Vbuddy (needs `vbuddy.cfg` with your USB port in the repo root, and the Vbuddy attached to WSL first):
 
+```bash
+./tests/run_top_vbuddy.sh core_selfcheck 600D 1    # program, expected a0 (hex), DATA_CACHE
+./tests/run_top_vbuddy.sh addi_bne FE 1 step       # one clock cycle per button press
+./tests/run_f1_vbuddy.sh                           # F1, with cache
+./tests/run_f1_vbuddy.sh 0 150000                  # F1, no cache, faster lights (DELAY = 150000)
+```
+
+Press `q` in the terminal to quit.
 ---
 
 ## 8. Open issues

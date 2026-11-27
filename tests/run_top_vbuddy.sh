@@ -1,0 +1,42 @@
+#!/bin/bash
+# Runs one program on the pipelined CPU and shows a0 on Vbuddy (tests/vbuddy/top_tb.cpp).
+#
+# Usage:
+#   ./tests/run_top_vbuddy.sh <program> <expected a0 hex> [cache 0|1] [run|step|plot] [max cycles]
+#   e.g.  ./tests/run_top_vbuddy.sh core_selfcheck 600D 1
+#
+# Needs tests/vbuddy.cpp (copy it from your lab folder) and vbuddy.cfg in the repo root.
+
+cd "$(dirname "$(realpath "$0")")/.."      # repo root
+
+name=$1; expected=$2; dc=${3:-1}; mode=${4:-run}; cycles=${5:-100000}
+PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
+if [[ -z $name || -z $expected ]]; then
+    echo "usage: $0 <program> <expected a0 hex> [cache 0|1] [run|step|plot] [max cycles]"; exit 2
+fi
+[[ -f tests/vbuddy.cpp ]] || { echo "tests/vbuddy.cpp not found: copy vbuddy.cpp from a lab folder into tests/"; exit 1; }
+[[ -f vbuddy.cfg ]]       || { echo "vbuddy.cfg not found: copy it from a lab folder into the repo root"; exit 1; }
+
+R=rtl
+SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
+      $R/pipe_FD.sv $R/pipe_DE.sv $R/pipe_EM.sv $R/pipe_MW.sv
+      $R/control_unit.sv $R/regfile.sv $R/sign_extend.sv
+      $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
+      $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
+      $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
+      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv"
+
+mkdir -p tests/build
+b=tests/build/$name
+{ cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32i -mabi=ilp32 -o $b.o &&
+${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
+${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || exit 1
+od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
+
+obj=obj_dir/top_vbuddy$dc
+rm -rf $obj && mkdir -p $obj
+verilator -Wall -Wno-fatal --trace --cc $SRCS --top-module top -GDATA_CACHE=$dc \
+    --exe "$PWD/tests/vbuddy/top_tb.cpp" --Mdir $obj --build -j 4 > tests/build/verilator_vbuddy.log 2>&1 \
+    || { echo "Build failed (see tests/build/verilator_vbuddy.log)"; tail -20 tests/build/verilator_vbuddy.log; exit 1; }
+
+./$obj/Vtop "$expected" "$cycles" "$mode"
