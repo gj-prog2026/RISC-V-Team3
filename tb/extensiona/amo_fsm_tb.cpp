@@ -70,7 +70,7 @@ int main(int argc, char **argv, char **env)
     check("back to idle", 0, 0);
     tick();
 
-        // a second amo works too
+        // a second amo works
     top->amo = 1;
     check("second amo arrives", 1, 0);
     tick();
