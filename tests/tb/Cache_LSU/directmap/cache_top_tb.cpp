@@ -13,7 +13,7 @@ void tick() {
 // keep clocking while the cache stalls, then one more clock to finish
 void wait_done() {
     top->clk = 0; top->eval();
-    while (top->stall) {
+    while (top->Stall) {
         tick();
         top->clk = 0; top->eval();
     }
@@ -21,24 +21,24 @@ void wait_done() {
 
 void store(int funct3, int addr, int data) {
     top->funct3 = funct3;
-    top->alu_result = addr;
-    top->rs2data = data;
-    top->wr_en = 1;
-    top->rd_en = 0;
+    top->ALUResult = addr;
+    top->WriteData = data;
+    top->MemWrite = 1;
+    top->MemRead = 0;
     wait_done();
     tick();
-    top->wr_en = 0;
+    top->MemWrite = 0;
 }
 
 void load(int funct3, int addr, unsigned int expected, const char *name) {
     top->funct3 = funct3;
-    top->alu_result = addr;
-    top->rd_en = 1;
-    top->wr_en = 0;
+    top->ALUResult = addr;
+    top->MemRead = 1;
+    top->MemWrite = 0;
     wait_done();
-    unsigned int got = top->load_data;
+    unsigned int got = top->LoadData;
     tick();
-    top->rd_en = 0;
+    top->MemRead = 0;
 
     if (got == expected) printf("PASS %s = %08x\n", name, got);
     else { printf("FAIL %s = %08x, expected %08x\n", name, got, expected); fails++; }

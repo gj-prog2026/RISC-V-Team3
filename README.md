@@ -42,28 +42,28 @@ How it was designed, and the bugs found along the way, are in the
 | Address      | Tag `[31:8]` (24 b), Set `[7:2]` (6 b), Byte offset `[1:0]` (LSU only) |
 | Arrays       | V (1 b), Tag (24 b), Data (32 b) |
 | Write policy | Write-through, no-write-allocate, no dirty bit |
-| Main memory  | 128 KB, `ram[0:32767]`, word index `mem_addr[16:2]`, `mem_req` / `mem_ready` handshake |
+| Main memory  | 128 KB, `ram[0:32767]`, word index `MemAddr[16:2]`, `MemReq` / `MemReady` handshake |
 
 ```
-hit   = V[set] && (Tag[set] == addr[31:8])
-fill  = (state == READ_MISS) && mem_ready
-stall = ((state != IDLE) && !mem_ready) || (state == IDLE && ((rd_en && !hit) || wr_en))
+hit   = V[set] && (Tag[set] == Addr[31:8])
+fill  = (state == READ_MISS) && MemReady
+Stall = ((state != IDLE) && !MemReady) || (state == IDLE && ((MemRead && !hit) || MemWrite))
 ```
 
 - Read hit: no stall.
-- Read miss: stall until `mem_ready`, then fill (V, Tag and Data in one cycle). `rd_data` comes from `mem_rdata` in that cycle.
-- Store (hit or miss): stall until memory has the write. On a hit, only the bytes with `byte_en = 1` are updated in the cache too.
+- Read miss: stall until `MemReady`, then fill (V, Tag and Data in one cycle). `ReadData` comes from `MemRData` in that cycle.
+- Store (hit or miss): stall until memory has the write. On a hit, only the bytes with `ByteEn = 1` are updated in the cache too.
 
 ### FSM
 
 ![Direct-mapped FSM](../images/Cache_LSU/dm_cache/fsm_direct_mapping.png)
 
-| From      | Condition       | To        | Action |
-|-----------|-----------------|-----------|--------|
-| IDLE      | `rd_en && !hit` | READ_MISS | `mem_req = 1`, `mem_wr = 0` |
-| IDLE      | `wr_en`         | WRITE     | `mem_req = 1`, `mem_wr = 1` |
-| READ_MISS | `mem_ready`     | IDLE      | `fill = 1` |
-| WRITE     | `mem_ready`     | IDLE      | store done |
+| From      | Condition         | To        | Action |
+|-----------|-------------------|-----------|--------|
+| IDLE      | `MemRead && !hit` | READ_MISS | `MemReq = 1`, `MemWr = 0` |
+| IDLE      | `MemWrite`        | WRITE     | `MemReq = 1`, `MemWr = 1` |
+| READ_MISS | `MemReady`        | IDLE      | `fill = 1` |
+| WRITE     | `MemReady`        | IDLE      | store done |
 
 The 2-way (b = 1) cache uses the same FSM.
 
@@ -75,12 +75,12 @@ Two copies of the V / Tag / Data arrays (one per way), 32 sets each. Main
 memory and the LSU are unchanged, and `tw_cache_top` only swaps the module names.
 
 ```
-hit0    = V0[set] && (Tag0[set] == addr[31:7])
-hit1    = V1[set] && (Tag1[set] == addr[31:7])
-hit     = hit0 | hit1
-hit_way = hit1                      // which way hit
-rd_data = hit_way ? Data1[set] : Data0[set]
-victim  = lru_q[set]                // way to replace on a miss
+hit0     = V0[set] && (Tag0[set] == Addr[31:7])
+hit1     = V1[set] && (Tag1[set] == Addr[31:7])
+hit      = hit0 | hit1
+hit_way  = hit1                      // which way hit
+ReadData = hit_way ? Data1[set] : Data0[set]
+victim   = lru_q[set]                // way to replace on a miss
 ```
 
 ### LRU
@@ -106,11 +106,11 @@ lru_d  = fill_done ? ~victim : ~hit_way
 so a read miss refills the block one word at a time:
 
 ```
-mem_addr  = {addr[31:4], cnt, 2'b00}   // cnt = 0..3
+MemAddr   = {Addr[31:4], cnt, 2'b00}   // cnt = 0..3
 fill_done = 4th word written           // V, Tag and LRU set here
 ```
 
-`stall` stays high until `fill_done`, so a read miss stalls 9 cycles. The LRU
+`Stall` stays high until `fill_done`, so a read miss stalls 9 cycles. The LRU
 logic is the same as for b = 1.
 
 ![2-way, 4-word FSM](../images/Cache_LSU/tw4_cache/fsm_twoway4.png)
@@ -119,20 +119,20 @@ logic is the same as for b = 1.
 
 ![LSU diagram](../images/Cache_LSU/lsu_diagram_direct_2way.png)
 
-- **Stores:** `byte_en` = mask shifted left by `addr[1:0]` (SB `0001`, SH `0011`, SW `1111`), `wr_data` = `rs2` copied into every lane.
-- **Loads:** `rd_data` shifted right by `addr[1:0] * 8`, then sign-extended (LB, LH) or zero-extended (LBU, LHU).
+- **Stores:** `ByteEn` = mask shifted left by `Addr[1:0]` (SB `0001`, SH `0011`, SW `1111`), `StoreData` = `rs2` copied into every lane.
+- **Loads:** `ReadData` shifted right by `Addr[1:0] * 8`, then sign-extended (LB, LH) or zero-extended (LBU, LHU).
 
 ## Interface (`cache_top` / `tw_cache_top`)
 
 | Direction | Signal | Notes |
 |-----------|--------|-------|
 | in  | `clk`, `rst` | |
-| in  | `alu_result[31:0]` | byte address |
-| in  | `rs2data[31:0]` | store data |
+| in  | `ALUResult[31:0]` | byte address |
+| in  | `WriteData[31:0]` | store data |
 | in  | `funct3[2:0]` | load/store size and sign |
-| in  | `rd_en`, `wr_en` | MemRead, MemWrite |
-| out | `load_data[31:0]` | aligned and extended |
-| out | `stall` | to hazard unit |
+| in  | `MemRead`, `MemWrite` | high for a load / a store |
+| out | `LoadData[31:0]` | aligned and extended |
+| out | `Stall` | to the PC and pipeline registers (`CacheStall` in `top.sv`) |
 
 ## Files
 

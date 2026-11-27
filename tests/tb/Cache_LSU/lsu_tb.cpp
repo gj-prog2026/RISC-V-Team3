@@ -19,8 +19,8 @@ int fails = 0, tests = 0;
 
 void store(int f3, uint32_t addr, uint32_t data, uint32_t exp_be, uint32_t exp_wdata_masked) {
     dut->funct3 = f3;
-    dut->alu_result = addr;
-    dut->rs2data = data;
+    dut->ALUResult = addr;
+    dut->WriteData = data;
     dut->eval();
 
     // only care about the bytes that are actually enabled
@@ -29,23 +29,23 @@ void store(int f3, uint32_t addr, uint32_t data, uint32_t exp_be, uint32_t exp_w
         if ((exp_be >> i) & 1) mask |= 0xFF << (i * 8);
 
     tests++;
-    if (dut->byte_en != exp_be || (dut->wr_data & mask) != exp_wdata_masked) {
+    if (dut->ByteEn != exp_be || (dut->StoreData & mask) != exp_wdata_masked) {
         printf("FAIL store f3=%d addr=%08x: byte_en=%x (exp %x) wr_data=%08x (exp %08x)\n",
-               f3, addr, dut->byte_en, exp_be, dut->wr_data & mask, exp_wdata_masked);
+               f3, addr, dut->ByteEn, exp_be, dut->StoreData & mask, exp_wdata_masked);
         fails++;
     }
 }
 
 void load(int f3, uint32_t addr, uint32_t rd_data, uint32_t expected) {
     dut->funct3 = f3;
-    dut->alu_result = addr;
-    dut->rd_data = rd_data;
+    dut->ALUResult = addr;
+    dut->ReadData = rd_data;
     dut->eval();
 
     tests++;
-    if (dut->load_data != expected) {
+    if (dut->LoadData != expected) {
         printf("FAIL load f3=%d addr=%08x rd_data=%08x: got %08x exp %08x\n",
-               f3, addr, rd_data, dut->load_data, expected);
+               f3, addr, rd_data, dut->LoadData, expected);
         fails++;
     }
 }
@@ -63,7 +63,7 @@ int main(int argc, char **argv) {
     store(SH, 0x102, 0x12345678, 0b1100, 0x56780000);
     store(SW, 0x100, 0x12345678, 0b1111, 0x12345678);
 
-    // loads, rd_data = 80 F1 7F 81 (byte 3 .. byte 0)
+    // loads, ReadData = 80 F1 7F 81 (byte 3 .. byte 0)
     uint32_t w = 0x80F17F81;
     load(LB,  0x100, w, 0xFFFFFF81);
     load(LB,  0x101, w, 0x0000007F);

@@ -20,22 +20,22 @@ void tick() {
 
 // do a load/store, wait while stalled, return number of stall cycles
 int access(int we, uint32_t addr, uint32_t data, int be, uint32_t* out) {
-    top->rd_en = !we;
-    top->wr_en = we;
-    top->addr = addr;
-    top->wr_data = data;
-    top->byte_en = be;
+    top->MemRead = !we;
+    top->MemWrite = we;
+    top->Addr = addr;
+    top->WriteData = data;
+    top->ByteEn = be;
     top->eval();
     int n = 0;
-    while (top->stall) {
+    while (top->Stall) {
         tick();
         n++;
         if (n > 20) { printf("stuck stalling!\n"); exit(1); }
     }
-    if (out) *out = top->rd_data;
+    if (out) *out = top->ReadData;
     tick();
-    top->rd_en = 0;
-    top->wr_en = 0;
+    top->MemRead = 0;
+    top->MemWrite = 0;
     top->eval();
     return n;
 }
@@ -64,7 +64,7 @@ int main(int argc, char** argv) {
     uint32_t d;
     int s;
 
-    check("no stall when idle", top->stall == 0);
+    check("no stall when idle", top->Stall == 0);
 
     // write miss -> goes to memory, shouldnt allocate
     s = sw(A, 0x11111111);
