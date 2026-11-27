@@ -1,5 +1,3 @@
-//currently cachestall logic is done in top.sv as unfinished in hazard unit
-
 module top #(
     parameter WIDTH = 32
 )(
@@ -42,7 +40,7 @@ logic [1:0]       ResultSrc_W;
 
 //Hazards
 logic [1:0]       ForwardA_E, ForwardB_E;
-logic             Stall_F, Stall_D, Flush_D, Flush_E, CacheStall;
+logic             Stall_F, Stall_D, Stall_E, Stall_M, Stall_W, Flush_D, Flush_E, CacheStall;
 
 // extension A (atomic)
 logic             LR_D, SC_D, AMO_D, LR_E, SC_E, AMO_E, LR_M, SC_M, AMO_M;
@@ -50,13 +48,13 @@ logic [4:0]       funct5_E, funct5_M;
 logic [WIDTH-1:0] OldVal_M, NewVal_M, CacheWD_M, MemResult_M;
 logic             AmoWE_M, ScPass_M, CacheWE_M, AmoStall, MemStall;
 
-assign MemStall = CacheStall | AmoStall;
+assign MemStall = CacheStall | AmoStall;    //hazard unit stalls the pipeline for cache misses and AMOs
 
 //Fetch
 ifu ifu (
     .clk        (clk),
     .rst        (rst),
-    .StallF     (Stall_F | MemStall),
+    .StallF     (Stall_F),
     .PCsrc      (PCSrc_E),
     .PCTargetE  (PCTarget_E),
     .ALUResultE (ALUResult_E),      // jalr target, Pc_counter clears bit 0
@@ -68,8 +66,8 @@ ifu ifu (
 pipe_FD reg_FD (
     .clk       (clk),
     .rst       (rst),
-    .en        (~(Stall_D | MemStall)),
-    .clr       (Flush_D & ~MemStall),
+    .en        (~Stall_D),
+    .clr       (Flush_D),
     .Instr_F   (Instr_F),
     .PC_F      (PC_F),
     .PCPlus4_F (PCPlus4_F),
@@ -93,7 +91,7 @@ control_unit cu (
     .ALUSrcA   (ALUSrcA_D),
     .ALUSrcB   (ALUSrcB_D),
     .ImmSrc    (ImmSrc_D),
-    
+
     // extension A (atomic)
     .funct5    (Instr_D[31:27]),
     .lr        (LR_D),
@@ -122,8 +120,8 @@ sign_extend se (
 pipe_DE reg_DE (
     .clk         (clk),
     .rst         (rst),
-    .en          (~MemStall),
-    .clr         (Flush_E & ~MemStall),
+    .en          (~Stall_E),
+    .clr         (Flush_E),
     .RD1_D       (RD1_D),
     .RD2_D       (RD2_D),
     .PC_D        (PC_D),
@@ -162,13 +160,14 @@ pipe_DE reg_DE (
     .ALUSrcB_E   (ALUSrcB_E),
 
     //extension A (atomic)
-    .funct5_D (Instr_D[31:27]), 
-    .LR_D (LR_D), .SC_D (SC_D), 
-    .AMO_D (AMO_D),
-    .funct5_E (funct5_E),
-    .LR_E (LR_E),
-    .SC_E (SC_E),
-    .AMO_E (AMO_E)
+    .funct5_D    (Instr_D[31:27]),
+    .LR_D        (LR_D),
+    .SC_D        (SC_D),
+    .AMO_D       (AMO_D),
+    .funct5_E    (funct5_E),
+    .LR_E        (LR_E),
+    .SC_E        (SC_E),
+    .AMO_E       (AMO_E)
 );
 
 //Execute
@@ -185,7 +184,7 @@ fwdmux fwdB (
     .RD_E        (RD2_E),
     .Result_W    (Result_W),
     .ALUResult_M (ALUResult_M),
-    .Out         (FwdB_E) 
+    .Out         (FwdB_E)
 );
 
 srcAmux srcA (
@@ -230,7 +229,7 @@ assign PCTarget_E = PC_E + ImmExt_E;    //branch and jal target
 pipe_EM reg_EM (
     .clk         (clk),
     .rst         (rst),
-    .en          (~MemStall),
+    .en          (~Stall_M),
     .clr         (1'b0),
     .ALUResult_E (ALUResult_E),
     .WriteData_E (FwdB_E),
@@ -250,14 +249,14 @@ pipe_EM reg_EM (
     .MemWrite_M  (MemWrite_M),
 
     //extension A (atomic)
-    .funct5_E (funct5_E),
-    .LR_E (LR_E),
-    .SC_E (SC_E),
-    .AMO_E (AMO_E),
-    .funct5_M (funct5_M),
-    .LR_M (LR_M),
-    .SC_M (SC_M),
-    .AMO_M (AMO_M)
+    .funct5_E    (funct5_E),
+    .LR_E        (LR_E),
+    .SC_E        (SC_E),
+    .AMO_E       (AMO_E),
+    .funct5_M    (funct5_M),
+    .LR_M        (LR_M),
+    .SC_M        (SC_M),
+    .AMO_M       (AMO_M)
 );
 
 //Memory
@@ -265,10 +264,10 @@ tw4_cache_top dcache (
     .clk        (clk),
     .rst        (rst),
     .alu_result (ALUResult_M),
-    .rs2data    (CacheWD_M),
+    .rs2data    (CacheWD_M),                            //extension A: store, AMO new value or SC data
     .funct3     (funct3_M),
-    .rd_en      (ResultSrc_M == 2'b01),     //only loads use ResultSrc 01
-    .wr_en      (CacheWE_M),
+    .rd_en      ((ResultSrc_M == 2'b01) | AMO_M | LR_M),  //loads, AMO and LR read the cache
+    .wr_en      (CacheWE_M),                            //extension A: store, AMO write or SC pass
     .load_data  (ReadData_M),
     .stall      (CacheStall)
 );
@@ -276,10 +275,10 @@ tw4_cache_top dcache (
 pipe_MW reg_MW (
     .clk         (clk),
     .rst         (rst),
-    .en          (~MemStall),
+    .en          (~Stall_W),
     .clr         (1'b0),
     .ALUResult_M (ALUResult_M),
-    .ReadData_M  (MemResult_M),
+    .ReadData_M  (MemResult_M),     //extension A: load, AMO old value or SC result
     .PCPlus4_M   (PCPlus4_M),
     .Rd_M        (Rd_M),
     .RegWrite_M  (RegWrite_M),
@@ -294,12 +293,10 @@ pipe_MW reg_MW (
 
 //Writeback
 resultmux rmux (
-    .resultsrc ({1'b0, ResultSrc_W}),   //5 input mux but only the first 3 inputs are used
-    .aluresult (ALUResult_W),
-    .readdata  (ReadData_W),
-    .pcplus4   (PCPlus4_W),
-    .immext    ('0),
-    .pctarget  ('0),
+    .ResultSrc (ResultSrc_W),
+    .ALUResult (ALUResult_W),
+    .LoadData  (ReadData_W),
+    .PCPlus4   (PCPlus4_W),
     .result    (Result_W)
 );
 
@@ -317,27 +314,27 @@ hazard_unit hu (
     .RegWrite_W  (RegWrite_W),
     .ResultSrc_E (ResultSrc_E),
     .PcSrc_E     (PCSrc_E),
+    .CacheStall  (MemStall),        //extension A: cache miss or AMO in progress
     .ForwardA_E  (ForwardA_E),
     .ForwardB_E  (ForwardB_E),
     .Stall_F     (Stall_F),
     .Stall_D     (Stall_D),
+    .Stall_E     (Stall_E),
+    .Stall_M     (Stall_M),
+    .Stall_W     (Stall_W),
     .Flush_D     (Flush_D),
-    .Flush_E     (Flush_E),
-
-    //extension A (atomic)
-    .CacheStall (CacheStall),
-    .AmoStall (AmoStall)
+    .Flush_E     (Flush_E)
 );
 
 //extension A (atomic)
 amo_fsm fsm (
-    .clk     (clk),
-    .rst     (rst),
-    .amo     (AMO_M),
-    .rd_data (ReadData_M),
-    .stall   (AmoStall),
-    .amo_we  (AmoWE_M),
-    .old_val (OldVal_M),
+    .clk         (clk),
+    .rst         (rst),
+    .amo         (AMO_M),
+    .rd_data     (ReadData_M),
+    .stall       (AmoStall),
+    .amo_we      (AmoWE_M),
+    .old_val     (OldVal_M),
     .cache_stall (CacheStall)
 );
 
