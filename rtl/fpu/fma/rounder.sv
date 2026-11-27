@@ -29,14 +29,17 @@ logic [EXP_WIDTH-1:0]              exp_final;
 logic [FULL_MANT_WIDTH-1:0]        mant_final;
 
 // flags and infinite signal
-logic               of;
-logic               uf;
-logic               nx;
-logic               to_inf;
+logic    of;
+logic    uf;
+logic    nx;
+logic    to_inf;
+logic    tiny;
+logic    round_up_w;
 
 always_comb begin
     // set OF, UF, NX to 0
     flags = 3'b000;
+    round_up_w = 1'b0;
 
     case(rnd_mode)
         // round to nearest (tie to even)
@@ -54,6 +57,7 @@ always_comb begin
 
             // exact
             else mant_rnd = {1'b0, mant_result};
+            round_up_w = r & (s | g);
         end
 
         // round to 0: drop the underflowing bits (g, r, s)
@@ -65,18 +69,22 @@ always_comb begin
             // add 1 to rnd as mant_result is just magnitude
             if(result_sign & (g | r | s)) mant_rnd = ({1'b0, mant_result} + 1'b1);
             else mant_rnd = {1'b0, mant_result};
+            round_up_w = result_sign & (r | s);
         end
 
         // round up to +inf
         RUP: begin
             if(~result_sign & (g | r | s)) mant_rnd = ({1'b0, mant_result} + 1'b1);
             else mant_rnd = {1'b0, mant_result};
+            round_up_w = ~result_sign & (r | s);
         end
 
         // round to nearest (tie to max): mag +1 if >= 1/2 ulp (e.g -0.35 round to -0.4)
         // if g = 1, then >= 1/2 ulp so no need to check r/s
-        RMM: mant_rnd = g ? {1'b0, mant_result} + 1'b1 : {1'b0, mant_result};
-
+        RMM: begin
+            mant_rnd = g ? {1'b0, mant_result} + 1'b1 : {1'b0, mant_result};
+            round_up_w = r;
+        end
         // DYN doesn't actually occur: 
         // the cpu core sends signal for one of the 5 prev rnd mode
         default: mant_rnd = {1'b0, mant_result}; 
@@ -90,8 +98,10 @@ always_comb begin
         mant_final = mant_rnd[FULL_MANT_WIDTH-1:0];
         exp_field = exp_result;
     end
+
     of = exp_field > EXP_SIGN_WIDTH'(EXP_MAX);
-    uf = ~mant_final[FULL_MANT_WIDTH-1] & (g|r|s);
+    tiny = ~mant_result[FULL_MANT_WIDTH-1] & ~((&mant_result[MANT_WIDTH-1:0]) & g & round_up_w);
+    uf = tiny & (g|r|s);
     // no need to include uf in this expression
     // as uf is described by the g/r/s bits already
     nx = g|r|s|of;
@@ -129,6 +139,7 @@ always_comb begin
         result = {result_sign, exp_final, mant_final[MANT_WIDTH-1:0]};
     end
     else result = {result_sign, exp_final, mant_final[MANT_WIDTH-1:0]};
+    
 end
 
 endmodule

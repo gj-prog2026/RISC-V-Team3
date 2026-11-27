@@ -54,10 +54,10 @@ operand_sel operand_sel_U(
 );
 
 
-logic [MANT_WIDTH:0]    mant_a_U, mant_b_U, mant_c_U;
-logic [EXP_WIDTH-1:0]   exp_a_U, exp_b_U, exp_c_U;
-logic                   sign_a_U, sign_b_U, sign_c_U;
-fp_class_t              class_bits_a_U, class_bits_b_U, class_bits_c_U;
+logic [MANT_WIDTH:0]                mant_a_U, mant_b_U, mant_c_U;
+logic signed [EXP_SIGN_WIDTH-1:0]   exp_a_U, exp_b_U, exp_c_U;
+logic                               sign_a_U, sign_b_U, sign_c_U;
+fp_class_t                          class_bits_a_U, class_bits_b_U, class_bits_c_U;
 
 unpack unpack_a_U(
     .val(a_U),
