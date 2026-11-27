@@ -70,7 +70,7 @@ int main(int argc, char **argv, char **env)
     check("back to idle", 0, 0);
     tick();
 
-    // a second amo works too
+        // a second amo works too
     top->amo = 1;
     check("second amo arrives", 1, 0);
     tick();
@@ -78,6 +78,25 @@ int main(int argc, char **argv, char **env)
     tick();
     check("second write", 0, 1);
     tick();
+
+    // cache miss during READ: fsm should wait
+    top->amo = 1;
+    check("third amo arrives", 1, 0);
+    tick();
+    top->cache_stall = 1;
+    check("read, cache busy", 1, 0);
+    tick();
+    check("still read", 1, 0);      // didn't move on
+    top->cache_stall = 0;
+    top->rd_data = 0xCAFEF00D;
+    tick();
+    check("write after miss", 0, 1);
+    ok = (top->old_val == 0xCAFEF00D);
+    printf("%-26s old_val=%08X exp=CAFEF00D %s\n",
+           "old value after miss", top->old_val, ok ? "PASS" : "FAIL");
+    if (!ok) fails++;
+    tick();
+    top->amo = 0;
 
     printf("\n%s: %d failed\n", fails ? "FAILED" : "ALL PASSED", fails);
     tfp->close();
