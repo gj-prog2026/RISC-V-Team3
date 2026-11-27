@@ -264,10 +264,10 @@ tw4_cache_top dcache (
     .clk        (clk),
     .rst        (rst),
     .alu_result (ALUResult_M),
-    .rs2data    (CacheWD_M),                            //extension A: store, AMO new value or SC data
+    .rs2data    (CacheWD_M),                            //extension A (store, AMO new value or SC data)
     .funct3     (funct3_M),
     .rd_en      ((ResultSrc_M == 2'b01) | AMO_M | LR_M),  //loads, AMO and LR read the cache
-    .wr_en      (CacheWE_M),                            //extension A: store, AMO write or SC pass
+    .wr_en      (CacheWE_M),                            //extension A (store, AMO write or SC pass)
     .load_data  (ReadData_M),
     .stall      (CacheStall)
 );
@@ -314,7 +314,7 @@ hazard_unit hu (
     .RegWrite_W  (RegWrite_W),
     .ResultSrc_E (ResultSrc_E),
     .PcSrc_E     (PCSrc_E),
-    .CacheStall  (MemStall),        //extension A: cache miss or AMO in progress
+    .CacheStall  (MemStall),        //extension A (cache miss or AMO in progress)
     .ForwardA_E  (ForwardA_E),
     .ForwardB_E  (ForwardB_E),
     .Stall_F     (Stall_F),
