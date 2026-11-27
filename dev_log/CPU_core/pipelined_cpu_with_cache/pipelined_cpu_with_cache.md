@@ -13,7 +13,7 @@ The next version, with the FPU connected, will be logged in `pipelined_cpu_with_
 | [1](#1-what-changes) | `data_mem` is replaced by `tw4_cache_top` |
 | [2](#2-the-cache-in-the-memory-stage) | Ports and cache layout |
 | [3](#3-cache-stall) | How a miss freezes the whole pipeline, and why the stall wins over a flush |
-| [4](#4-design-decisions) | Why this cache, and why the stall is in `top.sv` for now |
+| [4](#4-design-decisions) | Why this cache, and where the stall logic lives |
 | [5](#5-testing) | Same programs as the no-cache version, and what the stalls cost |
 | [6](#6-open-issues) | What still needs doing |
 
@@ -28,7 +28,7 @@ The next version, with the FPU connected, will be logged in `pipelined_cpu_with_
 | Load / store time | always 1 cycle | 1 cycle on a read hit; longer on a read miss and on every store |
 | `CacheStall` | always `0` | from the cache's `Stall` output |
 
-Nothing else in `top.sv` changes. The `CacheStall` wiring to the PC and the pipeline registers is already there in the no-cache version, it's just always `0` there.
+Nothing else in `top.sv` changes. `CacheStall` already goes into the hazard unit in the no-cache version, it's just always `0` there.
 
 ---
 
@@ -63,14 +63,16 @@ The cache raises `Stall`:
 - for a write-through store, until main memory answers,
 - and in the first cycle a miss or store is seen, before its FSM has changed state.
 
-The hazard unit doesn't take the cache `Stall` yet, so it is handled in `top.sv` (see the comment at the top of the file):
+The cache's `Stall` goes into the hazard unit as `CacheStall`, and the hazard unit turns it into a stall for every stage:
 
-| Signal | During a cache stall |
-|---|---|
-| PC | held (`StallF = Stall_F \| CacheStall`) |
-| `pipe_FD` | held (`en = ~(Stall_D \| CacheStall)`) |
-| `pipe_DE`, `pipe_EM`, `pipe_MW` | held (`en = ~CacheStall`) |
-| `pipe_FD` / `pipe_DE` clear | blocked (`clr = Flush_x & ~CacheStall`) |
+| Signal | Hazard unit output | During a cache stall |
+|---|---|---|
+| PC | `Stall_F = CacheStall \|\| (load_use && !redirect)` | held |
+| `pipe_FD` | `Stall_D = Stall_F` | held |
+| `pipe_DE`, `pipe_EM`, `pipe_MW` | `Stall_E`, `Stall_M`, `Stall_W` = `CacheStall` | held |
+| `pipe_FD` / `pipe_DE` clear | `Flush_D = !CacheStall && redirect`, `Flush_E = !CacheStall && (redirect \|\| load_use)` | blocked |
+
+`top.sv` only connects these (`en = ~Stall_x`, `clr = Flush_x`).
 
 **A cache stall wins over a flush.** If a branch in Execute is taken while a load in Memory misses, the branch stays in Execute during the stall and still drives `PCSrc_E`. If the flush wasn't blocked, `pipe_FD` and `pipe_DE` would be cleared while the PC is held, and the branch target would be lost. With the flush blocked, it happens on the first cycle after the stall ends, when the PC is allowed to move as well.
 
@@ -81,7 +83,7 @@ The whole pipeline is frozen, not just the stages behind Memory. That means the 
 ## 4. Design decisions
 
 - **2-way, 4-word-block cache (`tw4_cache_top`) instead of direct-mapped.** All three caches (`cache_top`, `tw_cache_top`, `tw4_cache_top`) have the same ports, so they can be swapped by changing one module name in `top.sv`. The 4-word blocks bring in the next three words on a miss, which suits programs that walk through arrays.
-- **Cache stall outside the hazard unit, for now.** This kept the hazard unit the same as its reviewed version while the core was being connected. It should move into the hazard unit so all stall and flush logic is in one place.
+- **Cache stall inside the hazard unit.** At first the cache stall was combined with the hazard unit's outputs in `top.sv`, so the hazard unit could stay the same as its reviewed version while the core was being connected. It was then moved into the hazard unit (a `CacheStall` input and `Stall_E`, `Stall_M`, `Stall_W` outputs), so all stall and flush logic is in one module and `top.sv` only does the wiring.
 - **Freeze everything on a stall** instead of only the stages before Memory. It's simpler (one signal to every `en`) and there is no risk of an instruction behind the stall moving forward into a stage that is still busy.
 
 ---
@@ -112,10 +114,9 @@ All pass. The extra cycles are cache stalls: `lbu_sub` has two stores and two lo
 
 ## 6. Open issues
 
-1. **Move the cache stall into the hazard unit** and add `CacheStall` as an input there.
-2. **No test yet has a taken branch in Execute during a cache miss** on purpose. `core_selfcheck` doesn't set up that exact timing, so a test for "stall wins over flush" should be added.
-3. **Stores always stall** (write-through). A write buffer would remove most of those stall cycles, if it's worth the extra hardware.
-4. The open issues shared with the no-cache version are listed in [pipelined CPU → open issues](../pipelined_cpu/pipelined_cpu.md#8-open-issues).
+1. **No test yet has a taken branch in Execute during a cache miss** on purpose. `core_selfcheck` doesn't set up that exact timing, so a test for "stall wins over flush" should be added.
+2. **Stores always stall** (write-through). A write buffer would remove most of those stall cycles, if it's worth the extra hardware.
+3. The open issues shared with the no-cache version are listed in [pipelined CPU → open issues](../pipelined_cpu/pipelined_cpu.md#8-open-issues).
 
 ---
 
