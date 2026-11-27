@@ -205,7 +205,7 @@ TEST_F(TestRounder, ZeroRDNIsNegative) {
     check(0x80000000, F_NONE);
 }
 
-//subnormals
+// --------- subnormals ----------- //
 // it's subnomrals when hidden bit 0 so exponent field 0, no flags
 TEST_F(TestRounder, SubnormalExact) {            
     set(1, RNE, 0, 0, 0x400000, 0, 0, 0);
@@ -228,6 +228,16 @@ TEST_F(TestRounder, SubnormalRoundsToSmallestNormal) {
 TEST_F(TestRounder, NegativeSubnormalRDN) {
     set(1, RDN, 1, 0, 0x000001, 0, 0, 1);
     check(0x80000002, F_UF | F_NX);
+}
+
+TEST_F(TestRounder, TinyAfterRoundingStillUF) {   // carries to smallest normal, but tiny at 24-bit precision
+    set(1, RUP, 0, 0, 0x7FFFFF, 0, 0, 1);
+    check(0x00800000, F_UF | F_NX);
+}
+
+TEST_F(TestRounder, CarryToNormalNotTiny) {       // would carry even with 24 bits -> no UF
+    set(1, RNE, 0, 0, 0x7FFFFF, 1, 1, 0);
+    check(0x00800000, F_NX);
 }
 
 int main(int argc, char **argv) {

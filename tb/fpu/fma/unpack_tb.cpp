@@ -18,26 +18,32 @@ public:
         top->val = val;
         top->eval();
     }
-    void check(uint32_t sign, uint32_t exp, uint32_t mant, uint32_t cls) {
+    // exp is now 10-bit signed: Verilator gives the raw bits, so sign-extend them
+    int exp() {
+        int v = top->exp & 0x3FF;
+        return (v & 0x200) ? v - 0x400 : v;
+    }
+    void check(uint32_t sign, int exp_expected, uint32_t mant, uint32_t cls) {
         EXPECT_EQ(top->sign, sign);
-        EXPECT_EQ(top->exp, exp);
+        EXPECT_EQ(exp(), exp_expected);
         EXPECT_EQ(top->mant, mant);
         EXPECT_EQ(top->class_bits, cls);
     }
 };
 
 // positive and negative zeros
+// mant is all 0 -> counts 24 leading zeros -> exp = 1 - 24 = -23 (harmless: zeros use special cases)
 TEST_F(TestUnpack, PosZero) {
     set(0x00000000);
-    check(0, 0x01, 0x000000, CLS_ZERO);
+    check(0, -23, 0x000000, CLS_ZERO);
 }
 
 TEST_F(TestUnpack, NegZero) {
     set(0x80000000);
-    check(1, 0x01, 0x000000, CLS_ZERO);
+    check(1, -23, 0x000000, CLS_ZERO);
 }
 
-// normal numbers
+// normal numbers (no pre-normalisation: hidden bit already at bit 23)
 TEST_F(TestUnpack, One) {
     set(0x3F800000);
     check(0, 0x7F, 0x800000, CLS_NONE);
@@ -63,20 +69,25 @@ TEST_F(TestUnpack, LargestFinite) {
     check(0, 0xFE, 0xFFFFFF, CLS_NONE);
 }
 
-// subnormals
-TEST_F(TestUnpack, SmallestSubnormal) {
+// subnormals: mantissa shifted left by k so bit 23 is 1, exp = 1 - k
+TEST_F(TestUnpack, SmallestSubnormal) {     // k = 23
     set(0x00000001);
-    check(0, 0x01, 0x000001, CLS_NONE);
+    check(0, -22, 0x800000, CLS_NONE);
 }
 
-TEST_F(TestUnpack, LargestSubnormal) {
+TEST_F(TestUnpack, LargestSubnormal) {      // k = 1
     set(0x007FFFFF);
-    check(0, 0x01, 0x7FFFFF, CLS_NONE);
+    check(0, 0, 0xFFFFFE, CLS_NONE);
 }
 
-TEST_F(TestUnpack, NegSubnormal) {
+TEST_F(TestUnpack, NegSubnormal) {          // k = 1
     set(0x80400000);
-    check(1, 0x01, 0x400000, CLS_NONE);
+    check(1, 0, 0x800000, CLS_NONE);
+}
+
+TEST_F(TestUnpack, MidSubnormal) {          // 0x123: leading 1 at bit 8 -> k = 15
+    set(0x00000123);
+    check(0, -14, 0x918000, CLS_NONE);
 }
 
 // infinity
