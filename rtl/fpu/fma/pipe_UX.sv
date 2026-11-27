@@ -20,7 +20,7 @@ import fpu_pkg::*;
     input  logic [FULL_MANT_WIDTH-1:0]       mant_a_U,
     input  logic [FULL_MANT_WIDTH-1:0]       mant_b_U,
     input  logic [FULL_MANT_WIDTH-1:0]       mant_c_U,
-    input  logic [6:0]                       shamt_U,       // from exp_compare
+    input  logic [SHAMT_WIDTH-1:0]                       shamt_U,       // from exp_compare
     input  logic signed [EXP_SIGN_WIDTH-1:0] exp_base_U,     // from exp_compare
 
     // signal output from special_case_logic //
@@ -39,7 +39,7 @@ import fpu_pkg::*;
     output logic [FULL_MANT_WIDTH-1:0]       mant_a_X,
     output logic [FULL_MANT_WIDTH-1:0]       mant_b_X,
     output logic [FULL_MANT_WIDTH-1:0]       mant_c_X,
-    output logic [6:0]                       shamt_X,
+    output logic [SHAMT_WIDTH-1:0]                       shamt_X,
     output logic signed [EXP_SIGN_WIDTH-1:0] exp_base_X,
 
     output logic                  is_special_X,
@@ -49,19 +49,19 @@ import fpu_pkg::*;
 
 always_ff @(posedge clk) begin
     if(rst) begin
-        valid_X          <= 1'b0;
-        tag_X            <= 6'b0;
+        valid_X          <= '0;
+        tag_X            <= '0;
         rnd_mode_X       <= RNE;
-        eff_sub_X        <= 1'b0;
-        sign_prod_X      <= 1'b0;
-        mant_a_X         <= 24'b0;
-        mant_b_X         <= 24'b0;
-        mant_c_X         <= 24'b0;
-        shamt_X          <= 7'b0;
-        exp_base_X       <= 10'sb0;
-        is_special_X     <= 1'b0;
-        special_result_X <= 32'b0;
-        nv_X             <= 1'b0;
+        eff_sub_X        <= '0;
+        sign_prod_X      <= '0;
+        mant_a_X         <= '0;
+        mant_b_X         <= '0;
+        mant_c_X         <= '0;
+        shamt_X          <= '0;
+        exp_base_X       <= '0;
+        is_special_X     <= '0;
+        special_result_X <= '0;
+        nv_X             <= '0;
     end
     else if(en) begin
         valid_X          <= valid_U;
