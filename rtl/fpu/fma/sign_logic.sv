@@ -10,11 +10,12 @@
 
 // eff_sub is for fused instruction where product is effectively subtracting c from it
 module sign_logic (
-    input logic sa,
-    input logic sb,
-    input logic sc,
-    input logic neg_prod,
-    input logic neg_c,
+    input logic  sa,
+    input logic  sb,
+    input logic  sc,
+    input logic  neg_prod,
+    input logic  neg_c,
+
     output logic sign_prod,
     output logic sign_c_eff,
     output logic eff_sub

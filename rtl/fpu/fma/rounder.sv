@@ -3,57 +3,61 @@
 // as only these 3 flags are directly linked to rounding
 module rounder
 import fpu_pkg::*;
-#(
-    parameter DATA_WIDTH = 32
-)(
-    input logic signed [9:0] exp_result,
-    input rnd_mode_e rnd_mode,
+(
+    input logic signed [EXP_SIGN_WIDTH-1:0] exp_result,
+    input rnd_mode_e                        rnd_mode,
 
     // from add_sub.sv
-    input logic result_sign,
-    input logic result_zero,
+    input logic              result_sign,
+    input logic              result_zero,
 
     // from normaliser.sv
-    input logic [23:0] mant_result,
-    input logic g,
-    input logic r,
-    input logic s,
+    input logic [FULL_MANT_WIDTH-1:0] mant_result,
+    input logic                       g,
+    input logic                       r,
+    input logic                       s,
 
-    output logic [DATA_WIDTH-1:0] result,
-    // specifically the OF[2], UF[1] and NX[0]
-    output logic [2:0] flags
+    output logic [DATA_WIDTH-1:0]   result,
+    output logic [2:0]              flags   // specifically the OF[2], UF[1] and NX[0]
 );
 
 // one extra bit of carry
 // as the mant_result output from normaliser.sv has no carry
-logic [24:0] mant_rnd;
-logic signed [9:0] exp_field;
-logic [7:0] exp_final;
-logic [23:0] mant_final;
-logic of;
-logic uf;
-logic nx;
-logic to_inf;
+logic [FULL_MANT_WIDTH:0]          mant_rnd;
+logic signed [EXP_SIGN_WIDTH-1:0]  exp_field;
+logic [EXP_WIDTH-1:0]              exp_final;
+logic [FULL_MANT_WIDTH-1:0]        mant_final;
+
+// flags and infinite signal
+logic    of;
+logic    uf;
+logic    nx;
+logic    to_inf;
+logic    tiny;
+logic    round_up_w;
 
 always_comb begin
     // set OF, UF, NX to 0
     flags = 3'b000;
+    round_up_w = 1'b0;
 
     case(rnd_mode)
         // round to nearest (tie to even)
         RNE: begin
             // exactly 1/2 ulp
             // round down if lower bound is even; up if otherwise
-            if(g & ~(r | s)) mant_rnd = mant_result[0] ? {1'b0, mant_result} + 25'd1 : {1'b0, mant_result};
+            if(g & ~(r | s)) 
+            mant_rnd = mant_result[0] ? {1'b0, mant_result} + 1'b1 : {1'b0, mant_result};
         
             // > 1/2 ulp so round up
-            else if(g & (r | s)) mant_rnd = {1'b0, mant_result} + 25'd1;
+            else if(g & (r | s)) mant_rnd = {1'b0, mant_result} + 1'b1;
 
             // < 1/2 ulp so round down (i.e. mant_result unchanged)
             else if(~g & (r | s)) mant_rnd = {1'b0, mant_result};
 
             // exact
             else mant_rnd = {1'b0, mant_result};
+            round_up_w = r & (s | g);
         end
 
         // round to 0: drop the underflowing bits (g, r, s)
@@ -63,35 +67,41 @@ always_comb begin
         RDN: begin
             // if -ve and with trailing bits: round down
             // add 1 to rnd as mant_result is just magnitude
-            if(result_sign & (g | r | s)) mant_rnd = ({1'b0, mant_result} + 25'd1);
+            if(result_sign & (g | r | s)) mant_rnd = ({1'b0, mant_result} + 1'b1);
             else mant_rnd = {1'b0, mant_result};
+            round_up_w = result_sign & (r | s);
         end
 
         // round up to +inf
         RUP: begin
-            if(~result_sign & (g | r | s)) mant_rnd = ({1'b0, mant_result} + 25'd1);
+            if(~result_sign & (g | r | s)) mant_rnd = ({1'b0, mant_result} + 1'b1);
             else mant_rnd = {1'b0, mant_result};
+            round_up_w = ~result_sign & (r | s);
         end
 
         // round to nearest (tie to max): mag +1 if >= 1/2 ulp (e.g -0.35 round to -0.4)
         // if g = 1, then >= 1/2 ulp so no need to check r/s
-        RMM: mant_rnd = g ? {1'b0, mant_result} + 25'd1 : {1'b0, mant_result};
-
+        RMM: begin
+            mant_rnd = g ? {1'b0, mant_result} + 1'b1 : {1'b0, mant_result};
+            round_up_w = r;
+        end
         // DYN doesn't actually occur: 
         // the cpu core sends signal for one of the 5 prev rnd mode
         default: mant_rnd = {1'b0, mant_result}; 
     endcase
 
-    if(mant_rnd[24]) begin
-        mant_final = mant_rnd[24:1];
-        exp_field = exp_result + 10'sd1;
+    if(mant_rnd[FULL_MANT_WIDTH]) begin
+        mant_final = mant_rnd[FULL_MANT_WIDTH:1];
+        exp_field = exp_result + EXP_SIGN_WIDTH'(1);
     end
     else begin
-        mant_final = mant_rnd[23:0];
+        mant_final = mant_rnd[FULL_MANT_WIDTH-1:0];
         exp_field = exp_result;
     end
-    of = exp_field > 10'sd254;
-    uf = ~mant_final[23] & (g|r|s);
+
+    of = exp_field > EXP_SIGN_WIDTH'(EXP_MAX);
+    tiny = ~mant_result[FULL_MANT_WIDTH-1] & ~((&mant_result[MANT_WIDTH-1:0]) & g & round_up_w);
+    uf = tiny & (g|r|s);
     // no need to include uf in this expression
     // as uf is described by the g/r/s bits already
     nx = g|r|s|of;
@@ -111,24 +121,25 @@ always_comb begin
     endcase
 
     // check if it's a subnormal
-    if(mant_final[23] == 1'b0) exp_final = 8'b0;
-    else exp_final = exp_field[7:0];
+    if(mant_final[FULL_MANT_WIDTH-1] == 1'b0) exp_final = '0;
+    else exp_final = exp_field[EXP_WIDTH-1:0];
 
     // drop the hidden bit
-    if(result_zero) result = (rnd_mode == RDN) ? {1'b1, 31'b0} : {32'b0};
+    if(result_zero) result = (rnd_mode == RDN) ? {1'b1, {(DATA_WIDTH-1){1'b0}}} : '0;
     else if(of) begin
         if(to_inf) begin
-            exp_final = 8'hff;
-            mant_final = 24'b0;
+            exp_final = '1;
+            mant_final = '0;
         end
         else begin
-            // largest finite value exp always 8'hfe
-            exp_final = 8'hfe;
-            mant_final = 24'h7f_ffff;
+            // largest finite value exp always 8'hfe (in 32 bits)
+            exp_final = {{(EXP_WIDTH-1){1'b1}}, 1'b0};
+            mant_final = {1'b0, {(FULL_MANT_WIDTH-1){1'b1}}};   // = 24'h7f_ffff (for 32-bit)
         end
-        result = {result_sign, exp_final, mant_final[22:0]};
+        result = {result_sign, exp_final, mant_final[MANT_WIDTH-1:0]};
     end
-    else result = {result_sign, exp_final, mant_final[22:0]};
+    else result = {result_sign, exp_final, mant_final[MANT_WIDTH-1:0]};
+    
 end
 
 endmodule
