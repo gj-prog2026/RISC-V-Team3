@@ -1,7 +1,8 @@
 //currently cachestall logic is done in top.sv as unfinished in hazard unit
 
 module top #(
-    parameter WIDTH = 32
+    parameter WIDTH      = 32,
+    parameter DATA_CACHE = 1        //1 = tw4_cache_top in Memory, 0 = data_mem (no cache, never stalls)
 )(
     input  logic             clk,
     input  logic             rst,
@@ -228,17 +229,33 @@ pipe_EM reg_EM (
 );
 
 //Memory
-tw4_cache_top dcache (
-    .clk        (clk),
-    .rst        (rst),
-    .alu_result (ALUResult_M),
-    .rs2data    (WriteData_M),
-    .funct3     (funct3_M),
-    .rd_en      (ResultSrc_M == 2'b01),     //only loads use ResultSrc 01
-    .wr_en      (MemWrite_M),
-    .load_data  (ReadData_M),
-    .stall      (CacheStall)
-);
+generate
+    if (DATA_CACHE) begin : g_cache
+        tw4_cache_top dcache (
+            .clk       (clk),
+            .rst       (rst),
+            .ALUResult (ALUResult_M),
+            .WriteData (WriteData_M),
+            .funct3    (funct3_M),
+            .MemRead   (ResultSrc_M == 2'b01),      //only loads use ResultSrc 01
+            .MemWrite  (MemWrite_M),
+            .LoadData  (ReadData_M),
+            .Stall     (CacheStall)
+        );
+    end else begin : g_no_cache
+        data_mem dmem (
+            .clk       (clk),
+            .rst       (rst),
+            .ALUResult (ALUResult_M),
+            .WriteData (WriteData_M),
+            .funct3    (funct3_M),
+            .MemRead   (ResultSrc_M == 2'b01),      //only loads use ResultSrc 01
+            .MemWrite  (MemWrite_M),
+            .LoadData  (ReadData_M),
+            .Stall     (CacheStall)
+        );
+    end
+endgenerate
 
 pipe_MW reg_MW (
     .clk         (clk),
@@ -261,12 +278,10 @@ pipe_MW reg_MW (
 
 //Writeback
 resultmux rmux (
-    .resultsrc ({1'b0, ResultSrc_W}),   //5 input mux but only the first 3 inputs are used
-    .aluresult (ALUResult_W),
-    .readdata  (ReadData_W),
-    .pcplus4   (PCPlus4_W),
-    .immext    ('0),
-    .pctarget  ('0),
+    .ResultSrc (ResultSrc_W),
+    .ALUResult (ALUResult_W),
+    .LoadData  (ReadData_W),
+    .PCPlus4   (PCPlus4_W),
     .result    (Result_W)
 );
 

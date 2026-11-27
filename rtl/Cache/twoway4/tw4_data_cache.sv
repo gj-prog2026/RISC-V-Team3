@@ -1,27 +1,27 @@
 module tw4_data_cache #(
-    parameter ADDR_WIDTH = 32
+    parameter WIDTH = 32
 )(
     input logic clk, rst,
-    input logic [ADDR_WIDTH-1:0] addr,
-    input logic rd_en, wr_en,
-    input logic [ADDR_WIDTH-1:0] wr_data,
-    input logic [3:0] byte_en,
-    output logic [ADDR_WIDTH-1:0] rd_data,
-    output logic stall,
+    input logic [WIDTH-1:0] Addr,
+    input logic MemRead, MemWrite,
+    input logic [WIDTH-1:0] WriteData,
+    input logic [3:0] ByteEn,
+    output logic [WIDTH-1:0] ReadData,
+    output logic Stall,
     //to main_memory 
-    input logic mem_ready,
-    input logic [ADDR_WIDTH-1:0] mem_rdata,
-    output logic mem_req, mem_wr,
-    output logic [ADDR_WIDTH-1:0] mem_wdata, mem_addr,
-    output logic [3:0] mem_byte_en  
+    input logic MemReady,
+    input logic [WIDTH-1:0] MemRData,
+    output logic MemReq, MemWr,
+    output logic [WIDTH-1:0] MemWData, MemAddr,
+    output logic [3:0] MemByteEn  
 );
 
     logic [24:0] addr_tag;
     logic [2:0] set;
     logic [1:0] word;
-    assign addr_tag = addr[31:7];
-    assign set = addr[6:4];
-    assign word = addr[3:2];
+    assign addr_tag = Addr[31:7];
+    assign set = Addr[6:4];
+    assign word = Addr[3:2];
 
     
     //8 sets x 2 ways x 4 words
@@ -44,7 +44,7 @@ module tw4_data_cache #(
     state_t state, next_state;
     
     logic fill_done;
-    assign fill_done = (state == READ_MISS) && mem_ready && (cnt == 2'd3);
+    assign fill_done = (state == READ_MISS) && MemReady && (cnt == 2'd3);
 
     //state register
     always_ff @(posedge clk) begin
@@ -55,17 +55,17 @@ module tw4_data_cache #(
     //counter
     always_ff @(posedge clk) begin
         if (rst || state == IDLE) cnt <= 0;
-        else if (state == READ_MISS && mem_ready) cnt <= cnt + 1;
+        else if (state == READ_MISS && MemReady) cnt <= cnt + 1;
     end
 
     // FSM next state
     always_comb begin
         next_state = state;
         case (state)
-            IDLE:   if (wr_en) next_state = WRITE;
-                    else if (rd_en && !hit) next_state = READ_MISS;
+            IDLE:   if (MemWrite) next_state = WRITE;
+                    else if (MemRead && !hit) next_state = READ_MISS;
             READ_MISS: if (fill_done) next_state = IDLE;
-            WRITE: if (mem_ready) next_state = IDLE;
+            WRITE: if (MemReady) next_state = IDLE;
             default: next_state = IDLE;
         endcase
     end
@@ -79,8 +79,8 @@ module tw4_data_cache #(
             end 
         end
         else if (fill) begin 
-            if (victim == 1'b0) data0[set][cnt] <= mem_rdata;
-            else data1[set][cnt] <= mem_rdata;
+            if (victim == 1'b0) data0[set][cnt] <= MemRData;
+            else data1[set][cnt] <= MemRData;
 
             if (fill_done) begin
                 if (victim == 1'b0) begin
@@ -93,30 +93,30 @@ module tw4_data_cache #(
                 lru_q[set] <= ~victim;
             end
         end
-        else if (wr_en && hit && state == IDLE) begin
+        else if (MemWrite && hit && state == IDLE) begin
             for (int i = 0; i < 4; i++)
-                if (byte_en[i]) begin
+                if (ByteEn[i]) begin
                     if (hit_way)
-                        data1[set][word][i*8 +: 8] <= wr_data[i*8 +: 8];
+                        data1[set][word][i*8 +: 8] <= WriteData[i*8 +: 8];
                     else
-                        data0[set][word][i*8 +: 8] <= wr_data[i*8 +: 8];
+                        data0[set][word][i*8 +: 8] <= WriteData[i*8 +: 8];
                 end
                 lru_q[set] <= ~hit_way;
         end
-        else if (rd_en && hit && state == IDLE)
+        else if (MemRead && hit && state == IDLE)
         lru_q[set] <= ~hit_way;
     end
 
     //output logic
-    assign rd_data = hit_way ? data1[set][word] : data0[set][word];  //if hit_way, data1 else data0
-    assign fill = (state == READ_MISS) && mem_ready;
+    assign ReadData = hit_way ? data1[set][word] : data0[set][word];  //if hit_way, data1 else data0
+    assign fill = (state == READ_MISS) && MemReady;
 
     always_comb begin
-        mem_req = (state == READ_MISS) || (state == WRITE);
-        mem_wr = (state == WRITE);
-        mem_addr = (state == READ_MISS) ? {addr[31:4], cnt, 2'b00} : addr;
-        mem_wdata = wr_data;
-        mem_byte_en = byte_en;
-        stall = (state == READ_MISS) || (state == WRITE && !mem_ready) || (state == IDLE && ((rd_en && !hit) || wr_en));
+        MemReq = (state == READ_MISS) || (state == WRITE);
+        MemWr = (state == WRITE);
+        MemAddr = (state == READ_MISS) ? {Addr[31:4], cnt, 2'b00} : Addr;
+        MemWData = WriteData;
+        MemByteEn = ByteEn;
+        Stall = (state == READ_MISS) || (state == WRITE && !MemReady) || (state == IDLE && ((MemRead && !hit) || MemWrite));
     end
 endmodule
