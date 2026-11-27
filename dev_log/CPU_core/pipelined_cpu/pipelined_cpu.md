@@ -187,7 +187,7 @@ A test that always passes proves nothing, so the hazard unit was broken on purpo
 
 Both fail at the test written for that case, so a pass really does mean forwarding and load-use stalls work.
 
-*(Add a screenshot of the `run_top_tb.sh` output to [`images/`](images/).)*
+![run_top_tb.sh results](images/run_top_tb.png)
 
 ---
 

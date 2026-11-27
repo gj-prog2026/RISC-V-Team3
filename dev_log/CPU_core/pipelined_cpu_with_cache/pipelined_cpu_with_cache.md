@@ -108,7 +108,7 @@ All pass. The extra cycles are cache stalls: `lbu_sub` has two stores and two lo
 
 `core_selfcheck` checks loads straight after stores and load-use stalls, so it also covers a load-use stall and a cache stall happening together.
 
-*(Add a screenshot of the `run_top_tb.sh 1` output to [`images/`](images/).)*
+![run_top_tb.sh results](images/run_top_tb.png)
 
 ---
 
