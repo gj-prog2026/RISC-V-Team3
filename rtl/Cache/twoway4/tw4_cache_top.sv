@@ -4,7 +4,9 @@ module tw4_cache_top(
     input logic [2:0] funct3,
     input logic MemRead, MemWrite,
     output logic [31:0] LoadData,
-    output logic Stall
+    output logic Stall,
+    input  logic [31:0] IAddr,      //fetch address for code in ram
+    output logic [31:0] IData
 );
     logic [31:0] Addr, StoreData, ReadData;
     logic [3:0] ByteEn;
@@ -50,6 +52,8 @@ tw4_main_memory u_mem (
     .MemByteEn (MemByteEn),
     .MemAddr   (MemAddr),
     .MemReady  (MemReady),
-    .MemRData  (MemRData)
+    .MemRData  (MemRData),
+    .IAddr     (IAddr),
+    .IData     (IData)
 );
 endmodule

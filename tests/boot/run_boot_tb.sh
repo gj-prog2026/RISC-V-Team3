@@ -1,0 +1,62 @@
+#!/bin/bash
+# Builds the boot rom, fake opensbi/kernel and the dtb, packs them into flash.mem
+# and runs the CPU until a0 = 0xB007, with and without the data cache.
+#
+# Needs verilator, GoogleTest, the RISC-V binutils and dtc
+# Usage:
+#   ./tests/boot/run_boot_tb.sh        both versions
+#   ./tests/boot/run_boot_tb.sh 1      cache only
+cd "$(dirname "$(realpath "$0")")/../.."      # repo root
+
+PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
+B=tests/boot/build
+mkdir -p $B
+AS="${PREFIX}as -march=rv32i -mabi=ilp32 -I tests/boot"
+LD="${PREFIX}ld -m elf32lriscv"
+
+build() {   # build <name> <link address>
+    $AS -o $B/$1.o tests/boot/$1.S &&
+    $LD -Ttext=$2 -e main -o $B/$1.elf $B/$1.o &&
+    ${PREFIX}objcopy -O binary -j .text $B/$1.elf $B/$1.bin
+}
+
+set -e
+build bootrom     0xBFC00000
+build fake_sbi    0x00001000
+build fake_kernel 0x00004000
+dtc -I dts -O dtb -o $B/board.dtb tests/boot/board.dts
+python3 tests/boot/mkflash.py $B/fake_sbi.bin $B/fake_kernel.bin $B/board.dtb $B/flash.mem
+
+rom_size=$(wc -c < $B/bootrom.bin)
+echo "boot ROM: $rom_size bytes (instr_mem holds 512)"
+[[ $rom_size -le 512 ]] || { echo "boot ROM too big"; exit 1; }
+od -An -tx1 -v $B/bootrom.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
+set +e
+
+R=rtl
+SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
+      $R/pipe_FD.sv $R/pipe_DE.sv $R/pipe_EM.sv $R/pipe_MW.sv
+      $R/control_unit.sv $R/regfile.sv $R/sign_extend.sv
+      $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
+      $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
+      $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
+      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv"
+
+if [[ $# -eq 0 ]]; then VERSIONS=(0 1); else VERSIONS=("$@"); fi
+fails=0
+for dc in "${VERSIONS[@]}"; do
+    obj=obj_dir/boot_cache$dc
+    rm -rf $obj && mkdir -p $obj
+    verilator -Wall -Wno-fatal --trace --cc $SRCS --top-module top -GDATA_CACHE=$dc \
+        --exe "$PWD/tests/tb/top_tb.cpp" --Mdir $obj \
+        -CFLAGS "-std=c++17" -LDFLAGS "-lgtest -lpthread" \
+        --build -j 4 > $B/verilator_cache$dc.log 2>&1 || { echo "build failed, see $B/verilator_cache$dc.log"; exit 1; }
+    if ./$obj/Vtop B007 200000 100 +flash=$B/flash.mem > $B/boot_cache$dc.log 2>&1; then
+        echo "DATA_CACHE=$dc: PASS ($(grep -o 'after [0-9]* cycles' $B/boot_cache$dc.log | head -1))"
+    else
+        echo "DATA_CACHE=$dc: FAIL ($(grep -o 'a0 = 0x[0-9A-F]*' $B/boot_cache$dc.log | head -1)), see $B/boot_cache$dc.log"
+        ((fails++))
+    fi
+    for v in top_*.vcd; do [[ -f $v ]] && mv "$v" "$B/cache${dc}_${v#top_}"; done
+done
+exit $fails

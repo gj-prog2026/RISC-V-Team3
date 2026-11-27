@@ -9,7 +9,7 @@ module top #(
 );
 
 //Fetch
-logic [WIDTH-1:0] PC_F, Instr_F, PCPlus4_F;
+logic [WIDTH-1:0] PC_F, Instr_F, PCPlus4_F, RamInstr_F;   //RAM word at PC_F
 
 //Decode
 logic [WIDTH-1:0] PC_D, Instr_D, PCPlus4_D;
@@ -54,7 +54,8 @@ ifu ifu (
     .ALUResultE (ALUResult_E),      //jalr target, Pc_counter clears bit 0
     .PC         (PC_F),
     .instr      (Instr_F),
-    .PCPlus4    (PCPlus4_F)
+    .PCPlus4    (PCPlus4_F),
+    .RamInstr   (RamInstr_F)
 );
 
 pipe_FD reg_FD (
@@ -239,7 +240,9 @@ generate
             .MemRead   (ResultSrc_M == 2'b01),      //only loads use ResultSrc 01
             .MemWrite  (MemWrite_M),
             .LoadData  (ReadData_M),
-            .Stall     (CacheStall)
+            .Stall     (CacheStall),
+            .IAddr     (PC_F),
+            .IData     (RamInstr_F)
         );
     end else begin : g_no_cache
         data_mem dmem (
@@ -251,7 +254,9 @@ generate
             .MemRead   (ResultSrc_M == 2'b01),      //only loads use ResultSrc 01
             .MemWrite  (MemWrite_M),
             .LoadData  (ReadData_M),
-            .Stall     (CacheStall)
+            .Stall     (CacheStall),
+            .IAddr     (PC_F),
+            .IData     (RamInstr_F)
         );
     end
 endgenerate

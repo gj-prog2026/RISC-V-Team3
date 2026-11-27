@@ -12,7 +12,9 @@ module data_mem #(
     input  logic        MemRead,            //unused, a read has no side effects without a cache
     input  logic        MemWrite,
     output logic [31:0] LoadData,
-    output logic        Stall
+    output logic        Stall,
+    input  logic [31:0] IAddr,      //fetch address for code in ram
+    output logic [31:0] IData
 );
     logic [31:0] Addr, StoreData, ReadData;
     logic [3:0]  ByteEn;
@@ -32,6 +34,10 @@ module data_mem #(
 
     assign ReadData = ram[Addr[ADDR_BITS-1:2]];
     assign Stall = 1'b0;
+    assign IData = ram[IAddr[ADDR_BITS-1:2]];
+
+    string flash_file;
+    initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
 
     always_ff @(posedge clk)
         if (MemWrite) begin
