@@ -36,7 +36,10 @@ int main(int argc, char **argv, char **env)
     tfp->open("amo_fsm.vcd");
 
     // reset
-    top->amo = 0; top->rd_data = 0; top->rst = 1;
+    top->amo = 0; 
+    top->rd_data = 0; 
+    top->cache_stall = 0; 
+    top->rst = 1;
     tick(); tick();
     top->rst = 0;
 
