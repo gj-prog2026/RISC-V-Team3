@@ -5,6 +5,7 @@ module top #(
 )(
     input  logic             clk,
     input  logic             rst,
+    input  logic             trigger,   //starts the F1 light sequence, required by the official testbench
     output logic [WIDTH-1:0] a0
 );
 

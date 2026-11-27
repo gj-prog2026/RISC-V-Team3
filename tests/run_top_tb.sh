@@ -13,13 +13,14 @@
 
 cd "$(dirname "$(realpath "$0")")/.."      # repo root (instr_mem loads tests/test_instr_bytes.mem from here)
 
-# program name : expected a0 in hex
+# program name : expected a0 in hex [: max cycles, default 100000]
 PROGRAMS=(
     "core_selfcheck:600D"
     "addi_bne:FE"
     "li_add:3E8"
     "lbu_sub:12C"
     "jal_ret:35"
+    "pdf:3C03:1000000"
 )
 
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
@@ -63,7 +64,7 @@ for dc in "${VERSIONS[@]}"; do
 
     printf "%-16s %-10s %-8s %s\n" "Program" "Expected" "Result" "Cycles"
     for entry in "${PROGRAMS[@]}"; do
-        name=${entry%%:*}; expected=${entry##*:}
+        IFS=: read -r name expected cycles <<< "$entry"; cycles=${cycles:-100000}
         b=tests/build/$name
 
         # 2. assemble, link at the reset PC, and write one byte per line for instr_mem
@@ -75,7 +76,7 @@ for dc in "${VERSIONS[@]}"; do
 
         # 3. run it from the repo root, then move its waveforms into tests/waves/
         log=tests/build/${name}_cache$dc.log
-        ./$obj/Vtop "$expected" > $log 2>&1
+        ./$obj/Vtop "$expected" "$cycles" > $log 2>&1
         ok=$?
         for v in top_*.vcd; do [[ -f $v ]] && mv "$v" "tests/waves/${name}_cache${dc}_${v#top_}"; done
         if [[ $ok -eq 0 ]]; then

@@ -1,0 +1,45 @@
+#!/bin/bash
+# Runs the F1 starting lights program (tests/asm/f1.s) on the pipelined CPU with Vbuddy
+# (tests/vbuddy/f1_tb.cpp). The lights are a0[7:0] on the LED bar.
+#
+# Usage (from anywhere):
+#   ./tests/run_f1_vbuddy.sh [cache 0|1] [DELAY]
+#   e.g.  ./tests/run_f1_vbuddy.sh            with cache, default speed
+#         ./tests/run_f1_vbuddy.sh 0 150000   no cache, lights twice as fast
+#
+# DELAY is the number of delay-loop iterations between lights (default in f1.s).
+# Needs tests/vbuddy.cpp (v1.4) and vbuddy.cfg in the repo root.
+
+cd "$(dirname "$(realpath "$0")")/.."      # repo root
+
+dc=${1:-1}
+PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
+[[ -n $2 ]] && DEFSYM="--defsym DELAY=$2"
+[[ -f tests/vbuddy.cpp ]] || { echo "tests/vbuddy.cpp not found"; exit 1; }
+[[ -f vbuddy.cfg ]]       || { echo "vbuddy.cfg not found in the repo root"; exit 1; }
+
+R=rtl
+SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
+      $R/pipe_FD.sv $R/pipe_DE.sv $R/pipe_EM.sv $R/pipe_MW.sv
+      $R/control_unit.sv $R/regfile.sv $R/sign_extend.sv
+      $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
+      $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
+      $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
+      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv"
+
+mkdir -p tests/build
+b=tests/build/f1
+{ cat tests/asm/f1.s; echo; } | ${PREFIX}as $DEFSYM -march=rv32i -mabi=ilp32 -o $b.o &&
+${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
+${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || exit 1
+od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
+
+# no --trace: the program runs for millions of cycles, so a waveform would be huge and slow
+obj=obj_dir/f1_cache$dc
+rm -rf $obj && mkdir -p $obj
+verilator -Wall -Wno-fatal --cc $SRCS --top-module top -GDATA_CACHE=$dc -O3 \
+    --exe "$PWD/tests/vbuddy/f1_tb.cpp" --Mdir $obj --build -j 4 > tests/build/verilator_f1.log 2>&1 \
+    || { echo "Build failed (see tests/build/verilator_f1.log)"; tail -20 tests/build/verilator_f1.log; exit 1; }
+
+echo "When all the lights go out, press the Vbuddy button. Press q here to quit."
+./$obj/Vtop
