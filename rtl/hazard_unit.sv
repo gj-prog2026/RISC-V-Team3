@@ -6,6 +6,7 @@ module hazard_unit (
     input logic RegWrite_M, RegWrite_W,
     input logic [1:0] ResultSrc_E, PcSrc_E,
     input logic CacheStall,
+    input logic AmoStall,
     output logic [1:0] ForwardA_E, ForwardB_E,
     output logic Stall_F, Stall_D, Stall_E, Stall_M, Stall_W,
     output logic Flush_D, Flush_E
@@ -13,6 +14,10 @@ module hazard_unit (
     logic memory_writes, writeback_writes;
     logic uses_rs1, uses_rs2;
     logic load_use, redirect;
+
+    //Extension A (atomic)
+    logic mem_stall;
+    assign mem_stall = CacheStall || AmoStall;
 
     assign memory_writes = RegWrite_M && (rd_m != 5'd0);
     assign writeback_writes = RegWrite_W && (rd_w != 5'd0);
@@ -35,7 +40,7 @@ module hazard_unit (
         uses_rs1 = 1'b0;
         uses_rs2 = 1'b0;
         case (opcode_d)
-            7'b0110011, 7'b0100011, 7'b1100011: begin
+            7'b0110011, 7'b0100011, 7'b1100011, 7'b0101111: begin
                 uses_rs1 = 1'b1;
                 uses_rs2 = 1'b1;
             end
@@ -48,12 +53,12 @@ module hazard_unit (
     assign load_use = (ResultSrc_E == 2'b01) && (rd_e != 5'd0) && ((uses_rs1 && (rs1_d == rd_e)) || (uses_rs2 && (rs2_d == rd_e)));
     assign redirect = (PcSrc_E == 2'b01) || (PcSrc_E == 2'b10);
 
-    assign Stall_F = CacheStall || (load_use && !redirect); //PC stops update
+    assign Stall_F = mem_stall || (load_use && !redirect); //PC stops update
     assign Stall_D = Stall_F; //F/D pipeline register keeps the original value
-    assign Stall_E = CacheStall; //hold the execute stage
-    assign Stall_M = CacheStall; //hold the memory stage
-    assign Stall_W = CacheStall; //hold the writeback stage
+    assign Stall_E = mem_stall; //hold the execute stage
+    assign Stall_M = mem_stall; //hold the memory stage
+    assign Stall_W = mem_stall; //hold the writeback stage
 
-    assign Flush_D = !CacheStall && redirect; //clean the D/E register value
-    assign Flush_E = !CacheStall && (redirect || load_use); //insert a bubble into Execute 
+    assign Flush_D = !mem_stall && redirect; //clean the D/E register value
+    assign Flush_E = !mem_stall && (redirect || load_use); //insert a bubble into Execute 
 endmodule
