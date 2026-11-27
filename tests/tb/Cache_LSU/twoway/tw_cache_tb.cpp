@@ -24,22 +24,22 @@ void tick() {
 
 // do a load/store, wait while stalled, return number of stall cycles
 int access(int we, uint32_t addr, uint32_t data, int be, uint32_t* out) {
-    top->rd_en = !we;
-    top->wr_en = we;
-    top->addr = addr;
-    top->wr_data = data;
-    top->byte_en = be;
+    top->MemRead = !we;
+    top->MemWrite = we;
+    top->Addr = addr;
+    top->WriteData = data;
+    top->ByteEn = be;
     top->eval();
     int n = 0;
-    while (top->stall) {
+    while (top->Stall) {
         tick();
         n++;
         if (n > 20) { printf("stuck stalling!\n"); exit(1); }
     }
-    if (out) *out = top->rd_data;   // data is valid in the cycle stall drops
+    if (out) *out = top->ReadData;   // data is valid in the cycle stall drops
     tick();
-    top->rd_en = 0;
-    top->wr_en = 0;
+    top->MemRead = 0;
+    top->MemWrite = 0;
     top->eval();
     return n;
 }
@@ -92,14 +92,14 @@ int main(int argc, char** argv) {
     int s;
 
     printf("--- stall behaviour ---\n");
-    check("no stall when idle", top->stall == 0);
-    top->rd_en = 1; top->addr = 0x000; top->eval();
-    check("stall goes high in the same cycle as a read miss", top->stall == 1);
-    top->rd_en = 0; top->eval();
-    check("stall drops when rd_en drops", top->stall == 0);
-    top->wr_en = 1; top->eval();
-    check("stall goes high in the same cycle as a store", top->stall == 1);
-    top->wr_en = 0; top->eval();
+    check("no stall when idle", top->Stall == 0);
+    top->MemRead = 1; top->Addr = 0x000; top->eval();
+    check("stall goes high in the same cycle as a read miss", top->Stall == 1);
+    top->MemRead = 0; top->eval();
+    check("stall drops when rd_en drops", top->Stall == 0);
+    top->MemWrite = 1; top->eval();
+    check("stall goes high in the same cycle as a store", top->Stall == 1);
+    top->MemWrite = 0; top->eval();
 
     // put some data in memory. stores are write-through, no allocate
     sw(0x000, 0xAAAA0000);

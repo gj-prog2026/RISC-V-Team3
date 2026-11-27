@@ -1,7 +1,7 @@
-//currently cachestall logic is done in top.sv as unfinished in hazard unit
 
 module top #(
-    parameter WIDTH = 32
+    parameter WIDTH      = 32,
+    parameter DATA_CACHE = 1        //1 = tw4_cache_top in Memory, 0 = data_mem (no cache, never stalls)
 )(
     input  logic             clk,
     input  logic             rst,
@@ -42,16 +42,16 @@ logic [1:0]       ResultSrc_W;
 
 //Hazards
 logic [1:0]       ForwardA_E, ForwardB_E;
-logic             Stall_F, Stall_D, Flush_D, Flush_E, CacheStall;
+logic             Stall_F, Stall_D, Stall_E, Stall_M, Stall_W, Flush_D, Flush_E, CacheStall;
 
 //Fetch
 ifu ifu (
     .clk        (clk),
     .rst        (rst),
-    .StallF     (Stall_F | CacheStall),
+    .StallF     (Stall_F),
     .PCsrc      (PCSrc_E),
     .PCTargetE  (PCTarget_E),
-    .ALUResultE (ALUResult_E),      // jalr target, Pc_counter clears bit 0
+    .ALUResultE (ALUResult_E),      //jalr target, Pc_counter clears bit 0
     .PC         (PC_F),
     .instr      (Instr_F),
     .PCPlus4    (PCPlus4_F)
@@ -60,8 +60,8 @@ ifu ifu (
 pipe_FD reg_FD (
     .clk       (clk),
     .rst       (rst),
-    .en        (~(Stall_D | CacheStall)),
-    .clr       (Flush_D & ~CacheStall),
+    .en        (~Stall_D),
+    .clr       (Flush_D),
     .Instr_F   (Instr_F),
     .PC_F      (PC_F),
     .PCPlus4_F (PCPlus4_F),
@@ -108,8 +108,8 @@ sign_extend se (
 pipe_DE reg_DE (
     .clk         (clk),
     .rst         (rst),
-    .en          (~CacheStall),
-    .clr         (Flush_E & ~CacheStall),
+    .en          (~Stall_E),
+    .clr         (Flush_E),
     .RD1_D       (RD1_D),
     .RD2_D       (RD2_D),
     .PC_D        (PC_D),
@@ -207,7 +207,7 @@ assign PCTarget_E = PC_E + ImmExt_E;    //branch and jal target
 pipe_EM reg_EM (
     .clk         (clk),
     .rst         (rst),
-    .en          (~CacheStall),
+    .en          (~Stall_M),
     .clr         (1'b0),
     .ALUResult_E (ALUResult_E),
     .WriteData_E (FwdB_E),
@@ -228,22 +228,38 @@ pipe_EM reg_EM (
 );
 
 //Memory
-tw4_cache_top dcache (
-    .clk        (clk),
-    .rst        (rst),
-    .alu_result (ALUResult_M),
-    .rs2data    (WriteData_M),
-    .funct3     (funct3_M),
-    .rd_en      (ResultSrc_M == 2'b01),     //only loads use ResultSrc 01
-    .wr_en      (MemWrite_M),
-    .load_data  (ReadData_M),
-    .stall      (CacheStall)
-);
+generate
+    if (DATA_CACHE) begin : g_cache
+        tw4_cache_top dcache (
+            .clk       (clk),
+            .rst       (rst),
+            .ALUResult (ALUResult_M),
+            .WriteData (WriteData_M),
+            .funct3    (funct3_M),
+            .MemRead   (ResultSrc_M == 2'b01),      //only loads use ResultSrc 01
+            .MemWrite  (MemWrite_M),
+            .LoadData  (ReadData_M),
+            .Stall     (CacheStall)
+        );
+    end else begin : g_no_cache
+        data_mem dmem (
+            .clk       (clk),
+            .rst       (rst),
+            .ALUResult (ALUResult_M),
+            .WriteData (WriteData_M),
+            .funct3    (funct3_M),
+            .MemRead   (ResultSrc_M == 2'b01),      //only loads use ResultSrc 01
+            .MemWrite  (MemWrite_M),
+            .LoadData  (ReadData_M),
+            .Stall     (CacheStall)
+        );
+    end
+endgenerate
 
 pipe_MW reg_MW (
     .clk         (clk),
     .rst         (rst),
-    .en          (~CacheStall),
+    .en          (~Stall_W),
     .clr         (1'b0),
     .ALUResult_M (ALUResult_M),
     .ReadData_M  (ReadData_M),
@@ -261,12 +277,10 @@ pipe_MW reg_MW (
 
 //Writeback
 resultmux rmux (
-    .resultsrc ({1'b0, ResultSrc_W}),   //5 input mux but only the first 3 inputs are used
-    .aluresult (ALUResult_W),
-    .readdata  (ReadData_W),
-    .pcplus4   (PCPlus4_W),
-    .immext    ('0),
-    .pctarget  ('0),
+    .ResultSrc (ResultSrc_W),
+    .ALUResult (ALUResult_W),
+    .LoadData  (ReadData_W),
+    .PCPlus4   (PCPlus4_W),
     .result    (Result_W)
 );
 
@@ -284,10 +298,14 @@ hazard_unit hu (
     .RegWrite_W  (RegWrite_W),
     .ResultSrc_E (ResultSrc_E),
     .PcSrc_E     (PCSrc_E),
+    .CacheStall  (CacheStall),
     .ForwardA_E  (ForwardA_E),
     .ForwardB_E  (ForwardB_E),
     .Stall_F     (Stall_F),
     .Stall_D     (Stall_D),
+    .Stall_E     (Stall_E),
+    .Stall_M     (Stall_M),
+    .Stall_W     (Stall_W),
     .Flush_D     (Flush_D),
     .Flush_E     (Flush_E)
 );

@@ -25,7 +25,7 @@ void tick() {
 int wait_done() {
     top->eval();
     int n = 0;
-    while (top->stall) {
+    while (top->Stall) {
         tick(); n++;
         if (n > 30) { printf("stuck stalling!\n"); exit(1); }
     }
@@ -34,25 +34,25 @@ int wait_done() {
 
 int store(int funct3, uint32_t addr, uint32_t data) {
     top->funct3 = funct3;
-    top->alu_result = addr;
-    top->rs2data = data;
-    top->wr_en = 1;
-    top->rd_en = 0;
+    top->ALUResult = addr;
+    top->WriteData = data;
+    top->MemWrite = 1;
+    top->MemRead = 0;
     int n = wait_done();
     tick();
-    top->wr_en = 0;
+    top->MemWrite = 0;
     return n;
 }
 
 uint32_t load(int funct3, uint32_t addr, int* stalls = nullptr) {
     top->funct3 = funct3;
-    top->alu_result = addr;
-    top->rd_en = 1;
-    top->wr_en = 0;
+    top->ALUResult = addr;
+    top->MemRead = 1;
+    top->MemWrite = 0;
     int n = wait_done();
-    uint32_t got = top->load_data;
+    uint32_t got = top->LoadData;
     tick();
-    top->rd_en = 0;
+    top->MemRead = 0;
     if (stalls) *stalls = n;
     return got;
 }
