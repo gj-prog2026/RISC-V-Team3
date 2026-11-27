@@ -5,6 +5,9 @@ module top #(
 )(
     input  logic             clk,
     input  logic             rst,
+    /* verilator lint_off UNUSEDSIGNAL */
+    input  logic             trigger,   //starts the F1 light sequence, required by the official testbench
+    /* verilator lint_on UNUSEDSIGNAL */
     output logic [WIDTH-1:0] a0
 );
 
