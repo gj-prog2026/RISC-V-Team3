@@ -15,7 +15,9 @@ typedef enum logic [2:0] {
     REMU   = 3'b111
 }mdu_op;
 
-
+// these constants are shared by divider and multiplier
+// so when testing them as individual units, need to turn the warnings off
+/* verilator lint_off UNUSED */
 localparam int DATA_WIDTH = 32;
 
 // add 1: provide room for shifting & is sign bit -> needed to determine add/sub divisor
@@ -30,5 +32,9 @@ localparam int DIV_ITERS = QUOT_WIDTH;
 
 // used in div_loop_reg and div_out_reg
 localparam int TAG_WIDTH = 5;
+/* verilator lint_on UNUSED */
+
+//-------------- multiplier unit ------------------//
+localparam int EXT_WIDTH = DATA_WIDTH + 1;
 
 endpackage
