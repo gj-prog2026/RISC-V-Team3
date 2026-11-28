@@ -9,8 +9,7 @@ module gshare_logic(
     output logic PredTaken_F
 );
 
-    logic [4:0] GHR = 5'b0;
-    logic [4:0] index;
+    logic [4:0] GHR;
     logic [1:0] PHT [0:31];
     assign PHT_Index_F = Pc_F[6:2] ^ GHR;
     assign PredTaken_F = PHT[PHT_Index_F][1];
