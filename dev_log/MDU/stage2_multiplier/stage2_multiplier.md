@@ -209,7 +209,7 @@ Compared with the divider (18 cycles, one at a time), the multiplier can keep up
 
 The shared divider constants (`DATA_WIDTH`, `REM_WIDTH`, …) are now wrapped in `/* verilator lint_off UNUSED */`, because when one unit is tested on its own, the other unit's constants are unused and `-Wall` would fail. `EXT_WIDTH` is outside that block, so it still gives an `UNUSED` warning when a module that doesn't use it (e.g. `mdu_decode`) is linted on its own.
 
-`rtl/mdu/mdu_top.sv` has been created as an empty module. It will hold `mdu_decode`, `mul_top` and `div_top` together.
+`mdu_decode`, `mul_top` and `div_top` are put together in `rtl/mdu/mdu_top.sv`, see [stage 3](../stage3_top/stage3_top.md).
 
 ---
 
@@ -224,7 +224,6 @@ The shared divider constants (`DATA_WIDTH`, `REM_WIDTH`, …) are now wrapped in
 | `rtl/mdu/mul/mul_s2_reg.sv` | S2: valid, tag, result |
 | `rtl/mdu/common/mdu_pkg.sv` | Shared constants, now with `EXT_WIDTH` |
 | `rtl/mdu/common/mdu_decode.sv` | Shared decode, now with `is_mul`, `take_high` |
-| `rtl/mdu/mdu_top.sv` | Empty for now |
 | `tests/tb/mdu/mul/mul_top_tb.cpp`, `verify_mul_top.sh` | `mul_top` testbench (GoogleTest + Verilator) |
 
 ---
@@ -261,4 +260,4 @@ cd tests/tb/mdu/mul
 
 ---
 
-**Next:** `mdu_top`: put `mdu_decode`, `mul_top` and `div_top` together behind one interface, send each op to the right unit with `is_mul`, and pick which unit's result goes back to the core.
+[Next: stage 3, MDU top →](../stage3_top/stage3_top.md)
