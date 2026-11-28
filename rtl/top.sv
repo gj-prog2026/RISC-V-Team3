@@ -47,7 +47,7 @@ logic [1:0]       ResultSrc_W;
 //Hazards
 logic [1:0]       ForwardA_E, ForwardB_E;
 logic             Stall_F, Stall_D, Stall_E, Stall_M, Stall_W, Flush_D, Flush_E, CacheStall;
-logic             ICacheFlush, ICacheFlushDone;   //zifencei
+logic             ICacheFlush, ICacheFlushDone, ICacheMiss;   //zifencei
 
 //Fetch
 ifu ifu (
@@ -63,15 +63,16 @@ ifu ifu (
     .RamInstr   (ICInstr_F)
 );
 
-//i-cache (stub for now), fence.i invalidates it
+//i-cache, fence.i invalidates it
 assign ICacheFlush = FenceI_E;
 
-icache_stub icache (
+icache icache (
     .clk       (clk),
     .rst       (rst),
     .PC        (PC_F),
     .MemInstr  (RamInstr_F),
     .Instr     (ICInstr_F),
+    .Miss      (ICacheMiss),
     .Flush     (ICacheFlush),
     .FlushDone (ICacheFlushDone)
 );
@@ -327,6 +328,7 @@ hazard_unit hu (
     .CacheStall  (CacheStall),
     .FenceI_E    (FenceI_E),
     .ICacheFlushDone(ICacheFlushDone),
+    .ICacheMiss  (ICacheMiss),
     .ForwardA_E  (ForwardA_E),
     .ForwardB_E  (ForwardB_E),
     .Stall_F     (Stall_F),

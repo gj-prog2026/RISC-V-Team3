@@ -63,6 +63,7 @@ module fencei_tb_top (
         .CacheStall  (CacheStall),
         .FenceI_E    (FenceI_E),
         .ICacheFlushDone (ICacheFlushDone),
+        .ICacheMiss  (1'b0),
         .ForwardA_E  (ForwardA_E),
         .ForwardB_E  (ForwardB_E),
         .Stall_F     (Stall_F),
