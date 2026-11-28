@@ -54,6 +54,6 @@ module hazard_unit (
     assign Stall_M = CacheStall; //hold the memory stage
     assign Stall_W = CacheStall; //hold the writeback stage
 
-    assign Flush_D = !CacheStall && Redirect_E; //clean the D/E register value
+    assign Flush_D = !CacheStall && Redirect_E; //clean the F/D register value
     assign Flush_E = !CacheStall && (load_use || Redirect_E); //insert a bubble into Execute
 endmodule

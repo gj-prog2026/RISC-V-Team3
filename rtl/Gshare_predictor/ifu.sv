@@ -15,7 +15,7 @@ module ifu(
     assign PcNext_F = Redirect_E ? ActualNextPc_E : PredNextPc_F;
     assign PcPlus4_F = Pc_F + 32'd4;
 
-    Pc_counter #(.RESET_PC(RESET_PC)) pc_inst (
+    Pc_counter pc_inst (
         .clk(clk),
         .rst(rst),
         .Enable(PcEnable_F),

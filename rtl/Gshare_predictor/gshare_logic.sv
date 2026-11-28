@@ -12,7 +12,7 @@ module gshare_logic(
     logic [4:0] GHR = 5'b0;
     logic [4:0] index;
     logic [1:0] PHT [0:31];
-    assign PHT_Index_F = Pc_F[6:0] ^ GHR;
+    assign PHT_Index_F = Pc_F[6:2] ^ GHR;
     assign PredTaken_F = PHT[PHT_Index_F][1];
 
 
@@ -21,12 +21,12 @@ module gshare_logic(
             GHR <= 5'b0;
         
         else if (UpdateValid_E)
-            GHR <= {GHR[4:0],ActualTaken_E};
+            GHR <= {GHR[3:0],ActualTaken_E};
     end
 
     always_ff @(posedge clk) begin
     if (rst)
-        for (int i = 0; i < 5; i = i + 1)
+        for (int i = 0; i < 32; i = i + 1)
             PHT[i] <= 2'b01;
 
     else if (UpdateValid_E) begin
