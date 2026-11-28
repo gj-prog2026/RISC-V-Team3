@@ -12,11 +12,11 @@ module branch_target_buffer(
 );
 
     logic BTB_Valid [0:31];
-    logic [31:0] BTB_Tag [0:31];
+    logic [24:0] BTB_Tag [0:31];
     logic [31:0] BTB_Target [0:31];
     logic BTB_Conditional [0:31];
     logic [4:0] btb_index_f, btb_index_e;
-    logic [4:0] btb_tag_f, btb_tag_e;
+    logic [24:0] btb_tag_f, btb_tag_e;
 
     assign btb_index_f = Pc_F[6:2];
     assign btb_index_e = Pc_E[6:2];
@@ -28,7 +28,7 @@ module branch_target_buffer(
 
     always_ff @(posedge clk) begin
         if (rst) begin
-            for (int i = 0; i < BTB_ENTRIES; i = i + 1) begin
+            for (int i = 0; i < 32; i = i + 1) begin
                 BTB_Valid[i] <= 1'b0;
                 BTB_Tag[i] <= '0;
                 BTB_Target[i] <= 32'd0;
