@@ -2,7 +2,7 @@
 // and a separate sign bit of the result using
 // sign_prod and eff_sub as computed by sign_logic.sv
 // and an output signal suggesting if result is 0
-module add_sub
+module fma_add_sub
 import fpu_pkg::*;
 (
     input logic [PROD_WIDTH-1:0] prod,

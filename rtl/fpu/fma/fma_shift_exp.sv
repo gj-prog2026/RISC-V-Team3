@@ -1,7 +1,7 @@
 // this module checks the number of leading 0
 // and return the maximum shift or the shifts exactly as required
 // as well as the new exponent value
-module shift_exp
+module fma_shift_exp
 import fpu_pkg::*;
 (
     input logic signed [EXP_SIGN_WIDTH-1:0] exp_base,

@@ -1,6 +1,6 @@
 // this module produces the result required for rounder to round
 // with all bits shifted as much as possible
-module normaliser 
+module fma_normaliser 
 import fpu_pkg::*;
 (
     input logic signed [EXP_SIGN_WIDTH-1:0] allowed_shift,

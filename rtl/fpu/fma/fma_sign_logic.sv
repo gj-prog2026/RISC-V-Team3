@@ -9,7 +9,7 @@
 // i.e. for fadd: a + c but c is -8 for instance, then it's actually a + (-8) => a - 8
 
 // eff_sub is for fused instruction where product is effectively subtracting c from it
-module sign_logic (
+module fma_sign_logic (
     input logic  sa,
     input logic  sb,
     input logic  sc,

@@ -1,4 +1,4 @@
-module pipe_AN
+module fma_pipe_AN
 import fpu_pkg::*;
 (
     input  logic clk,
