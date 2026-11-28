@@ -24,7 +24,8 @@ SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
       $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
-      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv"
+      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
+      $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv"
 
 mkdir -p tests/build
 b=tests/build/$name
