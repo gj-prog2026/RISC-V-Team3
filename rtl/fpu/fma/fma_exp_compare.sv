@@ -1,7 +1,7 @@
 // this module compares the exponent of the two values:
 // (a*b) and c and calculate the number of bits to shift
 // either shift the exact difference d or capped to max
-module exp_compare
+module fma_exp_compare
 import fpu_pkg::*;
 (
     // exponents

@@ -5,7 +5,7 @@
 // 3. c is infinite
 // 4. product is 0 and c is 0
 // 5. product is 0 but c isn't
-module special_case_logic 
+module fma_special_case 
 import fpu_pkg::*;
 (
     input fp_class_t                class_bits_a,

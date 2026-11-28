@@ -1,7 +1,7 @@
 // this module shifts the mantissa c 
 // according to the number of shifts needed
 // as calculated by exp_compare.sv
-module align_shifter 
+module fma_align_shifter 
 import fpu_pkg::*;
 (
     input logic [SHAMT_WIDTH-1:0]     shamt,

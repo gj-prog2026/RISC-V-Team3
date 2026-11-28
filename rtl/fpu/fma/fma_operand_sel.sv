@@ -1,4 +1,4 @@
-module operand_sel
+module fma_operand_sel
 import fpu_pkg::*;
 (
     input logic [DATA_WIDTH-1:0] rs1,

@@ -1,4 +1,4 @@
-module multiply
+module fma_multiply
 import fpu_pkg::*;
 (
     input logic [FULL_MANT_WIDTH-1:0]  mant_a,

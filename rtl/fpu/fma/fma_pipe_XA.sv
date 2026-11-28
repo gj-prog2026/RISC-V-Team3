@@ -1,4 +1,4 @@
-module pipe_XA 
+module fma_pipe_XA 
 import fpu_pkg::*;
 (
     input  logic clk,

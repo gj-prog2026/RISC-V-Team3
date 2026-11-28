@@ -1,4 +1,4 @@
-module unpack 
+module fpu_unpack 
 import fpu_pkg::*;
 (
     input logic [DATA_WIDTH-1:0] val,

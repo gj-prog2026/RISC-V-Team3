@@ -1,7 +1,7 @@
 // this module rounds the result fed by normaliser
 // and outputs the final rounded result and 3 flags: OF, UF, NX
 // as only these 3 flags are directly linked to rounding
-module rounder
+module fpu_rounder
 import fpu_pkg::*;
 (
     input logic signed [EXP_SIGN_WIDTH-1:0] exp_result,
