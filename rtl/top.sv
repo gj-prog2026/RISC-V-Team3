@@ -11,6 +11,7 @@ module top #(
 
 //Fetch
 logic [WIDTH-1:0] PC_F, Instr_F, PCPlus4_F, RamInstr_F;   //RAM word at PC_F
+logic [WIDTH-1:0] ICInstr_F;    //RAM word after the i-cache
 
 //Decode
 logic [WIDTH-1:0] PC_D, Instr_D, PCPlus4_D;
@@ -19,6 +20,7 @@ logic             RegWrite_D, MemWrite_D, Jump_D, Branch_D, Jalr_D, ALUSrcB_D;
 logic [1:0]       ResultSrc_D, ALUSrcA_D;
 logic [3:0]       ALUCtrl_D;
 logic [2:0]       ImmSrc_D;
+logic             FenceI_D; //zifencei
 
 //Execute
 logic [WIDTH-1:0] RD1_E, RD2_E, PC_E, ImmExt_E, PCPlus4_E, FwdA_E, FwdB_E, SrcA_E, SrcB_E, ALUResult_E, PCTarget_E;
@@ -27,6 +29,7 @@ logic [2:0]       funct3_E;
 logic             RegWrite_E, MemWrite_E, Jump_E, Branch_E, Jalr_E, ALUSrcB_E, Z, N, C, V;
 logic [1:0]       ResultSrc_E, ALUSrcA_E, PCSrc_E;
 logic [3:0]       ALUCtrl_E;
+logic             FenceI_E; //zifencei
 
 //Memory
 logic [WIDTH-1:0] ALUResult_M, WriteData_M, PCPlus4_M, ReadData_M;
@@ -44,6 +47,7 @@ logic [1:0]       ResultSrc_W;
 //Hazards
 logic [1:0]       ForwardA_E, ForwardB_E;
 logic             Stall_F, Stall_D, Stall_E, Stall_M, Stall_W, Flush_D, Flush_E, CacheStall;
+logic             ICacheFlush, ICacheFlushDone;   //zifencei
 
 //Fetch
 ifu ifu (
@@ -56,7 +60,20 @@ ifu ifu (
     .PC         (PC_F),
     .instr      (Instr_F),
     .PCPlus4    (PCPlus4_F),
-    .RamInstr   (RamInstr_F)
+    .RamInstr   (ICInstr_F)
+);
+
+//i-cache (stub for now), fence.i invalidates it
+assign ICacheFlush = FenceI_E;
+
+icache_stub icache (
+    .clk       (clk),
+    .rst       (rst),
+    .PC        (PC_F),
+    .MemInstr  (RamInstr_F),
+    .Instr     (ICInstr_F),
+    .Flush     (ICacheFlush),
+    .FlushDone (ICacheFlushDone)
 );
 
 pipe_FD reg_FD (
@@ -86,7 +103,8 @@ control_unit cu (
     .ALUCtrl   (ALUCtrl_D),
     .ALUSrcA   (ALUSrcA_D),
     .ALUSrcB   (ALUSrcB_D),
-    .ImmSrc    (ImmSrc_D)
+    .ImmSrc    (ImmSrc_D),
+    .FenceI    (FenceI_D)
 );
 
 regfile rf (
@@ -130,6 +148,7 @@ pipe_DE reg_DE (
     .ALUCtrl_D   (ALUCtrl_D),
     .ALUSrcA_D   (ALUSrcA_D),
     .ALUSrcB_D   (ALUSrcB_D),
+    .FenceI_D    (FenceI_D),
     .RD1_E       (RD1_E),
     .RD2_E       (RD2_E),
     .PC_E        (PC_E),
@@ -147,7 +166,8 @@ pipe_DE reg_DE (
     .Jalr_E      (Jalr_E),
     .ALUCtrl_E   (ALUCtrl_E),
     .ALUSrcA_E   (ALUSrcA_E),
-    .ALUSrcB_E   (ALUSrcB_E)
+    .ALUSrcB_E   (ALUSrcB_E),
+    .FenceI_E    (FenceI_E)
 );
 
 //Execute
@@ -194,7 +214,7 @@ alu alu (
 
 branch_logic bl (
     .Branch (Branch_E),
-    .Jump   (Jump_E),
+    .Jump   (Jump_E || FenceI_E), //fence.i redirects like a jump
     .Jalr   (Jalr_E),
     .funct3 (funct3_E),
     .Z      (Z),
@@ -204,7 +224,7 @@ branch_logic bl (
     .PCsrc  (PCSrc_E)
 );
 
-assign PCTarget_E = PC_E + ImmExt_E;    //branch and jal target
+assign PCTarget_E = FenceI_E ? PCPlus4_E : PC_E + ImmExt_E;    //branch and jal target, fence.i refetches PC+4
 
 pipe_EM reg_EM (
     .clk         (clk),
@@ -305,6 +325,8 @@ hazard_unit hu (
     .ResultSrc_E (ResultSrc_E),
     .PcSrc_E     (PCSrc_E),
     .CacheStall  (CacheStall),
+    .FenceI_E    (FenceI_E),
+    .ICacheFlushDone(ICacheFlushDone),
     .ForwardA_E  (ForwardA_E),
     .ForwardB_E  (ForwardB_E),
     .Stall_F     (Stall_F),
