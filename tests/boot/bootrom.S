@@ -26,6 +26,7 @@ main:
 
     li      a0, 0               # hartid, csrr a0, mhartid once we have csrs
     li      a1, DTB_LOAD        # a1 = dtb address
+    fence.i
     li      t0, SBI_LOAD
     jalr    zero, 0(t0)         # go to opensbi
 

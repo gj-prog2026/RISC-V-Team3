@@ -11,7 +11,7 @@ cd "$(dirname "$(realpath "$0")")/../.."      # repo root
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
 B=tests/boot/build
 mkdir -p $B
-AS="${PREFIX}as -march=rv32i -mabi=ilp32 -I tests/boot"
+AS="${PREFIX}as -march=rv32i_zifencei -mabi=ilp32 -I tests/boot"
 LD="${PREFIX}ld -m elf32lriscv"
 
 build() {   # build <name> <link address>
@@ -40,7 +40,8 @@ SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
       $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
-      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv"
+      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
+      $R/Cache/icache/icache_stub.sv"
 
 if [[ $# -eq 0 ]]; then VERSIONS=(0 1); else VERSIONS=("$@"); fi
 fails=0
