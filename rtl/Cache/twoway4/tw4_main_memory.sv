@@ -12,6 +12,10 @@ module tw4_main_memory #(
 );
     logic [WIDTH-1:0] ram [0:32767];
 
+    //+flash=<file> preloads RAM with $readmemh (used for pdf.s data at 0x10000)
+    string flash_file;
+    initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
+
     // hold MemReq, MemAddr and MemWData steady until MemReady
     always_ff @(posedge clk) begin
         MemReady <= 1'b0;

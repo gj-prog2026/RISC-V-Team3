@@ -33,6 +33,10 @@ module data_mem #(
     assign ReadData = ram[Addr[ADDR_BITS-1:2]];
     assign Stall = 1'b0;
 
+     //+flash=<file> preloads RAM with $readmemh (used for pdf.s data at 0x10000)
+    string flash_file;
+    initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
+
     always_ff @(posedge clk)
         if (MemWrite) begin
             for (int i = 0; i < 4; i++) begin
