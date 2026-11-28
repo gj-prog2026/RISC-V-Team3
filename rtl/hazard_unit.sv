@@ -7,6 +7,7 @@ module hazard_unit (
     input logic [1:0] ResultSrc_E, PcSrc_E,
     input logic CacheStall,
     input logic FenceI_E, ICacheFlushDone,  //zifencei
+    input logic ICacheMiss,
     output logic [1:0] ForwardA_E, ForwardB_E,
     output logic Stall_F, Stall_D, Stall_E, Stall_M, Stall_W,
     output logic Flush_D, Flush_E
@@ -54,12 +55,12 @@ module hazard_unit (
     //redirects to PC+4 like a jump, which flushes D and E
     assign fencei_wait = FenceI_E && !ICacheFlushDone;
 
-    assign Stall_F = CacheStall || fencei_wait || (load_use && !redirect); //PC stops update
-    assign Stall_D = Stall_F; //F/D pipeline register keeps the original value
+    assign Stall_D = CacheStall || fencei_wait || (load_use && !redirect); //F/D pipeline register keeps the original value
+    assign Stall_F = Stall_D || (ICacheMiss && !redirect); //PC stops update, also on an i-cache miss
     assign Stall_E = CacheStall || fencei_wait; //hold the execute stage
     assign Stall_M = CacheStall; //hold the memory stage
     assign Stall_W = CacheStall; //hold the writeback stage
 
-    assign Flush_D = !CacheStall && !fencei_wait && redirect; //clean the D/E register value
+    assign Flush_D = (!CacheStall && !fencei_wait && redirect) || (ICacheMiss && !Stall_D); //clean the F/D register, bubble on an i-cache miss
     assign Flush_E = !CacheStall && !fencei_wait && (redirect || load_use); //insert a bubble into Execute 
 endmodule
