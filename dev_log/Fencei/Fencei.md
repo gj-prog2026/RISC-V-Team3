@@ -1,20 +1,22 @@
 # Zifencei (`fence.i`)
 
-This section covers the Zifencei extension: one instruction, `fence.i`, which makes sure every instruction fetched after it sees all the stores made before it. Code that writes instructions into memory and then runs them needs it, for example the boot ROM copying OpenSBI and the kernel into RAM, or Linux loading a program. It also covers the i-cache stub, the new tests, and a fix that makes the `pdf` test run.
+This section covers the Zifencei extension: one instruction, `fence.i`, which makes sure every instruction fetched after it sees all the stores made before it. Code that writes instructions into memory and then runs them needs it, for example the boot ROM copying OpenSBI and the kernel into RAM, or Linux loading a program. It also covers the instruction cache (i-cache) that `fence.i` invalidates, the new tests, and a fix that makes the `pdf` test run.
 
 | File | Description |
 |---|---|
 | `rtl/control_unit.sv` | Decodes `fence.i` into a new `FenceI` signal |
 | `rtl/pipe_DE.sv` | Carries `FenceI` from Decode to Execute |
-| `rtl/hazard_unit.sv` | Holds F/D/E while the i-cache invalidates, then lets the redirect flush |
-| `rtl/Cache/icache/icache_stub.sv` | Stand-in i-cache with the flush handshake (`Flush` / `FlushDone`) |
+| `rtl/hazard_unit.sv` | Holds F/D/E while the i-cache invalidates, then lets the redirect flush. Stalls fetch on an i-cache miss |
+| `rtl/Cache/icache/icache.sv` | i-cache: wraps the direct-mapped `data_cache`, read-only, invalidated by `fence.i` |
+| `rtl/Cache/icache/icache_stub.sv` | Stand-in i-cache with the same flush handshake, now only used by the unit test |
 | `rtl/top.sv` | Wires it together, `fence.i` redirects to PC+4 like a jump |
 | `tests/asm/fencei.s` | CPU test: writes code with `sw`, `fence.i`, runs it |
 | `tests/tb/fencei/fencei_tb_top.sv` | Wraps `control_unit`, `hazard_unit` and `icache_stub` for the unit test |
 | `tests/tb/fencei/fencei_tb.cpp` | Unit test, checks every stall and flush signal cycle by cycle |
 | `tests/tb/fencei/run_fencei_tb.sh` | Builds and runs the unit test |
 | `tests/boot/bootrom.S` | `fence.i` before jumping to OpenSBI |
-| `tests/boot/run_boot_tb.sh`, `tests/run_top_tb.sh` | `-march=rv32i_zifencei`, add `icache_stub.sv` |
+| `tests/boot/run_boot_tb.sh`, `tests/run_top_tb.sh` | `-march=rv32i_zifencei`, add `directmap/data_cache.sv` and `icache.sv` |
+| `tests/run_top_vbuddy.sh`, `tests/run_f1_vbuddy.sh` | Same changes, so the Vbuddy builds still work |
 
 ---
 
@@ -47,11 +49,13 @@ The hazard unit already flushes D and E on a redirect, so no new flush logic was
 
 ```systemverilog
 assign fencei_wait = FenceI_E && !ICacheFlushDone;
-assign Stall_F = CacheStall || fencei_wait || (load_use && !redirect);
+assign Stall_D = CacheStall || fencei_wait || (load_use && !redirect);
 assign Stall_E = CacheStall || fencei_wait;
-assign Flush_D = !CacheStall && !fencei_wait && redirect;
+assign Flush_D = (!CacheStall && !fencei_wait && redirect) || (ICacheMiss && !Stall_D);
 assign Flush_E = !CacheStall && !fencei_wait && (redirect || load_use);
 ```
+
+(The `ICacheMiss` parts are explained in [i-cache](#i-cache).)
 
 - `fencei_wait` holds F, D and E, but not M and W, so older stores can complete.
 - The flushes are blocked while waiting, otherwise the `fence.i` would flush itself out of Execute before the i-cache is done.
@@ -60,17 +64,41 @@ assign Flush_E = !CacheStall && !fencei_wait && (redirect || load_use);
 
 ![fence.i waveform](image/fencei_wave.png)
 
-*All four `fence.i`s in `fencei.s` (at 20, 54, 108 and 130 ps). Each time, `FenceI_E` is high for 3 cycles: `Stall_F`/`Stall_E` hold the front end for 2 cycles while the i-cache stub invalidates, then `ICacheFlushDone` goes high and `Flush_D`/`Flush_E` throw away the stale instructions as the PC is redirected to PC+4. `a0` steps through `0x100` (part 1), `0x120` (part 2, the overwritten routine) and `0x124` (part 3, the instruction rewritten right after its own `fence.i`), so each time the new instruction was fetched, not the old one. `PCSrc_E` is already 1 during the stall, but has no effect until the 3rd cycle because `Stall_F` holds the PC and `fencei_wait` blocks the flushes. The other `Flush_D`/`Flush_E` pulses are the `jalr` calls and `ret`s.*
+*Recorded with the i-cache stub, before the real i-cache was added (the stub takes 2 cycles to flush, the i-cache takes 1). All four `fence.i`s in `fencei.s` (at 20, 54, 108 and 130 ps). Each time, `FenceI_E` is high for 3 cycles: `Stall_F`/`Stall_E` hold the front end for 2 cycles while the i-cache stub invalidates, then `ICacheFlushDone` goes high and `Flush_D`/`Flush_E` throw away the stale instructions as the PC is redirected to PC+4. `a0` steps through `0x100` (part 1), `0x120` (part 2, the overwritten routine) and `0x124` (part 3, the instruction rewritten right after its own `fence.i`), so each time the new instruction was fetched, not the old one. `PCSrc_E` is already 1 during the stall, but has no effect until the 3rd cycle because `Stall_F` holds the PC and `fencei_wait` blocks the flushes. The other `Flush_D`/`Flush_E` pulses are the `jalr` calls and `ret`s.*
 
-### i-cache stub
+### i-cache
 
-We do not have an i-cache yet: fetch reads RAM directly through the boot ROM's `IAddr`/`IData` port. `icache_stub.sv` sits between the RAM and the IFU with the ports a real i-cache would have. Instructions pass straight through, and it fakes the invalidate with a counter (`FLUSH_CYCLES = 2`), so the stall logic is actually exercised. A real i-cache can replace it later without changing anything else.
+Fetch reads RAM through the boot ROM's `IAddr`/`IData` port. The i-cache sits between that port and the IFU. At first it was a stub (`icache_stub.sv`) that passed instructions straight through and faked the invalidate with a counter. It is now a real cache, `icache.sv`, with the same ports plus a `Miss` output.
 
-Without an i-cache, RAM is never stale, so `fence.i` only has to flush the pipeline. The handshake only matters once a real i-cache is in.
+`icache.sv` reuses the direct-mapped `data_cache` from the cache work (64 lines, 1 word per line, set `PC[7:2]`, tag `PC[31:8]`) without changing it. The wrapper only decides what goes into its ports:
+
+| `data_cache` port | Connected to | Why |
+|---|---|---|
+| `rst` | `rst \|\| Flush` | Reset already clears every valid bit, so `fence.i` reuses it |
+| `Addr` | `PC` | Look up the fetch address |
+| `MemRead` | `cacheable && !Flush` | Boot ROM fetches (`0xBFC00xxx`) are not cached, and nothing is filled during `fence.i` |
+| `MemWrite`, `WriteData`, `ByteEn` | `0` | Instructions are read-only |
+| `ReadData` / `Stall` | `Instr` / `Miss` | To the IFU and the hazard unit |
+| `MemReady` | `MemReq` | The instruction port answers in the same cycle |
+| `MemRData` | `MemInstr` | RAM word at PC |
+
+A miss costs 1 cycle: `IDLE` (miss, stall) → `READ_MISS` (fill) → `IDLE`. `FlushDone` goes high the cycle after `Flush`, once every valid bit is clear. Blocking fills while `Flush` is high matters: the store just before a `fence.i` is still in Memory, so a fill in that cycle could put the old instruction back in the cache.
+
+The hazard unit handles a miss by holding the PC and putting a bubble into Decode:
+
+```systemverilog
+assign Stall_D = CacheStall || fencei_wait || (load_use && !redirect);
+assign Stall_F = Stall_D || (ICacheMiss && !redirect);
+assign Flush_D = (!CacheStall && !fencei_wait && redirect) || (ICacheMiss && !Stall_D);
+```
+
+- `Stall_D` can no longer just be `Stall_F`. On a miss, Fetch has no instruction yet, so if Decode were held, the instruction in Decode would also move into Execute and run twice.
+- `&& !Stall_D`: if a miss and a load-use stall happen together, Decode keeps its instruction instead of being cleared.
+- `&& !redirect`: on a taken branch the missing instruction is on the wrong path, so the PC goes to the target.
 
 ### `fence.i` in the boot ROM
 
-The boot ROM dev log says no `fence.i` is needed, because fetch reads RAM directly and the data cache is write-through. That is still true for this core, but the RISC-V spec requires a `fence.i` between writing code and running it, and with an i-cache it would be needed. So `bootrom.S` now does `fence.i` just before `jalr` to OpenSBI. The ROM grows from 176 to 180 bytes.
+The boot ROM dev log says no `fence.i` is needed, because fetch reads RAM directly and the data cache is write-through. That is still true for this core, but the RISC-V spec requires a `fence.i` between writing code and running it, and now that there is an i-cache it is needed. So `bootrom.S` now does `fence.i` just before `jalr` to OpenSBI. The ROM grows from 176 to 180 bytes.
 
 ---
 
@@ -78,7 +106,7 @@ The boot ROM dev log says no `fence.i` is needed, because fetch reads RAM direct
 
 ### Unit test (`run_fencei_tb.sh`)
 
-`fencei_tb_top.sv` wraps only `control_unit`, `hazard_unit` and `icache_stub`. The C++ testbench drives `Instr_D`, `FenceI_E` and `CacheStall` by hand and checks every stall and flush output:
+`fencei_tb_top.sv` wraps only `control_unit`, `hazard_unit` and `icache_stub` (the stub's 2-cycle flush makes the wait easy to check; `ICacheMiss` is tied to 0). The C++ testbench drives `Instr_D`, `FenceI_E` and `CacheStall` by hand and checks every stall and flush output:
 
 | Test | Checks |
 |---|---|
@@ -113,19 +141,30 @@ li_add          0x3E8   PASS  7                       li_add          0x3E8   PA
 lbu_sub         0x12C   PASS  11                      lbu_sub         0x12C   PASS  24
 jal_ret         0x35    PASS  28                      jal_ret         0x35    PASS  28
 pdf             0x3C03  PASS  187447                  pdf             0x3C03  PASS  232338
-fencei          0xF1    PASS  76                      fencei          0xF1    PASS  84
+fencei          0xF1    PASS  80                      fencei          0xF1    PASS  93
 All 14 runs passed.
 
 boot ROM:      180 bytes (instr_mem holds 512)
-DATA_CACHE=0: PASS (after 6948 cycles)
-DATA_CACHE=1: PASS (after 9755 cycles)
+DATA_CACHE=0: PASS (after 6974 cycles)
+DATA_CACHE=1: PASS (after 9778 cycles)
 ```
 
 ![run_top_tb: all 14 runs passed](image/run_top_tb.png)
 
+*Screenshot taken with the i-cache stub (`fencei` 76 / 84 cycles). The numbers above are with the real i-cache.*
+
 ![Boot test: both versions pass](image/boot_tb.png)
 
-The boot test takes 5 cycles longer than before (6943 → 6948, 9750 → 9755). That is the cost of the one new `fence.i`: the 2-cycle wait for the stub plus the instructions thrown away and refetched after the redirect.
+Only `fencei` and the boot test change with the i-cache. The other programs run from the boot ROM address (`0xBFC00000`), which is not cached, so their cycle counts are the same as before. `fencei` and the boot test run code from RAM, so they now pay 1 cycle for each i-cache miss:
+
+| Test | Before Zifencei | With stub | With i-cache |
+|---|---|---|---|
+| `fencei`, `DATA_CACHE = 0` | n/a | 76 | 80 |
+| `fencei`, `DATA_CACHE = 1` | n/a | 84 | 93 |
+| boot, `DATA_CACHE = 0` | 6943 | 6948 | 6974 |
+| boot, `DATA_CACHE = 1` | 9750 | 9755 | 9778 |
+
+The +5 cycles from the stub are the one new `fence.i` in the boot ROM (the 2-cycle wait plus the refetch after the redirect).
 
 ---
 
@@ -137,9 +176,3 @@ The boot test takes 5 cycles longer than before (6943 → 6948, 9750 → 9755). 
 
 This fix does not need the boot ROM or Zifencei, so it went into main in its own PR (`fix/pdf-data`), and this branch got it when main was merged in.
 
----
-
-## Next steps
-
-- Replace `icache_stub.sv` with a real i-cache (same ports). `fence.i` then really invalidates lines; nothing else changes.
-- Update `run_top_vbuddy.sh` and `run_f1_vbuddy.sh`: add `icache_stub.sv` to `SRCS` and use `-march=rv32i_zifencei`.
