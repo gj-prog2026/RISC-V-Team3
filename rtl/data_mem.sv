@@ -13,6 +13,8 @@ module data_mem #(
     input  logic        MemWrite,
     output logic [31:0] LoadData,
     output logic        Stall,
+    
+    //adds second read-only port on RAM for CPU to fetch instructions from RAM
     input  logic [31:0] IAddr,      //fetch address for code in ram
     output logic [31:0] IData
 );
@@ -36,6 +38,7 @@ module data_mem #(
     assign Stall = 1'b0;
     assign IData = ram[IAddr[ADDR_BITS-1:2]];
 
+    //loads flash image in top 64kB RAM
     string flash_file;
     initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
 
