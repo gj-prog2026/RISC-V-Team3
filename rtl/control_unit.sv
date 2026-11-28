@@ -11,8 +11,13 @@ module control_unit(
     output logic [3:0] ALUCtrl,
     output logic [1:0] ALUSrcA,
     output logic ALUSrcB,
-    output logic [2:0] ImmSrc
+    output logic [2:0] ImmSrc,
+    output logic FenceI         //zifencei (fence.i)
 );
+
+//fence.i (MISC-MEM opcode, funct3 = 001)
+assign FenceI = (op == 7'b0001111) && (funct3 == 3'b001);
+
 
 always_comb begin
     RegWrite = 1'b0;
@@ -150,6 +155,7 @@ always_comb begin
     end
     // system instr
     // fence, ecalls and ebreaks are handled as NOP at this stage
+    // fence.i is also a NOP here, FenceI above does the work
     // because they are only useful for memory ordering
     // and we haven't done trap support yet
     
