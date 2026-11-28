@@ -133,21 +133,9 @@ The boot test takes 5 cycles longer than before (6943 → 6948, 9750 → 9755). 
 
 `pdf` was failing on main before this work, with `a0 = 0xC8` instead of `0x3C03`. `pdf.s` reads its samples from `0x10000`, but nothing ever loaded `tests/reference/gaussian.mem` into RAM, so it read zeros: every sample went into bin 0, which hit the limit of 200 first, so the sum was 200 = `0xC8`.
 
-`run_top_tb.sh` now converts `gaussian.mem` (16 bytes per line) into 32-bit little-endian words with an `@4000` address line (word `0x4000` = byte `0x10000`) and passes it with the boot ROM's `+flash=` preload, for `pdf` only. The script also uses `sed` instead of `grep -P`, which macOS `grep` does not support.
+`run_top_tb.sh` now converts `gaussian.mem` into 32-bit little-endian words with an `@4000` address line (word `0x4000` = byte `0x10000`) and passes it with `+flash=`, for `pdf` only. `data_mem.sv` and `tw4_main_memory.sv` load that file with `$readmemh` at start-up. The script also uses `sed` instead of `grep -P`, which macOS `grep` does not support.
 
----
-
-## Running on macOS
-
-Verilator from conda uses conda's own compiler, which fails on the macOS C++ headers. These settings make it use the system `clang++`, the Homebrew GoogleTest and the Homebrew RISC-V binutils:
-
-```bash
-export MAKEFLAGS="CXX=/usr/bin/clang++ LINK=/usr/bin/clang++"
-export PATH=/opt/miniconda3/bin:$PATH
-export CPLUS_INCLUDE_PATH=/opt/homebrew/include
-export LIBRARY_PATH=/opt/homebrew/lib
-export RISCV_PREFIX=riscv64-elf-
-```
+This fix does not need the boot ROM or Zifencei, so it went into main in its own PR (`fix/pdf-data`), and this branch got it when main was merged in.
 
 ---
 
