@@ -6,7 +6,7 @@ import fpu_pkg::*;
 
     // input (from FPU dispatch / CPU core)
     input  logic [DATA_WIDTH-1:0] operands_i [3], // [0] = rs1, [1] = rs2, [2] = rs3
-    input  fma_op                 op_i,           // FMADD, FNMSUB, ADD, MUL
+    input  fpu_op                 op_i,           // FMADD, FNMSUB, ADD, MUL
     input  logic                  op_mod_i,       // to allow FMSUB / FNMADD / SUB variants
     input  rnd_mode_e             rnd_mode_i,     // CPU core: decide one of 5 rnd modes so fma never receive 111 (DYN)
     input  logic [5:0]            tag_i,          // 5 bits for rd (s.t. cpu knows where to write result) and 1 bit for regfile (fp or int)
@@ -28,7 +28,7 @@ logic       neg_c_U;
 logic       neg_prod_U;
 logic [1:0] op_sel_U;
 
-decode decode_U(
+fma_decode decode_U(
     .op(op_i),
     .op_mod(op_mod_i),
 
@@ -41,7 +41,7 @@ decode decode_U(
 
 logic [DATA_WIDTH-1:0] a_U, b_U, c_U;
 
-operand_sel operand_sel_U(
+fma_operand_sel operand_sel_U(
     .rs1(operands_i[0]),
     .rs2(operands_i[1]),
     .rs3(operands_i[2]),
@@ -59,7 +59,7 @@ logic signed [EXP_SIGN_WIDTH-1:0]   exp_a_U, exp_b_U, exp_c_U;
 logic                               sign_a_U, sign_b_U, sign_c_U;
 fp_class_t                          class_bits_a_U, class_bits_b_U, class_bits_c_U;
 
-unpack unpack_a_U(
+fpu_unpack unpack_a_U(
     .val(a_U),
     // output
     .mant(mant_a_U),
@@ -68,7 +68,7 @@ unpack unpack_a_U(
     .class_bits(class_bits_a_U)
 );
 
-unpack unpack_b_U(
+fpu_unpack unpack_b_U(
     .val(b_U),
     // output
     .mant(mant_b_U),
@@ -77,7 +77,7 @@ unpack unpack_b_U(
     .class_bits(class_bits_b_U)
 );
 
-unpack unpack_c_U(
+fpu_unpack unpack_c_U(
     .val(c_U),
     // output
     .mant(mant_c_U),
@@ -91,7 +91,7 @@ logic sign_prod_U;
 logic sign_c_eff_U;
 logic eff_sub_U;
 
-sign_logic sign_logic_U(
+fma_sign_logic sign_logic_U(
     .sa(sign_a_U),
     .sb(sign_b_U),
     .sc(sign_c_U),
@@ -108,7 +108,7 @@ sign_logic sign_logic_U(
 logic [SHAMT_WIDTH-1:0]           shamt_U;
 logic signed [EXP_SIGN_WIDTH-1:0] exp_base_U;
 
-exp_compare exp_compare_U(
+fma_exp_compare exp_compare_U(
     .ea(exp_a_U),
     .eb(exp_b_U),
     .ec(exp_c_U),
@@ -122,7 +122,7 @@ logic                  is_special_U;
 logic                  nv_U;
 logic [DATA_WIDTH-1:0] special_result_U;
 
-special_case_logic special_case_logic_U(
+fma_special_case special_case_logic_U(
     .class_bits_a(class_bits_a_U),
     .class_bits_b(class_bits_b_U),
     .class_bits_c(class_bits_c_U),
@@ -162,7 +162,7 @@ logic [DATA_WIDTH-1:0] special_result_X;
 
 // u_ prefix stands for `unit` 
 // -> to differentiate from module name
-pipe_UX u_pipe_UX(
+fma_pipe_UX u_pipe_UX(
     .clk(clk),
     .rst(rst),
     .en(advance),
@@ -204,14 +204,14 @@ pipe_UX u_pipe_UX(
 
 logic [WINDOW_WIDTH-1:0] c_al_X;
 
-align_shifter align_shifter_X(
+fma_align_shifter align_shifter_X(
     .shamt(shamt_X),
     .mant_c(mant_c_X),
     .c_al(c_al_X)
 );
 
 logic [PROD_WIDTH-1:0] prod_X;
-multiply multiply_X(
+fma_multiply multiply_X(
     .mant_a(mant_a_X),
     .mant_b(mant_b_X),
     .prod(prod_X)
@@ -229,7 +229,7 @@ logic                             is_special_A;
 logic [DATA_WIDTH-1:0]            special_result_A;
 logic                             nv_A;
 
-pipe_XA u_pipe_XA(
+fma_pipe_XA u_pipe_XA(
     .clk(clk),
     .rst(rst),
     .en(advance),
@@ -275,7 +275,7 @@ logic [SUM_WIDTH-1:0] result_A;
 logic result_sign_A;
 logic result_zero_A;
 
-add_sub add_sub_A(
+fma_add_sub add_sub_A(
     .prod(prod_A),
     .c_al(c_al_A),
     .eff_sub(eff_sub_A),
@@ -297,7 +297,7 @@ logic                             is_special_N;
 logic [DATA_WIDTH-1:0]            special_result_N;
 logic                             nv_N;
 
-pipe_AN u_pipe_AN(
+fma_pipe_AN u_pipe_AN(
     .clk(clk),
     .rst(rst),
     .en(advance),
@@ -337,7 +337,7 @@ pipe_AN u_pipe_AN(
 
 logic [LZC_WIDTH-1:0] lead_zero_N;
 
-lzc lzc_N(
+fpu_lzc lzc_N(
     .result(result_N),
     .lead_zero(lead_zero_N)
 );
@@ -346,7 +346,7 @@ lzc lzc_N(
 logic signed [EXP_SIGN_WIDTH-1:0] allowed_shift_N;
 logic signed [EXP_SIGN_WIDTH-1:0] exp_result_N;
 
-shift_exp shift_exp_N(
+fma_shift_exp shift_exp_N(
     .exp_base(exp_base_N),
     .leading_zero(lead_zero_N),
     .allowed_shift(allowed_shift_N),
@@ -359,7 +359,7 @@ logic   g_N;
 logic   r_N;
 logic   s_N;
 
-normaliser normaliser_N(
+fma_normaliser normaliser_N(
     .allowed_shift(allowed_shift_N),
     .result(result_N),
 
@@ -385,7 +385,7 @@ logic                             is_special_R;
 logic [DATA_WIDTH-1:0]            special_result_R;
 logic                             nv_R;
 
-pipe_NR u_pipe_NR(
+fma_pipe_NR u_pipe_NR(
     .clk(clk),
     .rst(rst),
     .en(advance),
@@ -434,7 +434,7 @@ pipe_NR u_pipe_NR(
 logic [DATA_WIDTH-1:0]   rnd_result_R;      // 32-bit actual result that can be stored in regfile
 logic [2:0]              rnd_flags_R;
 
-rounder rounder_R(
+fpu_rounder rounder_R(
     .exp_result(exp_result_R),
     .rnd_mode(rnd_mode_R),
     .result_sign(result_sign_R),
