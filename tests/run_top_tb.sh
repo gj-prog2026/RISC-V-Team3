@@ -21,6 +21,7 @@ PROGRAMS=(
     "lbu_sub:12C"
     "jal_ret:35"
     "pdf:3C03:1000000"
+    "fencei:F1"
 )
 
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
@@ -38,7 +39,8 @@ SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
       $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
-      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv"
+      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
+      $R/Cache/icache/icache_stub.sv"
 
 if [[ $# -eq 0 ]]; then VERSIONS=(0 1); else VERSIONS=("$@"); fi
 
@@ -68,7 +70,7 @@ for dc in "${VERSIONS[@]}"; do
         b=tests/build/$name
 
         # 2. assemble, link at the reset PC, and write one byte per line for instr_mem
-        { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32i -mabi=ilp32 -o $b.o &&
+        { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32i_zifencei -mabi=ilp32 -o $b.o &&
         ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
         ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || {
             echo "${RED}$name: assembly failed${RESET}"; ((total_fail++)); continue; }
