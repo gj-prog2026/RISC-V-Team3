@@ -13,7 +13,6 @@ The divider is the first half of our MDU (multiply/divide unit for the RV32M ext
 | [7](#7-parameters-mdu_pkgsv) | `mdu_pkg` |
 | [8](#8-file-map) | Where everything is |
 | [9](#9-verification) | Testbenches and results |
-| [10](#10-open-issues-and-next-steps) | What still needs doing |
 
 ---
 
@@ -100,7 +99,7 @@ The quotient is `0011 = 3`. The remainder is `1`, which isn't negative, so no fi
 
 **Why a tag.** The divider takes many cycles, so the core needs to know which instruction a result belongs to when it comes back. The tag (5 bits, enough for a register number) is captured at the handshake and comes out with the result.
 
-`mdu_decode.sv` turns the `funct3` op (`mdu_pkg::mdu_op`) into `is_rem`, `a_signed` and `b_signed`. It also covers the multiply ops for stage 2 (e.g. `mulhsu` = `a` signed, `b` unsigned).
+`mdu_decode.sv` turns the `funct3` op (`mdu_pkg::mdu_op`) into `is_rem`, `a_signed` and `b_signed`. It is shared with the [multiplier](../stage2_multiplier/stage2_multiplier.md), which also uses its `is_mul` and `take_high` outputs.
 
 ---
 
@@ -246,7 +245,7 @@ It then holds its value through `DONE` until the core takes it.
 | File | What it is |
 |---|---|
 | `rtl/mdu/common/mdu_pkg.sv` | Op enum and widths |
-| `rtl/mdu/common/mdu_decode.sv` | `funct3` op → `is_rem`, `a_signed`, `b_signed` |
+| `rtl/mdu/common/mdu_decode.sv` | `funct3` op → `is_rem`, `a_signed`, `b_signed` (+ `is_mul`, `take_high` for the multiplier) |
 | `rtl/mdu/div/div_top.sv` | Top level: wires everything, `generate` loop for the step chain |
 | `rtl/mdu/div/div_fsm.sv` | `IDLE` / `ITER` / `POST` / `DONE`, counter, handshake |
 | `rtl/mdu/div/div_zero_detect.sv` | `b == 0` |
@@ -259,7 +258,6 @@ It then holds its value through `DONE` until the core takes it.
 | `rtl/mdu/div/div_out_reg.sv` | R2: held result and tag |
 | `tests/tb/mdu/div/div_top_tb.cpp`, `verify_div_top.sh` | `div_top` testbench (GoogleTest + Verilator) |
 | `tests/tb/mdu/div/div_special_case_tb.cpp`, `verify_div_special_case.sh` | `div_special_case` testbench |
-| `rtl/mdu/mul/` | Empty, for stage 2 |
 
 ---
 
@@ -316,3 +314,4 @@ cd tests/tb/mdu/div
 
 ---
 
+[Next: stage 2, multiplier →](../stage2_multiplier/stage2_multiplier.md)
