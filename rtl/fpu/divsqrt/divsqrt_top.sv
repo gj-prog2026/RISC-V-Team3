@@ -33,7 +33,7 @@ import fpu_pkg::*;
 
 logic is_sqrt_P;
 
-divsqrt_op_decode op_decode_P(
+divsqrt_decode op_decode_P(
     .op(op_i),
     .is_sqrt(is_sqrt_P)
 );
@@ -94,7 +94,7 @@ divsqrt_exp_unit exp_unit_P(
     .ea(exp_a_P),
     .eb(exp_b_P),
     // output
-    .exp_result(exp_base_P)
+    .exp_base(exp_base_P)
 );
 
 
@@ -116,15 +116,13 @@ divsqrt_special_case special_case_P(
 );
 
 
-// start values for the loop (27-bit: sign, 2 int, 24 frac)
-// option B: w[0] = pre-shifted dividend / 2
-// TODO(sqrt): sqrt needs its own w[0]
-logic [DIVSQRT_WIDTH-1:0] w0_P, d0_P;
+// start values for the loop (29-bit: sign, 3 int, 25 frac)
+// option B: w[0] = pre-shifted operand / 2 (same for div and sqrt)
+logic [DIVSQRT_WIDTH-1:0] part_rem_P, divisor_P;
 
-assign w0_P = pre_shift_P ? {2'b00, mant_a_P, 1'b0}
-                          : {3'b000, mant_a_P};
-assign d0_P = {2'b00, mant_b_P, 1'b0};
-
+assign part_rem_P = pre_shift_P ? {3'b000, mant_a_P, 2'b00}     // m_a
+                          : {4'b0000, mant_a_P, 1'b0};    // m_a >> 1
+assign divisor_P = {3'b000, mant_b_P, 2'b00};
 
 //------------------- FSM ------------------------//
 
@@ -150,69 +148,80 @@ divsqrt_fsm #(.UNROLL(UNROLL)) u_fsm(
 
 //------------------ loop_reg: loop state + side signals (suffix _L) --------------//
 
-
 logic [DIVSQRT_WIDTH-1:0]         rem_L, div_L;
 logic [QUOT_WIDTH-1:0]            quot_L;
+logic [QUOT_WIDTH-1:0]            mask_L;
 logic signed [EXP_SIGN_WIDTH-1:0] exp_base_L;
 logic                             sign_res_L;
 rnd_mode_e                        rnd_mode_L;
 logic [5:0]                       tag_L;
-logic                             is_sqrt_L;    // TODO(sqrt): selects the step subtrahend
+logic                             is_sqrt_L;
 
 // outputs of the chained steps
-logic [DIVSQRT_WIDTH-1:0] rem_chain  [UNROLL+1];
-logic [QUOT_WIDTH-1:0]    quot_chain [UNROLL+1];
+// split_var: each element is a separate wire (stops Verilator's false UNOPTFLAT loop)
+logic [DIVSQRT_WIDTH-1:0] rem_chain  [UNROLL+1] /*verilator split_var*/;
+logic [QUOT_WIDTH-1:0]    quot_chain [UNROLL+1] /*verilator split_var*/;
+logic [QUOT_WIDTH-1:0]    mask_chain [UNROLL+1] /*verilator split_var*/;
 
-always_ff @(posedge clk) begin
-    if (rst) begin
-        rem_L      <= '0;
-        div_L      <= '0;
-        quot_L     <= '0;
-        exp_base_L <= '0;
-        sign_res_L <= 1'b0;
-        rnd_mode_L <= RNE;
-        tag_L      <= '0;
-        is_sqrt_L  <= 1'b0;
-    end
-    else if (loop_load) begin
-        // handshake cycle: take start values and side signals from PRE
-        rem_L      <= w0_P;
-        div_L      <= d0_P;
-        quot_L     <= '0;
-        exp_base_L <= exp_base_P;
-        sign_res_L <= sign_res_P;
-        rnd_mode_L <= rnd_mode_i;
-        tag_L      <= tag_i;
-        is_sqrt_L  <= is_sqrt_P;
-    end
-    else if (loop_iter) begin
-        // ITER: take the result of the last chained step
-        rem_L  <= rem_chain[UNROLL];
-        quot_L <= quot_chain[UNROLL];
-    end
-    // otherwise hold (POST and DONE read the final values)
-end
+divsqrt_loop_reg u_loop_reg(
+    .clk(clk),
+    .rst(rst),
+    .load(loop_load),
+    .iter(loop_iter),
+
+    // from PRE
+    .rem_P(part_rem_P),
+    .div_P(divisor_P),
+    .exp_base_P(exp_base_P),
+    .sign_res_P(sign_res_P),
+    .rnd_mode_P(rnd_mode_i),
+    .tag_P(tag_i),
+    .is_sqrt_P(is_sqrt_P),
+
+    // from the last chained step
+    .rem_next(rem_chain[UNROLL]),
+    .quot_next(quot_chain[UNROLL]),
+    .mask_next(mask_chain[UNROLL]),
+
+    // outputs
+    .rem_L(rem_L),
+    .div_L(div_L),
+    .quot_L(quot_L),
+    .mask_L(mask_L),
+    .exp_base_L(exp_base_L),
+    .sign_res_L(sign_res_L),
+    .rnd_mode_L(rnd_mode_L),
+    .tag_L(tag_L),
+    .is_sqrt_L(is_sqrt_L)
+);
+
 
 
 //--------- ITER: UNROLL chained divsqrt_step copies (combinational) ----------------//
-
+// generate loop: [0] -> [1] -> [2] (each iter is 1 transition)
+// so 1 cycle has 2 iterations
+// [0] = current loop_reg value (chain input every cycle) -> value output from loop_reg
+// hence, [0] is also the value we process to get sticky bit/ fix up and reach final result
+// [2] -> goes back into the loop_reg
 assign rem_chain[0]  = rem_L;
 assign quot_chain[0] = quot_L;
+assign mask_chain[0] = mask_L;
 
-genvar k;
 generate
-    for (k = 0; k < UNROLL; k++) begin : g_step
+    for (genvar k = 0; k < UNROLL; k++) begin : g_step      // used genvar k as it was required for the loop
         divsqrt_step u_step(
             .partial_rem(rem_chain[k]),
             .divisor(div_L),
             .quotient(quot_chain[k]),
+            .is_sqrt(is_sqrt_L),
+            .mask(mask_chain[k]),
             // output
             .next_part_rem(rem_chain[k+1]),
-            .next_quot(quot_chain[k+1])
+            .next_quot(quot_chain[k+1]),
+            .next_mask(mask_chain[k+1])
         );
     end
 endgenerate
-
 
 
 //---------- POST: sticky, subnormal shift, round (reads loop_reg) -------------//
@@ -257,39 +266,32 @@ fpu_rounder rounder_R(
 
 //--------------out_reg: holds the result through DONE (suffix _O)---------------//
 
-
 // out_load is high in two cases:
-//   handshake cycle with a special case -> take PRE's special result
-//   POST                                 -> take the rounded result
+// handshake cycle (bypass the loop) with a special case -> take PRE's special result
+// POST (due to normal case - go through the iterations)-> take the rounded result
 logic special_take;
 assign special_take = in_valid_i & in_ready_o & is_special_P;
 
-logic [DATA_WIDTH-1:0] result_O;
-logic [4:0]            status_O;
-logic [5:0]            tag_O;
+logic [DATA_WIDTH-1:0] result_sel;
+logic [4:0]            status_sel;
+logic [5:0]            tag_sel;
 
-always_ff @(posedge clk) begin
-    if (rst) begin
-        result_O <= '0;
-        status_O <= '0;
-        tag_O    <= '0;
-    end
-    else if (out_load) begin
-        if (special_take) begin
-            result_O <= special_result_P;
-            status_O <= {nv_P, dz_P, 3'b000};
-            tag_O    <= tag_i;
-        end
-        else begin
-            result_O <= rnd_result_R;
-            status_O <= {2'b00, rnd_flags_R};
-            tag_O    <= tag_L;
-        end
-    end
-end
+assign result_sel = special_take ? special_result_P : rnd_result_R;
+assign status_sel = special_take ? {nv_P, dz_P, 3'b000} : {2'b00, rnd_flags_R};
+assign tag_sel    = special_take ? tag_i : tag_L;
 
-assign result_o = result_O;
-assign status_o = status_O;
-assign tag_o    = tag_O;
+divsqrt_out_reg u_out_reg(
+    .clk(clk),
+    .rst(rst),
+    .en(out_load),
+
+    .result_R(result_sel),
+    .status_R(status_sel),
+    .tag_R(tag_sel),
+
+    .result_O(result_o),
+    .status_O(status_o),
+    .tag_O(tag_o)
+);
 
 endmodule
