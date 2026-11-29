@@ -6,6 +6,7 @@ module hazard_unit (
     input logic RegWrite_M, RegWrite_W,
     input logic [1:0] ResultSrc_E, PcSrc_E,
     input logic CacheStall,
+    input logic AmoStall,
     input logic FenceI_E, ICacheFlushDone,  //zifencei
     input logic ICacheMiss,
     output logic [1:0] ForwardA_E, ForwardB_E,
@@ -16,6 +17,10 @@ module hazard_unit (
     logic uses_rs1, uses_rs2;
     logic load_use, redirect;
     logic fencei_wait;  //zifencei
+
+    //Extension A (atomic)
+    logic mem_stall;
+    assign mem_stall = CacheStall || AmoStall;
 
     assign memory_writes = RegWrite_M && (rd_m != 5'd0);
     assign writeback_writes = RegWrite_W && (rd_w != 5'd0);
@@ -38,7 +43,7 @@ module hazard_unit (
         uses_rs1 = 1'b0;
         uses_rs2 = 1'b0;
         case (opcode_d)
-            7'b0110011, 7'b0100011, 7'b1100011: begin
+            7'b0110011, 7'b0100011, 7'b1100011, 7'b0101111: begin
                 uses_rs1 = 1'b1;
                 uses_rs2 = 1'b1;
             end
@@ -55,12 +60,12 @@ module hazard_unit (
     //redirects to PC+4 like a jump, which flushes D and E
     assign fencei_wait = FenceI_E && !ICacheFlushDone;
 
-    assign Stall_D = CacheStall || fencei_wait || (load_use && !redirect); //F/D pipeline register keeps the original value
+    assign Stall_D = mem_stall || fencei_wait || (load_use && !redirect); //F/D pipeline register keeps the original value
     assign Stall_F = Stall_D || (ICacheMiss && !redirect); //PC stops update, also on an i-cache miss
-    assign Stall_E = CacheStall || fencei_wait; //hold the execute stage
-    assign Stall_M = CacheStall; //hold the memory stage
-    assign Stall_W = CacheStall; //hold the writeback stage
+    assign Stall_E = mem_stall || fencei_wait; //hold the execute stage
+    assign Stall_M = mem_stall; //hold the memory stage
+    assign Stall_W = mem_stall; //hold the writeback stage
 
-    assign Flush_D = (!CacheStall && !fencei_wait && redirect) || (ICacheMiss && !Stall_D); //clean the F/D register, bubble on an i-cache miss
-    assign Flush_E = !CacheStall && !fencei_wait && (redirect || load_use); //insert a bubble into Execute 
+    assign Flush_D = (!mem_stall && !fencei_wait && redirect) || (ICacheMiss && !Stall_D); //clean the F/D register, bubble on an i-cache miss
+    assign Flush_E = !mem_stall && !fencei_wait && (redirect || load_use); //insert a bubble into Execute
 endmodule
