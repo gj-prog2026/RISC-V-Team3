@@ -6,7 +6,7 @@
 #include "Vdivsqrt_post.h"
 #include "verilated.h"
 
-constexpr int      W_BITS   = 27;                    // DIVSQRT_WIDTH
+constexpr int      W_BITS   = 29;                    // DIVSQRT_WIDTH
 constexpr int      Q_BITS   = 26;                    // QUOT_WIDTH
 constexpr int      E_BITS   = 10;                    // EXP_SIGN_WIDTH
 constexpr uint32_t MASK_W   = (1u << W_BITS) - 1;
@@ -77,7 +77,7 @@ protected:
     }
 };
 
-constexpr uint32_t D_1P25 = 0xA00000u << 1;          // 1.25 as {2'b00, m_b, 1'b0}
+constexpr uint32_t D_1P25 = 0xA00000u << 2;          // 1.25 as {2'b00, m_b, 1'b0}
 constexpr uint32_t Q_1P2  = 0x2666666;                // floor(1.2 * 2^25)
 constexpr uint32_t Q_ONE  = 1u << 25;                 // 1.0
 
@@ -141,7 +141,7 @@ TEST_F(PostTest, Random) {
     std::uniform_int_distribution<uint32_t> rem_bits(0, MASK_W);
     std::uniform_int_distribution<int>      e(-160, 410);
     for (int i = 0; i < 50000; i++) {
-        uint32_t d = ((0x800000 | m(rng)) << 1) & MASK_W;
+        uint32_t d = ((0x800000 | m(rng)) << 2) & MASK_W;
         uint32_t q = (1u << 25) | q_frac(rng);        // quotient in [1, 2)
         uint32_t rem = (i % 4 == 0) ? 0 : rem_bits(rng);
         check(rem, d, q, e(rng));
