@@ -8,11 +8,15 @@ module tw4_main_memory #(
     input  logic [3:0]       MemByteEn,
     input  logic [WIDTH-1:0] MemAddr,
     output logic             MemReady,
-    output logic [WIDTH-1:0] MemRData
+    output logic [WIDTH-1:0] MemRData,
+    input  logic [WIDTH-1:0] IAddr,     //fetch port, read only
+    output logic [WIDTH-1:0] IData
 );
     logic [WIDTH-1:0] ram [0:32767];
 
-    //+flash=<file> preloads RAM with $readmemh (used for pdf.s data at 0x10000)
+    assign IData = ram[IAddr[16:2]];
+
+    //+flash=<file> preloads the flash window for the boot rom
     string flash_file;
     initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
 
