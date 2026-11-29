@@ -18,7 +18,7 @@ package fpu_pkg;
         I2F      = 4'b1011
     } fpu_op;
 
-// --------- class bits ---------------//
+// ---------------------------- class bits -----------------------------------------//
     typedef struct packed {
         logic is_zero;
         logic is_inf;
@@ -30,7 +30,7 @@ package fpu_pkg;
     } fp_class_t;
 
     
-// -------- rounding modes ------------//
+// ------------------------------ rounding modes ----------------------------------//
     typedef enum logic [2:0] {
         // round to nearest (ties to even)
         RNE = 3'b000,  
@@ -57,8 +57,9 @@ package fpu_pkg;
     // go from 32'b1 to 32'h0000_0100 = 256 (automatically assigned 32-bit if not declared)
     // 8 bits so -1 to get 255 but this indicates NaN or infinite
     // hence, - 1 again
-    localparam int EXP_MAX         = (1 << EXP_WIDTH) - 2;
     localparam int EXP_WIDTH       = 8;
+    localparam int EXP_MAX         = (1 << EXP_WIDTH) - 2;
+    localparam int EXP_BIAS        = (1 << (EXP_WIDTH - 1)) - 1;
     localparam int EXP_SIGN_WIDTH  = 10;
     localparam int PROD_WIDTH      = 2*FULL_MANT_WIDTH;
 
@@ -74,7 +75,7 @@ package fpu_pkg;
     // so number of 'possible' lead zero counts that can be found is 0, 1, ..., 76 -> SUM_WIDTH + 1 
     localparam int LZC_WIDTH     = $clog2(SUM_WIDTH + 1);
 
-//------------- div/sqrt datapath param ----------------//
+//----------------------------------------------- div/sqrt datapath param ------------------------------------------------------------//
     // width of partial remainder and divisor: sign + 3 int bits + 25 fraction bits     
     // 3 int bits: 2 if just div but we're doing sqrt too so 3
     // 25 frac bits: last sqrt trial bit has weight 2^-25 (if just div alone needs 24)
@@ -88,7 +89,7 @@ package fpu_pkg;
     localparam int DIVSQRT_ITERS = QUOT_WIDTH;
 
 
-//------------------- noncomp param -------------------//
+//-------------------------------------- noncomp param ---------------------------------//
     // NC_ stands for noncomp
     typedef enum logic [1:0] { 
         NC_SGNJ   = 2'b00,
@@ -97,5 +98,11 @@ package fpu_pkg;
         NC_CLASS  = 2'b11
     } noncomp_sel_e;
 
+
+//----------------------------------- conv param ---------------------------------------------//
+    localparam int CONV_LZC_WIDTH = $clog2(DATA_WIDTH + 1);
+
+    // bias + position of the leading 1
+    localparam logic [EXP_WIDTH-1:0] CONV_EXP_OFFSET = EXP_WIDTH'(EXP_BIAS + DATA_WIDTH - 1);  
     
 endpackage
