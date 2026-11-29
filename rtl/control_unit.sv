@@ -15,7 +15,8 @@ module control_unit(
     output logic [2:0] ImmSrc,
     output logic lr,
     output logic sc,
-    output logic amo
+    output logic amo,
+    output logic FenceI         //zifencei (fence.i)
 );
 
 //Extension A
@@ -26,6 +27,11 @@ assign is_atomic = (op == 7'b0101111);
 assign lr  = is_atomic && (funct5 == 5'b00010);
 assign sc  = is_atomic && (funct5 == 5'b00011);
 assign amo = is_atomic && !lr && !sc;
+    
+
+//fence.i (MISC-MEM opcode, funct3 = 001)
+assign FenceI = (op == 7'b0001111) && (funct3 == 3'b001);
+
 
 always_comb begin
     RegWrite = 1'b0;
@@ -163,6 +169,7 @@ always_comb begin
     end
     // system instr
     // fence, ecalls and ebreaks are handled as NOP at this stage
+    // fence.i is also a NOP here, FenceI above does the work
     // because they are only useful for memory ordering
     // and we haven't done trap support yet
 

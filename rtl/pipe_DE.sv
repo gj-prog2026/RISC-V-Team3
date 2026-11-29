@@ -28,6 +28,7 @@ module pipe_DE #(
     input  logic [3:0]       ALUCtrl_D,
     input  logic [1:0]       ALUSrcA_D,
     input  logic             ALUSrcB_D,
+    input  logic             FenceI_D,
 
     //data to Execute
     output logic [WIDTH-1:0] RD1_E,
@@ -51,6 +52,8 @@ module pipe_DE #(
     output logic [1:0]       ALUSrcA_E,
     output logic             ALUSrcB_E,
 
+    output logic             FenceI_E,
+  
     //extension A(atomic)
     input  logic [4:0] funct5_D,
     input  logic       LR_D, SC_D, AMO_D,
@@ -79,6 +82,7 @@ always_ff @(posedge clk) begin
         ALUCtrl_E   <= '0;
         ALUSrcA_E   <= '0;
         ALUSrcB_E   <= '0;
+        FenceI_E    <= '0;
 
         //extension A (atomic)
         funct5_E <= 5'b0;
@@ -105,7 +109,8 @@ always_ff @(posedge clk) begin
         ALUCtrl_E   <= ALUCtrl_D;
         ALUSrcA_E   <= ALUSrcA_D;
         ALUSrcB_E   <= ALUSrcB_D;
-
+        FenceI_E    <= FenceI_D;
+      
         //extension A (atomic)
         funct5_E <= funct5_D;
         LR_E <= LR_D;

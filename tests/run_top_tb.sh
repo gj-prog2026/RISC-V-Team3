@@ -21,6 +21,7 @@ PROGRAMS=(
     "lbu_sub:12C"
     "jal_ret:35"
     "pdf:3C03:1000000"
+    "fencei:F1"
 )
 
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
@@ -38,11 +39,19 @@ SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
       $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
-      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv"
+      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
+      $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv"
 
 if [[ $# -eq 0 ]]; then VERSIONS=(0 1); else VERSIONS=("$@"); fi
 
 mkdir -p tests/build tests/waves
+
+# pdf.s reads its samples at 0x10000: bytes -> little-endian words, loaded at word 0x4000
+tr -s ' \n' '\n' < tests/reference/gaussian.mem | sed '/^$/d' |
+    awk 'function pad(x){return length(x)<2?"0"x:x} BEGIN{print "@4000"} {b[n++]=$1}
+         END{for(i=0;i<n;i+=4) printf "%s%s%s%s\n", pad(b[i+3]),pad(b[i+2]),pad(b[i+1]),pad(b[i])}' \
+    > tests/build/pdf_data.mem
+
 total_pass=0; total_fail=0
 
 for dc in "${VERSIONS[@]}"; do
@@ -68,7 +77,7 @@ for dc in "${VERSIONS[@]}"; do
         b=tests/build/$name
 
         # 2. assemble, link at the reset PC, and write one byte per line for instr_mem
-        { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32i -mabi=ilp32 -o $b.o &&
+        { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32i_zifencei -mabi=ilp32 -o $b.o &&
         ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
         ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || {
             echo "${RED}$name: assembly failed${RESET}"; ((total_fail++)); continue; }
@@ -76,15 +85,17 @@ for dc in "${VERSIONS[@]}"; do
 
         # 3. run it from the repo root, then move its waveforms into tests/waves/
         log=tests/build/${name}_cache$dc.log
-        ./$obj/Vtop "$expected" "$cycles" > $log 2>&1
+        extra=""
+        [[ $name == pdf ]] && extra="100 +flash=tests/build/pdf_data.mem"   # 100 = hold cycles, then the preload
+        ./$obj/Vtop "$expected" "$cycles" $extra > $log 2>&1
         ok=$?
         for v in top_*.vcd; do [[ -f $v ]] && mv "$v" "tests/waves/${name}_cache${dc}_${v#top_}"; done
         if [[ $ok -eq 0 ]]; then
-            cycles=$(grep -oP 'after \K[0-9]+' $log | head -1)
+            cycles=$(sed -n 's/.*after \([0-9]*\).*/\1/p' $log | head -1)        # sed, not grep -P, so it also works on macOS
             printf "%-16s 0x%-8s ${GREEN}%-8s${RESET} %s\n" "$name" "$expected" "PASS" "$cycles"
             ((total_pass++))
         else
-            got=$(grep -oP 'a0 = \K0x[0-9A-F]+' $log | head -1)
+            got=$(sed -n 's/.*a0 = \(0x[0-9A-F]*\).*/\1/p' $log | head -1)
             printf "%-16s 0x%-8s ${RED}%-8s${RESET} a0 = %s (see %s)\n" "$name" "$expected" "FAIL" "$got" "$log"
             ((total_fail++))
         fi
