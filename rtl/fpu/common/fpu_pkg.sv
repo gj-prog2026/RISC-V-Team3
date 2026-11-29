@@ -25,6 +25,8 @@ package fpu_pkg;
         logic is_nan;
         logic is_qnan;
         logic is_snan;
+        logic is_subnormal;
+        logic is_normal;
     } fp_class_t;
 
     
@@ -84,6 +86,16 @@ package fpu_pkg;
     // one quotient bit per iteration so need
     // number of iterations to be same as QUOT_WIDTH to go through all of them
     localparam int DIVSQRT_ITERS = QUOT_WIDTH;
+
+
+//------------------- noncomp param -------------------//
+    // NC_ stands for noncomp
+    typedef enum logic [1:0] { 
+        NC_SGNJ   = 2'b00,
+        NC_MINMAX = 2'b01,
+        NC_CMP    = 2'b10,
+        NC_CLASS  = 2'b11
+    } noncomp_sel_e;
 
     
 endpackage

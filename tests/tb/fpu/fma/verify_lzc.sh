@@ -1,6 +1,6 @@
 verilator -Wall --cc --exe --build -Wno-UNUSED \
   --top-module lzc \
-  ../../../rtl/fpu/fpu_pkg.sv ../../../rtl/fpu/fma/lzc.sv \
+  ../../../rtl/fpu/common/fpu_pkg.sv ../../../rtl/fpu/fma/lzc.sv \
   lzc_tb.cpp \
   -LDFLAGS "-lgtest -lpthread"
 

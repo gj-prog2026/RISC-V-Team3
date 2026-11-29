@@ -1,6 +1,6 @@
 verilator -Wall --cc --exe --build -Wno-UNUSED \
   --top-module sign_logic \
-  ../../../rtl/fpu/fpu_pkg.sv ../../../rtl/fpu/fma/sign_logic.sv \
+  ../../../rtl/fpu/common/fpu_pkg.sv ../../../rtl/fpu/fma/sign_logic.sv \
   sign_logic_tb.cpp \
   -LDFLAGS "-lgtest -lpthread"
 
