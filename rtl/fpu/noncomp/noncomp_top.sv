@@ -1,22 +1,22 @@
 module noncomp_top
 import fpu_pkg::*;
 (
-    input  logic                              clk_i,
+    input  logic                              clk,
     input  logic                              rst,
     input  logic                              flush_i,
 
     // has 3 elements in the array still in order to remain
     // consistent with fma input port
-    input  logic [2:0][DATA_WIDTH-1:0]        operands_i,
+    input  logic [DATA_WIDTH-1:0]             operands_i[3],
     input  rnd_mode_e                         rnd_mode_i,
     input  fpu_op                             op_i,
-    input  logic [5:0]              tag_i,
+    input  logic [5:0]                        tag_i,
     input  logic                              in_valid_i,
     output logic                              in_ready_o,
 
     output logic [DATA_WIDTH-1:0]             result_o,
     output logic [4:0]                        status_o,
-    output logic [5:0]              tag_o,
+    output logic [5:0]                        tag_o,
     output logic                              out_valid_o,
     input  logic                              out_ready_i,
 
@@ -26,7 +26,7 @@ import fpu_pkg::*;
 //----------------------- decode -------------------------//
 
 noncomp_sel_e     op_sel;
-logic [2:0]             funct3;
+logic [2:0]       funct3;
 
 noncomp_decode decode(
     .op(op_i),
@@ -163,7 +163,7 @@ noncomp_resultmux u_resultmux (
 
 //---------------- output register ----------------//
 noncomp_out_reg u_out_reg (
-    .clk_i       (clk_i),
+    .clk       (clk),
     .rst         (rst),
     .flush_i     (flush_i),
     .in_valid_i  (in_valid_i),

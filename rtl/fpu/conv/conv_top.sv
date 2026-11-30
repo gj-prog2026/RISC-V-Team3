@@ -2,7 +2,7 @@
 module conv_top
 import fpu_pkg::*;
 (
-    input  logic                        clk_i,
+    input  logic                        clk,
     input  logic                        rst,
     input  logic                        flush_i,
 
@@ -143,7 +143,7 @@ assign in_ready_o  = advance;
 assign out_valid_o = valid_s2;
 assign busy_o      = valid_s1 | valid_s2;
 
-always_ff @(posedge clk_i) begin
+always_ff @(posedge clk) begin
     if (rst | flush_i) begin
         valid_s1 <= 1'b0;
         valid_s2 <= 1'b0;
@@ -153,7 +153,7 @@ always_ff @(posedge clk_i) begin
     end
 end
 
-always_ff @(posedge clk_i) begin
+always_ff @(posedge clk) begin
     if (advance) begin
         tag_s1      <= tag_i;
         rnd_mode_s1 <= rnd_mode_i;
@@ -222,7 +222,7 @@ conv_f2i_sat u_f2i_sat (
     .nx         (f2i_nx)
 );
 
-always_ff @(posedge clk_i) begin
+always_ff @(posedge clk) begin
     if (advance) begin
         tag_s2    <= tag_s1;
         result_s2 <= is_f2i_s1 ? f2i_result : i2f_result;

@@ -3,7 +3,7 @@
 module noncomp_out_reg
 import fpu_pkg::*;
 (
-    input  logic                   clk_i,
+    input  logic                   clk,
     input  logic                   rst,
     input  logic                   flush_i,
 
@@ -29,7 +29,7 @@ logic load;
 assign in_ready_o = ~valid_q | out_ready_i;
 assign load       = in_valid_i & in_ready_o;
 
-always_ff @(posedge clk_i) begin
+always_ff @(posedge clk) begin
     // data needs no reset: it is only read while valid_q = 1
     // so put it at the top
     if (load) begin

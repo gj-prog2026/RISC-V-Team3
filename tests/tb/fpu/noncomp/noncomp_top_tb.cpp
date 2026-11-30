@@ -121,7 +121,7 @@ protected:
 
     void SetUp() override {
         dut = new Vnoncomp_top;
-        dut->clk_i = 0;
+        dut->clk = 0;
         dut->in_valid_i = 0;
         dut->out_ready_i = 1;
         dut->flush_i = 0;
@@ -133,8 +133,8 @@ protected:
     void TearDown() override { dut->final(); delete dut; }
 
     void tick() {
-        dut->clk_i = 0; dut->eval();
-        dut->clk_i = 1; dut->eval();
+        dut->clk = 0; dut->eval();
+        dut->clk = 1; dut->eval();
     }
 
     void drive(uint8_t op, uint8_t f3, uint32_t a, uint32_t b, uint32_t tag) {
