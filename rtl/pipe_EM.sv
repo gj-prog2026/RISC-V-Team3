@@ -29,7 +29,13 @@ module pipe_EM #(
     //control to Memory
     output logic             RegWrite_M,
     output logic [1:0]       ResultSrc_M,
-    output logic             MemWrite_M
+    output logic             MemWrite_M,
+
+    //extension A (atomic)
+    input  logic [4:0]       funct5_E,
+    input  logic             LR_E, SC_E, AMO_E,
+    output logic [4:0]       funct5_M,
+    output logic             LR_M, SC_M, AMO_M
 );
 
 //reset else transfer values
@@ -43,6 +49,11 @@ always_ff @(posedge clk) begin
         RegWrite_M  <= '0;
         ResultSrc_M <= '0;
         MemWrite_M  <= '0;
+        //extension A (atomic)
+        funct5_M    <= '0;
+        LR_M        <= '0;
+        SC_M        <= '0;
+        AMO_M       <= '0;
     end
     else if (en) begin
         ALUResult_M <= ALUResult_E;
@@ -53,6 +64,11 @@ always_ff @(posedge clk) begin
         RegWrite_M  <= RegWrite_E;
         ResultSrc_M <= ResultSrc_E;
         MemWrite_M  <= MemWrite_E;
+        funct5_M    <= funct5_E;
+        //extension A (atomic)
+        LR_M        <= LR_E;
+        SC_M        <= SC_E;
+        AMO_M       <= AMO_E;
     end
 end
 endmodule

@@ -6,6 +6,15 @@
 #include <cstdlib>
 #include <string>
 
+// Verilator 5 lets a VerilatedContext be traced only once, so every test gets its
+// own context (VerilatedContext exists since Verilator 4.200). Older versions fall
+// back to the shared global context, where tracing each new model works.
+#if defined(VERILATOR_VERSION_INTEGER) && VERILATOR_VERSION_INTEGER >= 4200000
+#define TOP_TB_PER_TEST_CONTEXT 1
+#endif
+
+static int    g_argc = 0;     // command line (after GoogleTest removes its flags),
+static char** g_argv = nullptr;   // kept so each context sees the +plusargs
 static uint32_t expected_a0 = 0;
 static int max_cycles  = 100000;
 static int hold_cycles = 100;
@@ -18,12 +27,22 @@ static std::string hex32(uint32_t v) {
 
 class TopTest : public ::testing::Test {
 protected:
+#ifdef TOP_TB_PER_TEST_CONTEXT
+    VerilatedContext* ctx = nullptr;
+#endif
     Vtop* top = nullptr;
     VerilatedVcdC* tfp = nullptr;
     uint64_t ticks = 0;
 
     void SetUp() override {
+#ifdef TOP_TB_PER_TEST_CONTEXT
+        ctx = new VerilatedContext;
+        ctx->commandArgs(g_argc, g_argv);
+        ctx->traceEverOn(true);
+        top = new Vtop{ctx};
+#else
         top = new Vtop;
+#endif
         tfp = new VerilatedVcdC;
         top->trace(tfp, 99);
         std::string name = ::testing::UnitTest::GetInstance()->current_test_info()->name();
@@ -41,6 +60,9 @@ protected:
         tfp->close();
         delete tfp;
         delete top;
+#ifdef TOP_TB_PER_TEST_CONTEXT
+        delete ctx;
+#endif
     }
 
     // one clock cycle: rising edge, then falling edge (regfile writes on the falling edge)
@@ -82,6 +104,8 @@ TEST_F(TopTest, A0StaysAtExpected) {
 int main(int argc, char** argv) {
     testing::InitGoogleTest(&argc, argv);   // removes --gtest_* flags from argv
     Verilated::commandArgs(argc, argv);
+    g_argc = argc;
+    g_argv = argv;
     if (argc < 2) {
         std::printf("usage: %s <expected a0 (hex)> [max cycles] [hold cycles]\n", argv[0]);
         return 2;

@@ -38,10 +38,6 @@ module data_mem #(
     assign Stall = 1'b0;
     assign IData = ram[IAddr[ADDR_BITS-1:2]];
 
-    //loads flash image in top 64kB RAM
-    string flash_file;
-    initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
-
      //+flash=<file> preloads RAM with $readmemh (used for pdf.s data at 0x10000)
     string flash_file;
     initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
