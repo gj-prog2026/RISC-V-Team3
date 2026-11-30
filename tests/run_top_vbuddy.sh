@@ -18,17 +18,19 @@ fi
 [[ -f vbuddy.cfg ]]       || { echo "vbuddy.cfg not found: copy it from a lab folder into the repo root"; exit 1; }
 
 R=rtl
-SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
+SRCS="$R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/pipe_FD.sv $R/pipe_DE.sv $R/pipe_EM.sv $R/pipe_MW.sv
       $R/control_unit.sv $R/regfile.sv $R/sign_extend.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
       $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
-      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv"
+      $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
+      $R/mdu_execute.sv $R/mdu/mdu_top.sv $R/mdu/common/mdu_decode.sv
+      $(ls $R/mdu/div/*.sv $R/mdu/mul/*.sv)"
 
 mkdir -p tests/build
 b=tests/build/$name
-{ cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32i -mabi=ilp32 -o $b.o &&
+{ cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32im -mabi=ilp32 -o $b.o &&
 ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
 ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || exit 1
 od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem

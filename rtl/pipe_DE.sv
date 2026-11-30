@@ -28,6 +28,7 @@ module pipe_DE #(
     input  logic [3:0]       ALUCtrl_D,
     input  logic [1:0]       ALUSrcA_D,
     input  logic             ALUSrcB_D,
+    input  logic             MduOp_D,       //multiply/divide (RV32M), runs on the MDU
 
     //data to Execute
     output logic [WIDTH-1:0] RD1_E,
@@ -49,7 +50,8 @@ module pipe_DE #(
     output logic             Jalr_E,
     output logic [3:0]       ALUCtrl_E,
     output logic [1:0]       ALUSrcA_E,
-    output logic             ALUSrcB_E
+    output logic             ALUSrcB_E,
+    output logic             MduOp_E
 );
 
 //when reseting
@@ -73,6 +75,7 @@ always_ff @(posedge clk) begin
         ALUCtrl_E   <= '0;
         ALUSrcA_E   <= '0;
         ALUSrcB_E   <= '0;
+        MduOp_E     <= '0;
     end
     else if (en) begin
         RD1_E       <= RD1_D;
@@ -93,6 +96,7 @@ always_ff @(posedge clk) begin
         ALUCtrl_E   <= ALUCtrl_D;
         ALUSrcA_E   <= ALUSrcA_D;
         ALUSrcB_E   <= ALUSrcB_D;
+        MduOp_E     <= MduOp_D;
     end
 end
 endmodule
