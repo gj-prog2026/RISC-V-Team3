@@ -1,5 +1,4 @@
-// currently this has the i2f lane only for testing
-// so that the i2f lane is verified before adding the f2i lane
+// This unit supports both f2i and i2f lanes
 module conv_top
 import fpu_pkg::*;
 (
@@ -31,6 +30,16 @@ logic [DATA_WIDTH:0]            shifted;
 logic [EXP_WIDTH-1:0]           exp_est;
 logic                           is_zero;
 
+logic                               f2i_sa;
+logic signed [EXP_SIGN_WIDTH-1:0]   f2i_exp;
+logic [FULL_MANT_WIDTH-1:0]         f2i_mant;
+fp_class_t                          f2i_class;
+logic                               f2i_shamt_neg;
+logic [CONV_SHAMT_WIDTH-1:0]        f2i_shamt;
+logic [DATA_WIDTH-1:0]              f2i_int;
+logic                               f2i_g, f2i_sticky;
+logic                               f2i_early_nv, f2i_sat_low;
+
 logic                           advance;
 logic                           valid_s1, valid_s2;
 logic [5:0]                     tag_s1, tag_s2;
@@ -41,11 +50,22 @@ logic [DATA_WIDTH:0]            shifted_s1;
 logic [EXP_WIDTH-1:0]           exp_est_s1;
 logic                           is_zero_s1;
 
+logic                           is_signed_s1;
+logic                           f2i_sa_s1;
+logic [DATA_WIDTH-1:0]          f2i_int_s1;
+logic                           f2i_g_s1, f2i_sticky_s1;
+logic                           f2i_early_nv_s1, f2i_sat_low_s1;
+
 logic                           g, sticky, exp_fix;
 logic [MANT_WIDTH-1:0]          mant;
 logic [EXP_WIDTH-1:0]           exp_fixed;
 logic [DATA_WIDTH-1:0]          i2f_result;
 logic                           i2f_nx;
+
+logic                           f2i_round_up;
+logic [DATA_WIDTH:0]            f2i_int_rnd;
+logic [DATA_WIDTH-1:0]          f2i_result;
+logic                           f2i_nv, f2i_nx;
 
 logic [DATA_WIDTH-1:0]          result_s2;
 logic [4:0]                     status_s2;
@@ -88,6 +108,36 @@ conv_i2f_exp u_i2f_exp (
 
 assign is_zero = (operand_i == '0);
 
+fpu_unpack u_f2i_unpack (
+    .val        (operand_i),
+    .sign       (f2i_sa),
+    .exp        (f2i_exp),
+    .mant       (f2i_mant),
+    .class_bits (f2i_class)
+);
+
+conv_f2i_shamt u_f2i_shamt (
+    .exp_signed (f2i_exp),
+    .shamt_neg  (f2i_shamt_neg),
+    .shamt      (f2i_shamt)
+);
+
+conv_f2i_rshift u_f2i_rshift (
+    .shamt      (f2i_shamt),
+    .mant       (f2i_mant),
+    .int_a      (f2i_int),
+    .g          (f2i_g),
+    .sticky     (f2i_sticky)
+);
+
+conv_f2i_early u_f2i_early (
+    .shamt_neg  (f2i_shamt_neg),
+    .class_a    (f2i_class),
+    .sa         (f2i_sa),
+    .early_nv   (f2i_early_nv),
+    .sat_low    (f2i_sat_low)
+);
+
 assign advance     = out_ready_i | ~valid_s2;
 assign in_ready_o  = advance;
 assign out_valid_o = valid_s2;
@@ -112,6 +162,14 @@ always_ff @(posedge clk_i) begin
         shifted_s1  <= shifted;
         exp_est_s1  <= exp_est;
         is_zero_s1  <= is_zero;
+
+        is_signed_s1    <= is_signed;
+        f2i_sa_s1       <= f2i_sa;
+        f2i_int_s1      <= f2i_int;
+        f2i_g_s1        <= f2i_g;
+        f2i_sticky_s1   <= f2i_sticky;
+        f2i_early_nv_s1 <= f2i_early_nv;
+        f2i_sat_low_s1  <= f2i_sat_low;
     end
 end
 
@@ -141,11 +199,34 @@ conv_i2f_rounder u_i2f_rounder (
     .result     (i2f_result)
 );
 
+conv_f2i_round u_f2i_round (
+    .rnd_mod    (rnd_mode_s1),
+    .sa         (f2i_sa_s1),
+    .g          (f2i_g_s1),
+    .sticky     (f2i_sticky_s1),
+    .int_a      (f2i_int_s1),
+    .round_up   (f2i_round_up),
+    .int_rnd    (f2i_int_rnd)
+);
+
+conv_f2i_sat u_f2i_sat (
+    .early_nv   (f2i_early_nv_s1),
+    .sat_low    (f2i_sat_low_s1),
+    .is_signed  (is_signed_s1),
+    .sa         (f2i_sa_s1),
+    .g          (f2i_g_s1),
+    .sticky     (f2i_sticky_s1),
+    .int_rnd    (f2i_int_rnd),
+    .result     (f2i_result),
+    .nv         (f2i_nv),
+    .nx         (f2i_nx)
+);
+
 always_ff @(posedge clk_i) begin
     if (advance) begin
         tag_s2    <= tag_s1;
-        result_s2 <= i2f_result;
-        status_s2 <= {4'b0, i2f_nx};
+        result_s2 <= is_f2i_s1 ? f2i_result : i2f_result;
+        status_s2 <= is_f2i_s1 ? {f2i_nv, 3'b0, f2i_nx} : {4'b0, i2f_nx};
     end
 end
 

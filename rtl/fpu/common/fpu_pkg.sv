@@ -104,5 +104,9 @@ package fpu_pkg;
 
     // bias + position of the leading 1
     localparam logic [EXP_WIDTH-1:0] CONV_EXP_OFFSET = EXP_WIDTH'(EXP_BIAS + DATA_WIDTH - 1);  
+
+    // used in conv_f2i_shamt
+    localparam int CONV_SHAMT_MAX   = DATA_WIDTH + 1;
+    localparam int CONV_SHAMT_WIDTH = $clog2(CONV_SHAMT_MAX + 1);
     
 endpackage
