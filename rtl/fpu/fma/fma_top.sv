@@ -3,6 +3,7 @@ import fpu_pkg::*;
 (
     input  logic                  clk,
     input  logic                  rst,
+            
 
     // input (from FPU dispatch / CPU core)
     input  logic [DATA_WIDTH-1:0] operands_i [3], // [0] = rs1, [1] = rs2, [2] = rs3
@@ -12,6 +13,7 @@ import fpu_pkg::*;
     input  logic [5:0]            tag_i,          // 5 bits for rd (s.t. cpu knows where to write result) and 1 bit for regfile (fp or int)
     input  logic                  in_valid_i,     // checks if this is a real instr this cycle
     input  logic                  out_ready_i,    // arbiter telling FMA it can take the result
+    input  logic                  flush_i, 
     
     // output (to FPU arbiter / CPU core)
     output logic [DATA_WIDTH-1:0] result_o,
@@ -164,7 +166,7 @@ logic [DATA_WIDTH-1:0] special_result_X;
 // -> to differentiate from module name
 fma_pipe_UX u_pipe_UX(
     .clk(clk),
-    .rst(rst),
+    .rst(rst | flush_i),
     .en(advance),
 
     // inputs //
@@ -231,7 +233,7 @@ logic                             nv_A;
 
 fma_pipe_XA u_pipe_XA(
     .clk(clk),
-    .rst(rst),
+    .rst(rst | flush_i),
     .en(advance),
 
     // control that travels with the instruction
@@ -299,7 +301,7 @@ logic                             nv_N;
 
 fma_pipe_AN u_pipe_AN(
     .clk(clk),
-    .rst(rst),
+    .rst(rst | flush_i),
     .en(advance),
 
     // control that travels with the instruction
@@ -387,7 +389,7 @@ logic                             nv_R;
 
 fma_pipe_NR u_pipe_NR(
     .clk(clk),
-    .rst(rst),
+    .rst(rst | flush_i),
     .en(advance),
 
     // control that travels with the instruction
@@ -449,17 +451,6 @@ fpu_rounder rounder_R(
     .flags(rnd_flags_R)         // specifically the OF[2], UF[1] and NX[0]
 );
 
-/*output logic                  in_ready_o,     // if FMA can accept it => advance
-
-    // output (to FPU arbiter / CPU core)
-    output logic [DATA_WIDTH-1:0] result_o,
-    output logic [4:0]            status_o,       // the 5 flags: {NV, DZ, OF, UF, NX}
-    output logic [5:0]            tag_o,
-    output logic                  out_valid_o,    // = valid_R
-    output logic                  in_ready_o,     // tells CPU the FMA is ready to take another instr
-
-    output logic                  busy_o          // any stage holds a valid instruction*/
-
 always_comb begin
     if(is_special_R) begin
         result_o = special_result_R;
@@ -475,8 +466,8 @@ assign tag_o = tag_R;
 assign out_valid_o = valid_R;
 
 // the fma is ready to take new instr
-// when the pipeline is running (i.e. advance = 1'b1)
-assign in_ready_o = advance;
+// when the pipeline is advancing and no flush this cycle
+assign in_ready_o = advance & ~flush_i;
 
 // indicates if there is an instr in fma
 // i.e. the fma is busy if the valid flag != 0 at any stage after pipeline reg

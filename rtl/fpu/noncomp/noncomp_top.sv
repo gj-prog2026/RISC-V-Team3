@@ -1,7 +1,7 @@
 module noncomp_top
 import fpu_pkg::*;
 (
-    input  logic                              clk_i,
+    input  logic                              clk,
     input  logic                              rst,
     input  logic                              flush_i,
 
@@ -163,7 +163,7 @@ noncomp_resultmux u_resultmux (
 
 //---------------- output register ----------------//
 noncomp_out_reg u_out_reg (
-    .clk_i       (clk_i),
+    .clk       (clk),
     .rst         (rst),
     .flush_i     (flush_i),
     .in_valid_i  (in_valid_i),

@@ -133,9 +133,9 @@ protected:
     }
 
     void tick() {
-        dut->clk_i = 0;
+        dut->clk = 0;
         dut->eval();
-        dut->clk_i = 1;
+        dut->clk = 1;
         dut->eval();
     }
 
