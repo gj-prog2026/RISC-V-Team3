@@ -31,7 +31,11 @@ module fencei_tb_top (
         .ALUSrcA   (ALUSrcA),
         .ALUSrcB   (ALUSrcB),
         .ImmSrc    (ImmSrc),
-        .FenceI    (FenceI_D)
+        .FenceI    (FenceI_D),
+        .funct5    (Instr_D[31:27]),   //extension A outputs unused here
+        .lr        (),
+        .sc        (),
+        .amo       ()
     );
 
     assign ICacheFlush = FenceI_E;
@@ -61,6 +65,7 @@ module fencei_tb_top (
         .ResultSrc_E (2'b00),
         .PcSrc_E     (PcSrc_E),
         .CacheStall  (CacheStall),
+        .AmoStall    (1'b0),
         .FenceI_E    (FenceI_E),
         .ICacheFlushDone (ICacheFlushDone),
         .ICacheMiss  (1'b0),
