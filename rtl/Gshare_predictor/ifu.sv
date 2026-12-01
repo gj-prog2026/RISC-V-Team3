@@ -1,3 +1,4 @@
+// NOT USED: old copy kept for reference. The CPU uses rtl/ifu.sv instead (see README.md in this folder).
 module ifu(
     input logic clk,
     input logic rst,

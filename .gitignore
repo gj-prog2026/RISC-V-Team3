@@ -5,3 +5,4 @@ tests/build/
 tests/waves/
 tests/test_instr_bytes.mem
 vbuddy.cfg
+tests/boot/build/
