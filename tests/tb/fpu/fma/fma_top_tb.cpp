@@ -93,6 +93,7 @@ public:
     void SetUp() override {
         top->in_valid_i  = 0;
         top->out_ready_i = 1;
+        top->flush_i     = 0;
         top->rst = 1;
         tick(); tick();
         top->rst = 0;
@@ -155,6 +156,17 @@ public:
         Out hw = run(op, mod, rm, a, b, c);
         EXPECT_EQ(hw.result, result);
         EXPECT_EQ(hw.status, status);
+    }
+
+    // after a flush: nothing may come out, and the pipeline must be empty
+    void expect_no_output(int cycles) {
+        for (int i = 0; i < cycles; i++) {
+            top->eval();
+            EXPECT_FALSE(top->out_valid_o) << "flushed op came out " << i << " cycles after flush";
+            tick();
+        }
+        top->eval();
+        EXPECT_FALSE(top->busy_o) << "pipeline not empty after flush";
     }
 };
 
@@ -304,6 +316,70 @@ TEST_F(TestFMA, StallHoldsResults) {
         tick();
     }
     EXPECT_EQ(got, 3);
+}
+
+//        flush: discard everything in flight        //
+
+// ops in several stages are all discarded
+TEST_F(TestFMA, FlushInFlight) {
+    for (int n = 0; n < 3; n++) {                         // ops end up in stages N, A, X
+        drive(MUL, 0, RNE, to_u(float(n + 1)), TWO, 0, n);
+        top->in_valid_i = 1;
+        tick();
+    }
+    top->in_valid_i = 0;
+    top->eval();
+    ASSERT_TRUE(top->busy_o) << "ops should be in flight before the flush";
+    ASSERT_FALSE(top->out_valid_o);
+
+    top->flush_i = 1;
+    tick();
+    top->flush_i = 0;
+
+    expect_no_output(10);
+    check(FMADD, 0, RNE, TWO, THREE, ONE, 0x40E00000, S_NONE);   // recovery: clean pipeline
+}
+
+// an op presented in the flush cycle is not accepted
+TEST_F(TestFMA, FlushSameCycle) {
+    drive(MUL, 0, RNE, THREE, TWO, 0, 0x15);
+    top->in_valid_i = 1;
+    top->flush_i    = 1;
+    top->eval();
+    EXPECT_FALSE(top->in_ready_o) << "in_ready_o must be low in a flush cycle";
+
+    tick();
+    top->in_valid_i = 0;
+    top->flush_i    = 0;
+
+    expect_no_output(10);
+    check(FMADD, 0, RNE, TWO, THREE, ONE, 0x40E00000, S_NONE);
+}
+
+// a finished result stalled in stage R is discarded too
+TEST_F(TestFMA, FlushStalledResult) {
+    top->out_ready_i = 0;                                  // receiver blocked
+    drive(MUL, 0, RNE, THREE, TWO, 0, 0x15);
+    top->in_valid_i = 1;
+    tick();
+    top->in_valid_i = 0;
+
+    top->eval();
+    for (int i = 0; i < 10 && !top->out_valid_o; i++) { tick(); top->eval(); }
+    ASSERT_TRUE(top->out_valid_o) << "result never reached stage R";
+    tick(); top->eval();
+    ASSERT_TRUE(top->out_valid_o) << "stalled result should still be held";
+
+    top->flush_i = 1;
+    tick();
+    top->flush_i = 0;
+    top->eval();
+    EXPECT_FALSE(top->out_valid_o) << "stalled result survived the flush";
+    EXPECT_FALSE(top->busy_o);
+
+    top->out_ready_i = 1;
+    expect_no_output(10);
+    check(FMADD, 0, RNE, TWO, THREE, ONE, 0x40E00000, S_NONE);
 }
 
 int main(int argc, char **argv) {

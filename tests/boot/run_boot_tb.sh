@@ -34,7 +34,7 @@ od -An -tx1 -v $B/bootrom.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_
 set +e
 
 R=rtl
-SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
+SRCS="$R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/pipe_FD.sv $R/pipe_DE.sv $R/pipe_EM.sv $R/pipe_MW.sv
       $R/control_unit.sv $R/regfile.sv $R/sign_extend.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
@@ -42,7 +42,9 @@ SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
       $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
       $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv
-      $R/extensiona/amo_alu.sv $R/extensiona/amo_fsm.sv $R/extensiona/amo_mux.sv $R/extensiona/lrsc.sv"
+      $R/extensiona/amo_alu.sv $R/extensiona/amo_fsm.sv $R/extensiona/amo_mux.sv $R/extensiona/lrsc.sv
+      $R/mdu_execute.sv $R/mdu/mdu_top.sv $R/mdu/common/mdu_decode.sv
+      $(ls $R/mdu/div/*.sv $R/mdu/mul/*.sv)"
 
 if [[ $# -eq 0 ]]; then VERSIONS=(0 1); else VERSIONS=("$@"); fi
 fails=0

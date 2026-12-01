@@ -20,6 +20,7 @@ logic [1:0]       ResultSrc_D, ALUSrcA_D;
 logic [3:0]       ALUCtrl_D;
 logic [2:0]       ImmSrc_D;
 logic             FenceI_D; //zifencei
+logic             MduOp_D;          //multiply/divide (RV32M)
 
 //Execute
 logic [WIDTH-1:0] RD1_E, RD2_E, PC_E, ImmExt_E, PCPlus4_E, FwdA_E, FwdB_E, SrcA_E, SrcB_E, ALUResult_E, PCTarget_E;
@@ -29,6 +30,8 @@ logic             RegWrite_E, MemWrite_E, Jump_E, Branch_E, Jalr_E, ALUSrcB_E, Z
 logic [1:0]       ResultSrc_E, ALUSrcA_E, PCSrc_E;
 logic [3:0]       ALUCtrl_E;
 logic             FenceI_E; //zifencei
+logic             MduOp_E, MduStall;
+logic [WIDTH-1:0] MduResult_E, ExResult_E;   //ExResult_E = ALU or MDU result, goes on to Memory
 
 //Memory
 logic [WIDTH-1:0] ALUResult_M, WriteData_M, PCPlus4_M, ReadData_M;
@@ -139,6 +142,9 @@ sign_extend se (
     .ImmExt (ImmExt_D)
 );
 
+//RV32M: same opcode as R-type, with funct7 = 0000001
+assign MduOp_D = (Instr_D[6:0] == 7'b0110011) && (Instr_D[31:25] == 7'b0000001);
+
 pipe_DE reg_DE (
     .clk         (clk),
     .rst         (rst),
@@ -163,6 +169,7 @@ pipe_DE reg_DE (
     .ALUSrcA_D   (ALUSrcA_D),
     .ALUSrcB_D   (ALUSrcB_D),
     .FenceI_D    (FenceI_D),
+    .MduOp_D     (MduOp_D),
     .RD1_E       (RD1_E),
     .RD2_E       (RD2_E),
     .PC_E        (PC_E),
@@ -191,7 +198,8 @@ pipe_DE reg_DE (
     .funct5_E    (funct5_E),
     .LR_E        (LR_E),
     .SC_E        (SC_E),
-    .AMO_E       (AMO_E)
+    .AMO_E       (AMO_E),
+    .MduOp_E     (MduOp_E)
 );
 
 //Execute
@@ -236,6 +244,20 @@ alu alu (
     .V       (V)
 );
 
+mdu_execute mdu (
+    .clk         (clk),
+    .rst         (rst),
+    .MduOp_E     (MduOp_E),
+    .funct3_E    (funct3_E),
+    .SrcA_E      (SrcA_E),
+    .SrcB_E      (SrcB_E),
+    .Stall_E     (Stall_E),
+    .MduStall    (MduStall),
+    .MduResult_E (MduResult_E)
+);
+
+assign ExResult_E = MduOp_E ? MduResult_E : ALUResult_E;
+
 branch_logic bl (
     .Branch (Branch_E),
     .Jump   (Jump_E || FenceI_E), //fence.i redirects like a jump
@@ -255,7 +277,7 @@ pipe_EM reg_EM (
     .rst         (rst),
     .en          (~Stall_M),
     .clr         (1'b0),
-    .ALUResult_E (ALUResult_E),
+    .ALUResult_E (ExResult_E),
     .WriteData_E (FwdB_E),
     .PCPlus4_E   (PCPlus4_E),
     .Rd_E        (Rd_E),
@@ -359,7 +381,7 @@ hazard_unit hu (
     .ResultSrc_E (ResultSrc_E),
     .PcSrc_E     (PCSrc_E),
     .AmoStall    (AmoStall),
-    .CacheStall  (CacheStall),
+    .CacheStall  (CacheStall | MduStall),     //a busy MDU holds the whole pipeline, like a cache miss
     .FenceI_E    (FenceI_E),
     .ICacheFlushDone(ICacheFlushDone),
     .ICacheMiss  (ICacheMiss),

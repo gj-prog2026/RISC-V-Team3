@@ -23,6 +23,7 @@ PROGRAMS=(
     "pdf:3C03:1000000"
     "fencei:F1"
     "atomics:A7"
+    "mdu:600D"
 )
 
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
@@ -34,7 +35,7 @@ if ! command -v ${PREFIX}as >/dev/null; then
 fi
 
 R=rtl
-SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
+SRCS="$R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/pipe_FD.sv $R/pipe_DE.sv $R/pipe_EM.sv $R/pipe_MW.sv
       $R/control_unit.sv $R/regfile.sv $R/sign_extend.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
@@ -42,7 +43,9 @@ SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
       $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
       $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv
-      $R/extensiona/amo_alu.sv $R/extensiona/amo_fsm.sv $R/extensiona/amo_mux.sv $R/extensiona/lrsc.sv"
+      $R/extensiona/amo_alu.sv $R/extensiona/amo_fsm.sv $R/extensiona/amo_mux.sv $R/extensiona/lrsc.sv
+      $R/mdu_execute.sv $R/mdu/mdu_top.sv $R/mdu/common/mdu_decode.sv
+      $(ls $R/mdu/div/*.sv $R/mdu/mul/*.sv)"
 
 if [[ $# -eq 0 ]]; then VERSIONS=(0 1); else VERSIONS=("$@"); fi
 
@@ -79,7 +82,7 @@ for dc in "${VERSIONS[@]}"; do
         b=tests/build/$name
 
         # 2. assemble, link at the reset PC, and write one byte per line for instr_mem
-        { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32ia_zifencei -mabi=ilp32 -o $b.o &&
+        { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32ima_zifencei -mabi=ilp32 -o $b.o &&
         ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
         ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || {
             echo "${RED}$name: assembly failed${RESET}"; ((total_fail++)); continue; }
