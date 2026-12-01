@@ -1,3 +1,4 @@
+// NOT USED: old copy kept for reference. The CPU uses rtl/hazard_unit.sv instead (see README.md in this folder).
 module hazard_unit (
     input logic [6:0] opcode_d, //the opcode from 32bit instruction
     input logic [4:0] rs1_d, rs2_d,

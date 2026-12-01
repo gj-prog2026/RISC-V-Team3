@@ -36,7 +36,7 @@ module branch_target_buffer(
             end
         end
         else if (UpdateValid_E) begin
-            BTB_Valid[indebtb_index_ex_e] <= 1'b1;
+            BTB_Valid[btb_index_e] <= 1'b1;
             BTB_Tag[btb_index_e] <= btb_tag_e;
             BTB_Target[btb_index_e] <= Target_E;
             BTB_Conditional[btb_index_e] <= Branch_E;

@@ -34,7 +34,8 @@ od -An -tx1 -v $B/bootrom.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_
 set +e
 
 R=rtl
-SRCS="$R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
+SRCS="$R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/pc_counter.sv
+      $R/Gshare_predictor/gshare_unit.sv $R/Gshare_predictor/gshare_logic.sv $R/Gshare_predictor/branch_target_buffer.sv $R/instr_mem.sv
       $R/pipe_FD.sv $R/pipe_DE.sv $R/pipe_EM.sv $R/pipe_MW.sv
       $R/control_unit.sv $R/regfile.sv $R/sign_extend.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv

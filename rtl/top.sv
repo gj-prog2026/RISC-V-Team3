@@ -11,6 +11,10 @@ module top #(
 //Fetch
 logic [WIDTH-1:0] PC_F, Instr_F, PCPlus4_F, RamInstr_F;   //RAM word at PC_F
 logic [WIDTH-1:0] ICInstr_F;    //RAM word after the i-cache
+//branch prediction (Honglin's gshare predictor + branch target buffer)
+logic [WIDTH-1:0] PredNextPc_F, PredNextPc_D, PredNextPc_E, ActualNextPc_E;
+logic [4:0]       PHT_Index_F, PHT_Index_D, PHT_Index_E;
+logic             Valid_D, Valid_E, ResolveValid_E, Redirect_E, BpRedirect_E;
 
 //Decode
 logic [WIDTH-1:0] PC_D, Instr_D, PCPlus4_D;
@@ -61,16 +65,16 @@ assign MemStall = CacheStall | AmoStall;    //hazard unit stalls the pipeline fo
 
 //Fetch
 ifu ifu (
-    .clk        (clk),
-    .rst        (rst),
-    .StallF     (Stall_F),
-    .PCsrc      (PCSrc_E),
-    .PCTargetE  (PCTarget_E),
-    .ALUResultE (ALUResult_E),      // jalr target, Pc_counter clears bit 0
-    .PC         (PC_F),
-    .instr      (Instr_F),
-    .PCPlus4    (PCPlus4_F),
-    .RamInstr   (ICInstr_F)
+    .clk            (clk),
+    .rst            (rst),
+    .StallF         (Stall_F),
+    .Redirect_E     (Redirect_E),       //Execute found a wrong prediction
+    .PredNextPc_F   (PredNextPc_F),     //otherwise follow the predictor
+    .ActualNextPc_E (ActualNextPc_E),
+    .PC             (PC_F),
+    .instr          (Instr_F),
+    .PCPlus4        (PCPlus4_F),
+    .RamInstr       (ICInstr_F)
 );
 
 //i-cache, fence.i invalidates it
@@ -95,9 +99,15 @@ pipe_FD reg_FD (
     .Instr_F   (Instr_F),
     .PC_F      (PC_F),
     .PCPlus4_F (PCPlus4_F),
+    .PredNextPc_F (PredNextPc_F),
+    .PHT_Index_F  (PHT_Index_F),
+    .Valid_F      (1'b1),          //anything fetched is real; a flush (clr) turns it into a bubble
     .Instr_D   (Instr_D),
     .PC_D      (PC_D),
-    .PCPlus4_D (PCPlus4_D)
+    .PCPlus4_D (PCPlus4_D),
+    .PredNextPc_D (PredNextPc_D),
+    .PHT_Index_D  (PHT_Index_D),
+    .Valid_D      (Valid_D)
 );
 
 //Decode
@@ -170,6 +180,9 @@ pipe_DE reg_DE (
     .ALUSrcB_D   (ALUSrcB_D),
     .FenceI_D    (FenceI_D),
     .MduOp_D     (MduOp_D),
+    .PredNextPc_D (PredNextPc_D),
+    .PHT_Index_D  (PHT_Index_D),
+    .Valid_D      (Valid_D),
     .RD1_E       (RD1_E),
     .RD2_E       (RD2_E),
     .PC_E        (PC_E),
@@ -199,7 +212,10 @@ pipe_DE reg_DE (
     .LR_E        (LR_E),
     .SC_E        (SC_E),
     .AMO_E       (AMO_E),
-    .MduOp_E     (MduOp_E)
+    .MduOp_E     (MduOp_E),
+    .PredNextPc_E (PredNextPc_E),
+    .PHT_Index_E  (PHT_Index_E),
+    .Valid_E      (Valid_E)
 );
 
 //Execute
@@ -271,6 +287,37 @@ branch_logic bl (
 );
 
 assign PCTarget_E = FenceI_E ? PCPlus4_E : PC_E + ImmExt_E;    //branch and jal target, fence.i refetches PC+4
+
+//check the prediction once, in the cycle a real instruction leaves Execute
+assign ResolveValid_E = Valid_E && !Stall_E;
+
+gshare_unit bp (
+    .clk            (clk),
+    .rst            (rst),
+    .Pc_F           (PC_F),
+    .ResolveValid_E (ResolveValid_E),
+    .Branch_E       (Branch_E),
+    .Jump_E         (Jump_E),
+    .Jalr_E         (Jalr_E),
+    .PcSrc_E        (PCSrc_E),
+    .Pc_E           (PC_E),
+    .PcTarget_E     (PCTarget_E),
+    .AluResult_E    (ALUResult_E),      //jalr target
+    .PHT_Index_E    (PHT_Index_E),
+    .PredNextPc_E   (PredNextPc_E),
+    .PHT_Index_F    (PHT_Index_F),
+    .GshareTaken_F  (),
+    .BTBHit_F       (),
+    .BTBTarget_F    (),
+    .PredTaken_F    (),
+    .PredNextPc_F   (PredNextPc_F),
+    .ActualTaken_E  (),
+    .ActualNextPc_E (ActualNextPc_E),
+    .Redirect_E     (BpRedirect_E)
+);
+
+//fence.i must always refetch what comes after it, even if the predictor guessed PC+4 correctly
+assign Redirect_E = BpRedirect_E || (ResolveValid_E && FenceI_E);
 
 pipe_EM reg_EM (
     .clk         (clk),
@@ -379,7 +426,7 @@ hazard_unit hu (
     .RegWrite_M  (RegWrite_M),
     .RegWrite_W  (RegWrite_W),
     .ResultSrc_E (ResultSrc_E),
-    .PcSrc_E     (PCSrc_E),
+    .Redirect_E  (Redirect_E),         //wrong prediction: flush Fetch and Decode
     .AmoStall    (AmoStall),
     .CacheStall  (CacheStall | MduStall),     //a busy MDU holds the whole pipeline, like a cache miss
     .FenceI_E    (FenceI_E),

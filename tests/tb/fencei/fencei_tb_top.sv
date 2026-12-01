@@ -63,7 +63,7 @@ module fencei_tb_top (
         .RegWrite_M  (1'b0),
         .RegWrite_W  (1'b0),
         .ResultSrc_E (2'b00),
-        .PcSrc_E     (PcSrc_E),
+        .Redirect_E  (FenceI_E && ICacheFlushDone && !CacheStall),   //same as top: fence.i redirects when it leaves Execute
         .CacheStall  (CacheStall),
         .AmoStall    (1'b0),
         .FenceI_E    (FenceI_E),
