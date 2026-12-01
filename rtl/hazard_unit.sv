@@ -4,7 +4,8 @@ module hazard_unit (
     input logic [4:0] rs1_e, rs2_e, rd_e,
     input logic [4:0] rd_m, rd_w,
     input logic RegWrite_M, RegWrite_W,
-    input logic [1:0] ResultSrc_E, PcSrc_E,
+    input logic [1:0] ResultSrc_E,
+    input logic Redirect_E,     //from the branch predictor: the prediction in Execute was wrong
     input logic CacheStall,
     input logic FpDecodeStall,  //from fp_hazard: f register load-use, or waiting for a result the FPU is still computing
     output logic [1:0] ForwardA_E, ForwardB_E,
@@ -48,7 +49,7 @@ module hazard_unit (
 
     assign load_use = ((ResultSrc_E == 2'b01) && (rd_e != 5'd0) && ((uses_rs1 && (rs1_d == rd_e)) || (uses_rs2 && (rs2_d == rd_e))))
                   || FpDecodeStall;
-    assign redirect = (PcSrc_E == 2'b01) || (PcSrc_E == 2'b10);
+    assign redirect = Redirect_E;      //a correctly predicted branch/jump no longer needs a flush
 
     assign Stall_F = CacheStall || (load_use && !redirect); //PC stops update
     assign Stall_D = Stall_F; //F/D pipeline register keeps the original value
