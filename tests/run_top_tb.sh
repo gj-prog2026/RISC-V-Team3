@@ -26,6 +26,7 @@ PROGRAMS=(
     "fpu_cvt:600D"
     "fpu_csr_mem:600D"
     "fpu_nonblock:600D"
+    "branch_pred:600D"
 )
 
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
@@ -37,7 +38,8 @@ if ! command -v ${PREFIX}as >/dev/null; then
 fi
 
 R=rtl
-SRCS="$R/fpu/common/fpu_pkg.sv $R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
+SRCS="$R/fpu/common/fpu_pkg.sv $R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/pc_counter.sv
+      $R/Gshare_predictor/gshare_unit.sv $R/Gshare_predictor/gshare_logic.sv $R/Gshare_predictor/branch_target_buffer.sv $R/instr_mem.sv
       $R/pipe_FD.sv $R/pipe_DE.sv $R/pipe_EM.sv $R/pipe_MW.sv
       $R/control_unit.sv $R/regfile.sv $R/sign_extend.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv

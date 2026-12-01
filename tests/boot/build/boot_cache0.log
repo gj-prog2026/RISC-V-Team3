@@ -1,0 +1,15 @@
+[==========] Running 2 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 2 tests from TopTest
+[ RUN      ] TopTest.ReachesExpectedA0
+Loading rom.
+  a0 = 0x0000B007 after 6974 cycles
+[       OK ] TopTest.ReachesExpectedA0 (96 ms)
+[ RUN      ] TopTest.A0StaysAtExpected
+Loading rom.
+[       OK ] TopTest.A0StaysAtExpected (105 ms)
+[----------] 2 tests from TopTest (203 ms total)
+
+[----------] Global test environment tear-down
+[==========] 2 tests from 1 test suite ran. (204 ms total)
+[  PASSED  ] 2 tests.
