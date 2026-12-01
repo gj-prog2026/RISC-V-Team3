@@ -19,7 +19,7 @@ PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
 [[ -f vbuddy.cfg ]]       || { echo "vbuddy.cfg not found in the repo root"; exit 1; }
 
 R=rtl
-SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
+SRCS="$R/fpu/common/fpu_pkg.sv $R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/pipe_FD.sv $R/pipe_DE.sv $R/pipe_EM.sv $R/pipe_MW.sv
       $R/control_unit.sv $R/regfile.sv $R/sign_extend.sv
       $R/fwdmux.sv $R/srcAmux.sv $R/srcBmux.sv $R/alu.sv $R/branch_logic.sv
@@ -27,11 +27,16 @@ SRCS="$R/top.sv $R/ifu.sv $R/pc_counter.sv $R/pc_mux.sv $R/instr_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
       $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
       $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv
-      $R/extensiona/amo_alu.sv $R/extensiona/amo_fsm.sv $R/extensiona/amo_mux.sv $R/extensiona/lrsc.sv"
+      $R/extensiona/amo_alu.sv $R/extensiona/amo_fsm.sv $R/extensiona/amo_mux.sv $R/extensiona/lrsc.sv
+      $R/mdu_execute.sv $R/mdu/mdu_top.sv $R/mdu/common/mdu_decode.sv
+      $(ls $R/mdu/div/*.sv $R/mdu/mul/*.sv)
+      $R/fp_decode.sv $R/pipe_fp_DE.sv $R/pipe_fp_bit.sv $R/fp_hazard.sv $R/fp_regfile.sv
+      $R/fpu_execute.sv $R/fp_csr.sv $R/fpu/fpu_top.sv
+      $(ls $R/fpu/common/*.sv | grep -v fpu_pkg) $(ls $R/fpu/fma/*.sv $R/fpu/divsqrt/*.sv $R/fpu/noncomp/*.sv $R/fpu/conv/*.sv)"
 
 mkdir -p tests/build
 b=tests/build/f1
-{ cat tests/asm/f1.s; echo; } | ${PREFIX}as $DEFSYM -march=rv32i -mabi=ilp32 -o $b.o &&
+{ cat tests/asm/f1.s; echo; } | ${PREFIX}as $DEFSYM -march=rv32imaf_zifencei -mabi=ilp32 -o $b.o &&
 ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
 ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || exit 1
 od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem

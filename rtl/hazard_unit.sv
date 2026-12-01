@@ -9,6 +9,7 @@ module hazard_unit (
     input logic AmoStall,
     input logic FenceI_E, ICacheFlushDone,  //zifencei
     input logic ICacheMiss,
+    input logic FpDecodeStall,  //from fp_hazard: f register load-use, or waiting for a result the FPU is still computing
     output logic [1:0] ForwardA_E, ForwardB_E,
     output logic Stall_F, Stall_D, Stall_E, Stall_M, Stall_W,
     output logic Flush_D, Flush_E
@@ -53,7 +54,8 @@ module hazard_unit (
         endcase
     end
 
-    assign load_use = (ResultSrc_E == 2'b01) && (rd_e != 5'd0) && ((uses_rs1 && (rs1_d == rd_e)) || (uses_rs2 && (rs2_d == rd_e)));
+    assign load_use = ((ResultSrc_E == 2'b01) && (rd_e != 5'd0) && ((uses_rs1 && (rs1_d == rd_e)) || (uses_rs2 && (rs2_d == rd_e))))
+                  || FpDecodeStall;
     assign redirect = (PcSrc_E == 2'b01) || (PcSrc_E == 2'b10);
 
     //fence.i waits in execute until the i-cache says it is invalidated
