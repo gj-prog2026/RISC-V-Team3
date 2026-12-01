@@ -26,6 +26,7 @@ PROGRAMS=(
     "fpu_cvt:600D"
     "fpu_csr_mem:600D"
     "fpu_nonblock:600D"
+    "fpu_older_write:600D"
     "branch_pred:600D"
 )
 
