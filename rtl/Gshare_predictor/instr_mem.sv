@@ -1,3 +1,4 @@
+// NOT USED: old copy kept for reference. The CPU uses rtl/instr_mem.sv instead (see README.md in this folder).
 module instr_mem #(
     parameter BYTE_WIDTH = 8,
               ADDRESS_WIDTH = 9,

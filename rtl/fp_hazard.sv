@@ -7,6 +7,10 @@
 //  3. WAW: the instruction writes a register the FPU is still computing
 //     (otherwise the late FPU result would overwrite the newer value, and tags must stay unique)
 //  4. a CSR instruction while anything is still in the FPU, because fflags isn't final yet
+//  5. an FPU instruction whose destination an OLDER instruction (in Execute, Memory or Writeback)
+//     is still going to write through the normal pipeline. The FPU writes through its own port and
+//     can finish first (for example while a cache miss freezes Writeback), and then the older write
+//     would overwrite the newer FPU result. So the FPU instruction waits until those have written.
 //"Still computing" = its scoreboard bit is set, or it's the FPU instruction in Execute right now
 //(its bit is only set once the FPU accepts it).
 
@@ -25,6 +29,11 @@ module fp_hazard (
     input  logic        FRegWrite_E,                  //pipeline f write
     input  logic        FpuOp_E,
     input  logic        FpuIntDest_E,
+
+    //---------- older pipeline writes (Memory / Writeback) ----------
+    input  logic        RegWrite_M, RegWrite_W,       //pipeline x writes further down
+    input  logic        FpuOp_D,                      //the Decode instruction will run on the FPU
+    input  logic        FpuIntDest_D,                 //... and its result goes to an x register
 
     //instruction in Decode
     input  logic [6:0]  Op_D,                         //opcode as control_unit sees it (flw/fsw -> lw/sw)
@@ -81,6 +90,11 @@ module fp_hazard (
 
     assign csr_wait = CsrOp_D && FpuBusy;
 
+    logic older_write;
+    assign older_write = FpuOp_D && (FpuIntDest_D
+        ? (Rd_D != 5'd0) && ((RegWrite_E && Rd_E == Rd_D) || (RegWrite_M && Rd_M == Rd_D) || (RegWrite_W && Rd_W == Rd_D))
+        : ((FRegWrite_E && Rd_E == Rd_D) || (FRegWrite_M && Rd_M == Rd_D) || (FRegWrite_W && Rd_W == Rd_D)));
+
     //load-use the integer hazard unit can't see
     logic fload_e, iload_e;
     assign fload_e = (ResultSrc_E == 2'b01) && FRegWrite_E;                      //flw in Execute
@@ -91,6 +105,6 @@ module fp_hazard (
                                    (FUsesRs3_D && Rs3_D == Rd_E)))
                    || (iload_e && IntUsesRs1_D && (Rs1_D == Rd_E));
 
-    assign FpDecodeStall = load_use || raw || waw || csr_wait;
+    assign FpDecodeStall = load_use || raw || waw || csr_wait || older_write;
 
 endmodule

@@ -4,7 +4,8 @@ module hazard_unit (
     input logic [4:0] rs1_e, rs2_e, rd_e,
     input logic [4:0] rd_m, rd_w,
     input logic RegWrite_M, RegWrite_W,
-    input logic [1:0] ResultSrc_E, PcSrc_E,
+    input logic [1:0] ResultSrc_E,
+    input logic Redirect_E,     //from the branch predictor: the prediction in Execute was wrong
     input logic CacheStall,
     input logic AmoStall,
     input logic FenceI_E, ICacheFlushDone,  //zifencei
@@ -56,7 +57,7 @@ module hazard_unit (
 
     assign load_use = ((ResultSrc_E == 2'b01) && (rd_e != 5'd0) && ((uses_rs1 && (rs1_d == rd_e)) || (uses_rs2 && (rs2_d == rd_e))))
                   || FpDecodeStall;
-    assign redirect = (PcSrc_E == 2'b01) || (PcSrc_E == 2'b10);
+    assign redirect = Redirect_E;      //a correctly predicted branch/jump no longer needs a flush
 
     //fence.i waits in execute until the i-cache says it is invalidated
     //redirects to PC+4 like a jump, which flushes D and E

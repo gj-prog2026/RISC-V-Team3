@@ -31,6 +31,11 @@ module pipe_DE #(
     input  logic             FenceI_D,
     input  logic             MduOp_D,       //multiply/divide (RV32M), runs on the MDU
 
+    //branch prediction from Fetch
+    input  logic [WIDTH-1:0] PredNextPc_D,   //what Fetch guessed would come next
+    input  logic [4:0]       PHT_Index_D,    //which predictor counter was used
+    input  logic             Valid_D,        //1 = a real instruction, 0 = bubble
+
     //data to Execute
     output logic [WIDTH-1:0] RD1_E,
     output logic [WIDTH-1:0] RD2_E,
@@ -60,7 +65,12 @@ module pipe_DE #(
     input  logic       LR_D, SC_D, AMO_D,
     output logic [4:0] funct5_E,
     output logic       LR_E, SC_E, AMO_E,
-    output logic             MduOp_E
+    output logic             MduOp_E,
+
+    //branch prediction to Execute
+    output logic [WIDTH-1:0] PredNextPc_E,
+    output logic [4:0]       PHT_Index_E,
+    output logic             Valid_E
 );
 
 //when reseting
@@ -92,6 +102,9 @@ always_ff @(posedge clk) begin
         SC_E <= 1'b0;
         AMO_E <= 1'b0;
         MduOp_E     <= '0;
+        PredNextPc_E <= '0;
+        PHT_Index_E  <= '0;
+        Valid_E      <= 1'b0;      //a cleared slot is a bubble, not a real instruction
     end
     else if (en) begin
         RD1_E       <= RD1_D;
@@ -120,6 +133,9 @@ always_ff @(posedge clk) begin
         SC_E <= SC_D;
         AMO_E <= AMO_D;
         MduOp_E     <= MduOp_D;
+        PredNextPc_E <= PredNextPc_D;
+        PHT_Index_E  <= PHT_Index_D;
+        Valid_E      <= Valid_D;
     end
 end
 endmodule
