@@ -77,7 +77,7 @@ after4:
     beq  t5, t5, skip5           # always taken
     sw   zero, 0(s0)             # wrong path: must not change memory
     mul  t4, t4, t4              # wrong path: must not change t4
-    fadd.s f1, f1, f1            # wrong path: must not reach the FPU
+    .word 0x0010f0d3             # fadd.s f1, f1, f1 (raw word, assembles on every branch). Wrong path: must not reach the FPU
 skip5:
     lw   t1, 0(s0)
     li   t2, 0x11
