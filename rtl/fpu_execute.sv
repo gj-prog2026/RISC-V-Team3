@@ -14,7 +14,7 @@
 
 //The only time the pipeline is held here is when the FPU unit the instruction needs is busy
 //(in_ready = 0). Then Execute waits until that unit can take it.
-mdule fpu_execute
+module fpu_execute
 import fpu_pkg::*;
 #(
     parameter WIDTH = 32
