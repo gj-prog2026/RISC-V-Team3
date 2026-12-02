@@ -98,7 +98,20 @@ All 30 programs pass with and without the D-cache, and the boot test passes with
 
 ---
 
-## Still to do
+## Running the CPU on the SDRAM
 
-- `de10_top.sv`: `sdram_ctrl` in place of `tw4_main_memory`, `DRAM_*` pins
-- PLL with a phase-shifted SDRAM clock, pin assignments, timing constraints
+`top.sv` has a new parameter `USE_SDRAM`. With `USE_SDRAM = 1` the memory behind the arbiter is `sdram_ctrl` and the `DRAM_*` ports drive the SDRAM; with `USE_SDRAM = 0` (the default) it is still `tw4_main_memory` and the `DRAM_*` pins sit idle, so the other tests don't change.
+
+| File | Description |
+|---|---|
+| `rtl/top.sv` | `USE_SDRAM` parameter, `DRAM_*` ports, `sdram_ctrl` or `tw4_main_memory` behind the arbiter |
+| `tests/tb/sdram/top_sdram.sv` | `top` with `USE_SDRAM = 1` wired to `sdram_model` |
+| `tests/tb/sdram/run_top_sdram_tb.sh` | Runs the `run_top_tb.sh` programs on it, reusing `top_tb.cpp` |
+
+```bash
+bash tests/tb/sdram/run_top_sdram_tb.sh
+```
+
+14 programs pass with 0 SDRAM timing errors. `pdf` is left out because its samples are preloaded into `tw4_main_memory`, and the SDRAM starts empty. Programs that touch memory take about 10,000 cycles longer, because the SDRAM's power-up init has to finish first.
+
+![run_top_sdram_tb.sh: 14 passed, 0 failed](images/top_sdram_tb_pass.png)
