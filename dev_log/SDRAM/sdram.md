@@ -62,8 +62,43 @@ The two-cache test also shows why `fence.i` must flush the I-cache: after a stor
 
 ---
 
+## Wiring the caches through the arbiter
+
+The D-cache and the I-cache now share one memory through `mem_arbiter`. In simulation the memory behind the arbiter is still `tw4_main_memory`; on the board it becomes `sdram_ctrl`.
+
+| File | Change |
+|---|---|
+| `rtl/Cache/twoway4/tw4_cache_top.sv` | `tw4_main_memory` moved out, the D-cache's `Mem*` port goes out to the arbiter's D port |
+| `rtl/Cache/icache/icache.sv` | Real `MemReq` / `MemAddr` / `MemReady` / `MemRData` port to the arbiter's I port, no more combinational `IAddr` / `IData` |
+| `rtl/top.sv` | `mem_arbiter` + `tw4_main_memory` in `g_cache`; with `DATA_CACHE = 0` the I-cache reads `data_mem` one cycle per word |
+| `tests/run_top_tb.sh`, `tests/boot/run_boot_tb.sh` | Add `rtl/Memory/mem_arbiter.sv` |
+
+### I-cache fill address
+
+Before, the I-cache got its word in the same cycle it asked, so the PC could never change during a fill. Now a fill takes several cycles, and the hazard unit lets the PC move on a branch redirect even during an I-cache miss. The word then came back for the old PC but was stored under the new one, and the boot test with `DATA_CACHE = 1` failed.
+
+The fix keeps the miss address while a fill is in flight:
+
+- `busy` goes high when `MemReq` starts and low on `MemReady`; `miss_pc` holds the PC the fill is for
+- the cache looks at `miss_pc` while `busy`, and at `PC` otherwise
+- `Miss` stays high if `PC != miss_pc`, so the returned word is never handed to the wrong PC
+- `FlushDone` waits for `!busy`, so `fence.i` never resets the cache in the middle of a fill
+
+### Result
+
+```bash
+bash tests/run_top_tb.sh && bash tests/boot/run_boot_tb.sh
+```
+
+All 30 programs pass with and without the D-cache, and the boot test passes with `DATA_CACHE = 0` (5704 cycles) and `DATA_CACHE = 1` (8511 cycles).
+
+![run_top_tb.sh with the arbiter: all 30 runs passed](images/top_tb_arbiter_pass.png)
+
+![run_boot_tb.sh with the arbiter: both versions pass](images/boot_tb_arbiter_pass.png)
+
+---
+
 ## Still to do
 
-- I-cache: real memory ports to the arbiter's I port
-- `top.sv`: D-cache and I-cache through `mem_arbiter` into `sdram_ctrl`
-- DE10-Lite pins, PLL with a phase-shifted SDRAM clock, timing constraints
+- `de10_top.sv`: `sdram_ctrl` in place of `tw4_main_memory`, `DRAM_*` pins
+- PLL with a phase-shifted SDRAM clock, pin assignments, timing constraints
