@@ -6,10 +6,10 @@ This section covers the controller for the DE10-Lite's 64 MB SDRAM (IS42S16320, 
 |---|---|
 | `rtl/Memory/sdram_ctrl.sv` | SDRAM controller: power-up init, auto refresh, one 32-bit word per request (two 16-bit beats) |
 | `rtl/Memory/mem_arbiter.sv` | Fixed-priority arbiter, D-cache > I-cache > walker, grant locked until `MemReady` |
-| `tb/memory/sdram_model.sv` | SDRAM model that also checks the datasheet timing rules |
-| `tb/memory/sdram_tb*`, `run_sdram_tb.sh` | Controller on its own, at 50 MHz and 100 MHz |
-| `tb/memory/mem_arbiter_tb.cpp`, `mem_system_tb_top.sv`, `run_mem_arbiter_tb.sh` | Arbiter + controller, C++ plays the three masters |
-| `tb/memory/two_cache_tb*`, `tw4_data_cache_copy.sv`, `run_two_cache_tb.sh` | Two real 2-way 4-word caches sharing the SDRAM |
+| `tests/tb/memory/sdram_model.sv` | SDRAM model that also checks the datasheet timing rules |
+| `tests/tb/memory/sdram_tb*`, `run_sdram_tb.sh` | Controller on its own, at 50 MHz and 100 MHz |
+| `tests/tb/memory/mem_arbiter_tb.cpp`, `mem_system_tb_top.sv`, `run_mem_arbiter_tb.sh` | Arbiter + controller, C++ plays the three masters |
+| `tests/tb/memory/two_cache_tb*`, `tw4_data_cache_copy.sv`, `run_two_cache_tb.sh` | Two real 2-way 4-word caches sharing the SDRAM |
 
 ---
 
@@ -45,9 +45,9 @@ Priority is D-cache, then I-cache, then walker. Once a master wins, the grant is
 
 ```bash
 conda deactivate
-bash tb/memory/run_sdram_tb.sh
-bash tb/memory/run_mem_arbiter_tb.sh
-bash tb/memory/run_two_cache_tb.sh
+bash tests/tb/memory/run_sdram_tb.sh
+bash tests/tb/memory/run_mem_arbiter_tb.sh
+bash tests/tb/memory/run_two_cache_tb.sh
 ```
 
 | Test | What it checks | Result |

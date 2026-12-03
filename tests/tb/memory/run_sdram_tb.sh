@@ -1,16 +1,15 @@
 #!/bin/bash
 # Step 2: sdram_ctrl + SDRAM model, at 50 MHz and at 100 MHz
-# run from the repo root:  bash tb/memory/run_sdram_tb.sh   (or from wherever it sits, it cds itself)
+# run from the repo root:  bash tests/tb/memory/run_sdram_tb.sh
 set -e
-cd "$(dirname "$0")"
-[ -d rtl/Memory ] || cd ../..          # script may sit in tb/memory or in the repo root
+cd "$(dirname "$0")/../../.."
 MK=()
 if [ "$(uname)" = "Darwin" ]; then     # Mac: use Apple clang
     export SDKROOT=$(xcrun --show-sdk-path)
     MK=(-MAKEFLAGS "CXX=/usr/bin/clang++ LINK=/usr/bin/clang++")
 fi
 R=$PWD/rtl/Memory
-T=$PWD/tb/memory
+T=$PWD/tests/tb/memory
 for CLK in 20 10; do
     echo "=== clock period $CLK ns ==="
     rm -rf obj_dir/sdram_$CLK && mkdir -p obj_dir/sdram_$CLK

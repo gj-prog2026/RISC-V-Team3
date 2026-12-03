@@ -4,7 +4,7 @@
 cd "$(dirname "$0")/../../.."
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
 eval "$(awk '/^R=rtl$/{p=1} p{print} p&&/"$/{exit}' tests/run_top_tb.sh)"   #same SRCS as run_top_tb.sh
-SRCS="$SRCS $R/Memory/sdram_ctrl.sv tb/memory/sdram_model.sv tests/tb/sdram/top_sdram.sv"
+SRCS="$SRCS $R/Memory/sdram_ctrl.sv tests/tb/memory/sdram_model.sv tests/tb/sdram/top_sdram.sv"
 obj=obj_dir/top_sdram
 rm -rf $obj && mkdir -p $obj tests/build
 verilator -Wall -Wno-fatal --trace --cc $SRCS --top-module top_sdram --prefix Vtop \
