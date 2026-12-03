@@ -2,16 +2,28 @@ module top
 import fpu_pkg::*;
 #(
     parameter WIDTH      = 32,
-    parameter DATA_CACHE = 1        //1 = tw4_cache_top in Memory, 0 = data_mem (no cache, never stalls)
+    parameter DATA_CACHE = 1,       //1 = tw4_cache_top in Memory, 0 = data_mem (no cache, never stalls)
+    parameter USE_SDRAM  = 0        //1 = sdram_ctrl (board), 0 = tw4_main_memory (sim)
 )(
     input  logic             clk,
     input  logic             rst,
     input  logic             trigger,   //starts the F1 light sequence, required by the official testbench
-    output logic [WIDTH-1:0] a0
+    output logic [WIDTH-1:0] a0,
+    //sdram pins, only used when USE_SDRAM = 1
+    output logic             DRAM_CKE, DRAM_CS_N, DRAM_RAS_N, DRAM_CAS_N, DRAM_WE_N,
+    output logic [1:0]       DRAM_BA,
+    output logic [12:0]      DRAM_ADDR,
+    output logic [1:0]       DRAM_DQM,
+    output logic [15:0]      DRAM_DQ_OUT,
+    output logic             DRAM_DQ_OE,
+    input  logic [15:0]      DRAM_DQ_IN
 );
 
 //Fetch
-logic [WIDTH-1:0] PC_F, Instr_F, PCPlus4_F, RamInstr_F;   //RAM word at PC_F
+logic [WIDTH-1:0] PC_F, Instr_F, PCPlus4_F;
+//i-cache to memory
+logic             IMemReq, IMemReady;
+logic [WIDTH-1:0] IMemAddr, IMemRData;
 logic [WIDTH-1:0] ICInstr_F;    //RAM word after the i-cache
 //branch prediction (Honglin's gshare predictor + branch target buffer)
 logic [WIDTH-1:0] PredNextPc_F, PredNextPc_D, PredNextPc_E, ActualNextPc_E;
@@ -106,7 +118,10 @@ icache icache (
     .clk       (clk),
     .rst       (rst),
     .PC        (PC_F),
-    .MemInstr  (RamInstr_F),
+    .MemReq    (IMemReq),
+    .MemAddr   (IMemAddr),
+    .MemReady  (IMemReady),
+    .MemRData  (IMemRData),
     .Instr     (ICInstr_F),
     .Miss      (ICacheMiss),
     .Flush     (ICacheFlush),
@@ -542,6 +557,12 @@ pipe_fp_bit reg_fp_EM (
 );
 
 //Memory
+
+//d-cache -> arbiter -> memory
+logic             DMemReq, DMemWr, DMemReady, MemReq, MemWr, MemReady;
+logic [WIDTH-1:0] DMemAddr, DMemWData, MemAddr, MemWData, MemRData, MemRDataRaw;
+logic [3:0]       DMemByteEn, MemByteEn;
+
 generate
     if (DATA_CACHE) begin : g_cache
         tw4_cache_top dcache (
@@ -554,9 +575,48 @@ generate
             .MemWrite  (CacheWE_M),   //extension A (store, AMO write or SC pass)
             .LoadData  (ReadData_M),
             .Stall     (CacheStall),
-            .IAddr     (PC_F),
-            .IData     (RamInstr_F)
+            .MemReq    (DMemReq),
+            .MemWr     (DMemWr),
+            .MemAddr   (DMemAddr),
+            .MemWData  (DMemWData),
+            .MemByteEn (DMemByteEn),
+            .MemReady  (DMemReady),
+            .MemRData  (MemRData)
         );
+
+        //d and i share one memory, d first
+        mem_arbiter arb (
+            .clk(clk), .rst(rst),
+            .DReq(DMemReq), .DWr(DMemWr), .DAddr(DMemAddr), .DWData(DMemWData),
+            .DByteEn(DMemByteEn), .DReady(DMemReady),
+            .IReq(IMemReq), .IAddr(IMemAddr), .IReady(IMemReady),
+            .PReq(1'b0), .PAddr('0), .PReady(),     //walker later
+            .RData(MemRData),
+            .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), .MemWData(MemWData),
+            .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRDataRaw)
+        );
+
+        if (USE_SDRAM) begin : g_sdram
+            //board: 64 MB sdram
+            sdram_ctrl sdram (
+                .clk(clk), .rst(rst),
+                .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), .MemWData(MemWData),
+                .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRDataRaw),
+                .InitDone(),
+                .Cke(DRAM_CKE), .CsN(DRAM_CS_N), .RasN(DRAM_RAS_N), .CasN(DRAM_CAS_N), .WeN(DRAM_WE_N),
+                .Ba(DRAM_BA), .A(DRAM_ADDR), .Dqm(DRAM_DQM),
+                .DqOut(DRAM_DQ_OUT), .DqOe(DRAM_DQ_OE), .DqIn(DRAM_DQ_IN)
+            );
+        end else begin : g_sim_mem
+            //sim memory
+            tw4_main_memory mem (
+                .clk(clk), .MemReq(MemReq), .MemWr(MemWr), .MemWData(MemWData),
+                .MemByteEn(MemByteEn), .MemAddr(MemAddr), .MemReady(MemReady),
+                .MemRData(MemRDataRaw), .IAddr('0), .IData()
+            );
+        end
+        assign IMemRData = MemRData;
+
     end else begin : g_no_cache
         data_mem dmem (
             .clk       (clk),
@@ -568,9 +628,24 @@ generate
             .MemWrite  (CacheWE_M),       //extension A (store, AMO write or SC pass)
             .LoadData  (ReadData_M),
             .Stall     (CacheStall),
-            .IAddr     (PC_F),
-            .IData     (RamInstr_F)
+            .IAddr     (IMemAddr),
+            .IData     (IMemRData)
         );
+
+        //no d-cache: i-cache reads data_mem, 1 cycle per word
+        always_ff @(posedge clk) begin
+            if (rst) IMemReady <= 1'b0;
+            else     IMemReady <= IMemReq && !IMemReady;
+        end
+    end
+endgenerate
+
+//sdram pins idle when there is no sdram_ctrl
+generate
+    if (!(DATA_CACHE && USE_SDRAM)) begin : g_no_sdram
+        assign {DRAM_CKE, DRAM_CS_N, DRAM_RAS_N, DRAM_CAS_N, DRAM_WE_N} = 5'b01111;
+        assign DRAM_BA = '0;  assign DRAM_ADDR = '0;  assign DRAM_DQM = 2'b11;
+        assign DRAM_DQ_OUT = '0;  assign DRAM_DQ_OE = 1'b0;
     end
 endgenerate
 
