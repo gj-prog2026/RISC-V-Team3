@@ -26,7 +26,7 @@ SRCS="$R/fpu/common/fpu_pkg.sv $R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/p
       $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
       $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
-      $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv
+      $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv $R/Memory/mem_arbiter.sv
       $R/extensiona/amo_alu.sv $R/extensiona/amo_fsm.sv $R/extensiona/amo_mux.sv $R/extensiona/lrsc.sv
       $R/mdu_execute.sv $R/mdu/mdu_top.sv $R/mdu/common/mdu_decode.sv
       $(ls $R/mdu/div/*.sv $R/mdu/mul/*.sv)
