@@ -277,4 +277,4 @@ The testbench contains a model of the memory side: it accepts one read at a time
 
 - **Stage 2:** the ITLB and DTLB, the permission checks on a hit, forming the PA, the fault causes for the trap logic, and an arbiter to share this single walker between the two TLBs.
 - **A/D bits:** the walker never writes PTEs, so A and D are never set by hardware. Stage 2 handles this the Svade way: an access to a page with A = 0 (or a store with D = 0) raises a page fault, and the OS sets the bit.
-- **Memory port:** `mem_addr_o` is a 34-bit physical address. When the MMU is connected to the cache/memory system, this port needs a path into memory (shared with the LSU or the data cache) and a defined behaviour for addresses above 4 GiB.
+- **Memory port:** `mem_addr_o` is a 34-bit physical address, and the walker's handshake (accept, then wait for `rvalid`) is different from `tw4_main_memory`'s (hold `MemReq` until `MemReady`). The bridge that connects them and shares memory with the data cache is planned in stage 2, section 10.2.
