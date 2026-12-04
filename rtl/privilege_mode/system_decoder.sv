@@ -53,7 +53,6 @@ module system_decoder (
     assign rd  = instr[11:7];
 
     assign CSRAddr = instr[31:20];
-
     assign IsSystem = (opcode == OPCODE_SYSTEM);
 
     always_comb begin
@@ -89,14 +88,11 @@ module system_decoder (
 
                         default: begin
                             // SFENCE.VMA
-                            if ((instr[31:25] == 7'b0001001) &&
-                                (rd == 5'b00000)) begin
-
+                            if ((instr[31:25] == 7'b0001001) && (rd == 5'b00000)) begin
                                 SFENCE_VMA = 1'b1;
 
                                 UsesRs1 = (rs1 != 5'b0);
                                 UsesRs2 = (rs2 != 5'b0);
-
                             end
                             else begin
                                 IllegalSystem = 1'b1;
