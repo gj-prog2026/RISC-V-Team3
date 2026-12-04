@@ -1,7 +1,7 @@
 #!/bin/bash
 set -e
 
-RTL=../../../rtl/mmu        # adjust to where your MMU .sv files live
+RTL=../../../rtl/mmu 
 
 rm -rf obj_dir
 verilator -Wall --cc --exe --build -Wno-UNUSED -Wno-PINCONNECTEMPTY --assert \
