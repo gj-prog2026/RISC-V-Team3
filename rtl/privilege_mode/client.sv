@@ -1,4 +1,4 @@
-module clint (
+module client (
     input logic clk,
     input logic rst,
 

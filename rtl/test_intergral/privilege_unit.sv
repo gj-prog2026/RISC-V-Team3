@@ -312,8 +312,7 @@ module privilege_unit #(
     assign data_mode = (Current_mode == MODE_M && mstatus[17]) ? mstatus[12:11] : Current_mode;
 
     // The requester blocks a denied access and carries the fault with its instruction.
-    // At commit, report cause 1 for fetch, 5 for load or 7 for store/AMO,
-    // with the faulting virtual address on FetchFaultTval or DataFaultTval.
+    // At commit, report cause 1 for fetch, 5 for load or 7 for store/AMO, with the faulting virtual address on FetchFaultTval or DataFaultTval.
     pmp_access_check #(.PA_BITS(PA_BITS)) fetch_check (
         .pmpcfg     (pmpcfg),
         .pmpaddr    (pmpaddr),
@@ -388,8 +387,7 @@ module privilege_unit #(
         .InterruptToS       (InterruptToS)
     );
 
-    // Drain the pipeline before accepting an interrupt. A retired WFI has
-    // already established an empty boundary via its serialization flush.
+    // Drain the pipeline before accepting an interrupt. A retired WFI has already established an empty boundary via its serialization flush.
     assign InterruptRequest = InterruptValid && !rst;
     assign interrupt_accept_valid = InterruptRequest && !head_valid && (InterruptBoundary || WFIStall);
     assign interrupt_resume_pc = WFIStall ? WFIResumePC : InterruptPC;
