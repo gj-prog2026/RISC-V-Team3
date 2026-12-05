@@ -103,6 +103,26 @@ logic             RegWriteMW;
 logic [1:0]       ResultSrcMW;
 logic [WIDTH-1:0] ALUResultMW;
 
+//mmu (Ginger's, rtl/mmu): Sv32 translation for fetch (PC_F) and loads/stores (ALUResult_M)
+//with satp off or in M-mode it passes addresses straight through, so the pa equals the va
+logic [33:0]      FetchPA34_F, DataPA34_M;
+logic [WIDTH-1:0] FetchPA_F, DataPA_M;
+logic             MmuFetchFault, MmuFetchStall, MmuDataFault, MmuDataStall;
+logic [4:0]       MmuFetchCause, MmuDataCause;
+logic             FetchFault_D, FetchFault_E, FetchFault_M;   //a fetch page/access fault travels with its instruction
+logic [4:0]       FetchCause_D, FetchCause_E, FetchCause_M;
+logic             PtwReq, PtwReady, PtwRValid;
+logic             NcPtwReady, PtwReadyCache;
+logic [33:0]      PtwAddr34;
+logic [WIDTH-1:0] PtwRData;
+logic             SatpMode, SfenceCommit;
+logic [21:0]      SatpPPN;
+logic [WIDTH-1:0] Mstatus;
+logic [1:0]       CurrentMode;
+logic             MmuKill, MmuSfence;   //registered: a direct path would loop through the walker's fault outputs
+assign FetchPA_F = FetchPA34_F[31:0];
+assign DataPA_M  = DataPA34_M[31:0];
+
 assign PC_M = PCPlus4_M - 32'd4;
 //an interrupt drains the pipeline: stop fetching until D, E and M are empty, then trap at PC_F
 assign StopFetch = WFIStall || InterruptRequest;
@@ -121,7 +141,8 @@ ifu ifu (
     .PC             (PC_F),
     .instr          (Instr_F),
     .PCPlus4        (PCPlus4_F),
-    .RamInstr       (ICInstr_F)
+    .RamInstr       (ICInstr_F),
+    .FetchPA        (FetchPA_F)
 );
 
 //i-cache, fence.i invalidates it
@@ -130,7 +151,7 @@ assign ICacheFlush = FenceI_E;
 icache icache (
     .clk       (clk),
     .rst       (rst),
-    .PC        (PC_F),
+    .PC        (FetchPA_F),     //the i-cache works on physical addresses
     .MemReq    (IMemReq),
     .MemAddr   (IMemAddr),
     .MemReady  (IMemReady),
@@ -146,7 +167,7 @@ pipe_FD reg_FD (
     .rst       (rst),
     .en        (~Stall_D),
     .clr       (PrivilegeFlush || Flush_D || (StopFetch && !Stall_D)),
-    .Instr_F   (Instr_F),
+    .Instr_F   (MmuFetchFault ? 32'h00000013 : Instr_F),   //a faulting fetch becomes a nop that carries the fault
     .PC_F      (PC_F),
     .PCPlus4_F (PCPlus4_F),
     .PredNextPc_F (PredNextPc_F),
@@ -206,6 +227,22 @@ sign_extend se (
 always_ff @(posedge clk) begin
     if (rst || PrivilegeFlush || Flush_E) Instr_E <= '0;
     else if (!Stall_E)                     Instr_E <= Instr_D;
+end
+
+//mmu: a fetch fault rides with its instruction (same enables and clears as pipe_FD / pipe_DE / Memory)
+always_ff @(posedge clk) begin
+    if (rst || PrivilegeFlush || Flush_D || (StopFetch && !Stall_D)) begin
+        FetchFault_D <= 1'b0;  FetchCause_D <= '0;
+    end else if (!Stall_D) begin
+        FetchFault_D <= MmuFetchFault;  FetchCause_D <= MmuFetchCause;
+    end
+end
+always_ff @(posedge clk) begin
+    if (rst || PrivilegeFlush || Flush_E) begin
+        FetchFault_E <= 1'b0;  FetchCause_E <= '0;
+    end else if (!Stall_E) begin
+        FetchFault_E <= FetchFault_D;  FetchCause_E <= FetchCause_D;
+    end
 end
 
 //RV32M: same opcode as R-type, with funct7 = 0000001
@@ -360,11 +397,15 @@ always_ff @(posedge clk) begin
         Instr_M         <= '0;
         RS1Data_M       <= '0;
         Illegal_M       <= 1'b0;
+        FetchFault_M    <= 1'b0;
+        FetchCause_M    <= '0;
     end else if (!Stall_M) begin
         Valid_M         <= Valid_E && !Stall_E;    //fence.i waiting in Execute must not be copied into Memory twice
         Instr_M         <= Instr_E;
         RS1Data_M       <= FwdA_E;
         Illegal_M       <= Illegal_E;
+        FetchFault_M    <= FetchFault_E;
+        FetchCause_M    <= FetchCause_E;
     end
 end
 
@@ -441,7 +482,7 @@ generate
         tw4_cache_top dcache (
             .clk       (clk),
             .rst       (rst),
-            .ALUResult (ALUResult_M),
+            .ALUResult (DataPA_M),     //physical address from the mmu
             .WriteData (CacheWD_M),    //extension A (store, AMO new value or SC data)
             .funct3    (funct3_M),
             .MemRead   ((LoadM_M | AMOM_M | LRM_M) & !IsMmio_M),  //loads, AMO and LR read the cache
@@ -463,7 +504,7 @@ generate
             .DReq(DMemReq), .DWr(DMemWr), .DAddr(DMemAddr), .DWData(DMemWData),
             .DByteEn(DMemByteEn), .DReady(DMemReady),
             .IReq(IMemReq), .IAddr(IMemAddr), .IReady(IMemReady),
-            .PReq(1'b0), .PAddr('0), .PReady(),     //walker later
+            .PReq(PtwReq), .PAddr(PtwAddr34[31:0]), .PReady(PtwReadyCache),   //mmu page-table walker
             .RData(MemRData),
             .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), .MemWData(MemWData),
             .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRDataRaw)
@@ -494,24 +535,32 @@ generate
         data_mem dmem (
             .clk       (clk),
             .rst       (rst),
-            .ALUResult (ALUResult_M),
+            .ALUResult (DataPA_M),        //physical address from the mmu
             .WriteData (CacheWD_M),       //extension A (store, AMO new value or SC data)
             .funct3    (funct3_M),
             .MemRead   ((LoadM_M | AMOM_M | LRM_M) & !IsMmio_M),  //loads, AMO and LR read the cache
             .MemWrite  (CacheWE_M & !IsMmio_M & !MemKill_M),       //extension A (store, AMO write or SC pass)
             .LoadData  (CacheLoad_M),
             .Stall     (CacheStall),
-            .IAddr     (IMemAddr),
+            .IAddr     (PtwReq ? PtwAddr34[31:0] : IMemAddr),   //the walker borrows the fetch port
             .IData     (IMemRData)
         );
 
-        //no d-cache: i-cache reads data_mem, 1 cycle per word
+        //no d-cache: i-cache (or the page-table walker, first) reads data_mem, 1 cycle per word
         always_ff @(posedge clk) begin
-            if (rst) IMemReady <= 1'b0;
-            else     IMemReady <= IMemReq && !IMemReady;
+            if (rst) begin
+                IMemReady <= 1'b0;
+                NcPtwReady <= 1'b0;
+            end else begin
+                NcPtwReady <= PtwReq && !NcPtwReady;
+                IMemReady  <= IMemReq && !IMemReady && !PtwReq;
+            end
         end
     end
 endgenerate
+
+//page-table walker port: the arbiter with the cache, data_mem's fetch port without it
+assign PtwReady = DATA_CACHE ? PtwReadyCache : NcPtwReady;
 
 //sdram pins idle when there is no sdram_ctrl
 generate
@@ -525,8 +574,8 @@ endgenerate
 //uart (Ginger's 16550, rtl/uart) at 0x10000000, registers 4 bytes apart, use lw/sw
 //the access happens on the cycle the instruction leaves Memory, so a stalled store
 //isn't sent twice and a stalled load of RBR doesn't pop the byte early
-assign IsUart_M  = (ALUResult_M[31:28] == 4'h1);
-assign IsClint_M = (ALUResult_M[31:16] == 16'h0200);
+assign IsUart_M  = (DataPA_M[31:28] == 4'h1);
+assign IsClint_M = (DataPA_M[31:16] == 16'h0200);
 assign IsMmio_M  = IsUart_M || IsClint_M;
 
 uart_top uart0 (
@@ -534,7 +583,7 @@ uart_top uart0 (
     .rst_i   (rst),
     .wr_en_i (IsUart_M && MemWrite_M && !MemKill_M && !Stall_M),
     .rd_en_i (IsUart_M && LoadM_M && !Stall_M),
-    .addr_i  (ALUResult_M[4:0]),
+    .addr_i  (DataPA_M[4:0]),
     .wdata_i (WriteData_M),
     .rx_i    (uart_rx),
     .irq_o   (),                    //no interrupt controller yet
@@ -549,7 +598,7 @@ clint clint0 (
     .MMIO_valid (IsClint_M && (LoadM_M || (MemWrite_M && !MemKill_M)) && !Stall_M),
     .MMIO_we    (MemWrite_M),
     .MMIO_size  (funct3_M[1:0]),
-    .MMIO_addr  (ALUResult_M),
+    .MMIO_addr  (DataPA_M),
     .MMIO_wdata (WriteData_M),
     .MMIO_rdata (ClintRData_M),
     .MMIO_ready (),
@@ -569,7 +618,7 @@ assign DataMisaligned_M = (LoadReq_M || StoreReq_M) &&
                           ((funct3_M[1:0] == 2'b10 || AMO_M || LR_M || SC_M) ? (ALUResult_M[1:0] != 2'b00) :
                            (funct3_M[1:0] == 2'b01)                          ? ALUResult_M[0] : 1'b0);
 //an older redirect (trap, return, csr) or a fault means the access must not happen
-assign MemKill_M = RedirectPending_M;
+assign MemKill_M = RedirectPending_M || MmuDataStall;    //no access with an untranslated address
 assign LoadM_M   = (ResultSrc_M == 2'b01) && !MemKill_M;
 assign AMOM_M    = AMO_M && !MemKill_M;
 assign LRM_M     = LR_M && !MemKill_M;
@@ -629,16 +678,16 @@ privilege_unit #(.HAS_M(1'b1), .HAS_F(1'b0), .HAS_A(1'b1)) privilege_inst (
     .RedirectValid       (PrivilegeRedirect),
     .RedirectPC          (PrivilegePC),
     .WFIStall            (WFIStall),
-    //no mmu yet: fetches are not checked, so there are no fetch faults
-    .FetchFaultValid     (1'b0),
-    .FetchFaultCause     (5'd1),
+    //mmu fetch fault (12 page fault, 1 access fault), mtval = the pc
+    .FetchFaultValid     (FetchFault_M),
+    .FetchFaultCause     (FetchCause_M),
     .FetchFaultTval      (PC_M),
     .FetchRequest        (1'b0),
     .FetchPA             ({2'b00, PC_F}),
     .FetchPMPFault       (),
-    //misaligned load (cause 4) or store/AMO (cause 6)
-    .DataFaultValid      (DataMisaligned_M),
-    .DataFaultCause      (StoreReq_M ? 5'd6 : 5'd4),
+    //misaligned (4 load, 6 store/AMO) comes before an mmu fault (13/15 page fault, 5/7 access fault)
+    .DataFaultValid      (DataMisaligned_M || MmuDataFault),
+    .DataFaultCause      (DataMisaligned_M ? (StoreReq_M ? 5'd6 : 5'd4) : MmuDataCause),
     .DataFaultTval       (ALUResult_M),
     //no PMP checks yet (nothing sets PMP regions before OpenSBI)
     .DataRead            (1'b0),
@@ -649,9 +698,69 @@ privilege_unit #(.HAS_M(1'b1), .HAS_F(1'b0), .HAS_A(1'b1)) privilege_inst (
     //clint interrupts, no external interrupt controller yet
     .MSIP(Msip), .MTIP(Mtip), .MEIP(1'b0), .SEIP(1'b0), .mtime(MTime),
     .WalkRead(1'b0), .WalkWrite(1'b0), .WalkPA(34'b0), .WalkPMPFault(),
-    .Current_mode(), .mstatus(), .satp(), .SatpMode(), .SatpPPN(), .SFENCE_VMACommit(),
+    .Current_mode(CurrentMode), .mstatus(Mstatus), .satp(), .SatpMode(SatpMode), .SatpPPN(SatpPPN),
+    .SFENCE_VMACommit(SfenceCommit),
     .pmpcfg(), .pmpaddr(), .mseccfg()
 );
+
+//---------------- mmu ----------------
+mmu_top mmu (
+    .clk            (clk),
+    .rst            (rst),
+    .satp_mode_i    (SatpMode),
+    .satp_ppn_i     (SatpPPN),
+    .priv_i         (CurrentMode),
+    .mprv_i         (Mstatus[17]),
+    .mpp_i          (Mstatus[12:11]),
+    .sum_i          (Mstatus[18]),
+    .mxr_i          (Mstatus[19]),
+    .sfence_i       (MmuSfence),
+    .kill_i         (MmuKill),                  //a pc redirect abandons a fetch walk for the old pc
+    //fetch
+    .if_req_i       (!rst && !StopFetch),
+    .if_va_i        (PC_F),
+    .if_pa_o        (FetchPA34_F),
+    .if_fault_o     (MmuFetchFault),
+    .if_cause_o     (MmuFetchCause),
+    .if_tval_o      (),
+    .if_stall_o     (MmuFetchStall),
+    //loads and stores (not a misaligned one, that traps first)
+    .mem_req_i      ((LoadReq_M || StoreReq_M) && !DataMisaligned_M),
+    .mem_va_i       (ALUResult_M),
+    .mem_is_store_i (StoreReq_M),
+    .mem_pa_o       (DataPA34_M),
+    .mem_fault_o    (MmuDataFault),
+    .mem_cause_o    (MmuDataCause),
+    .mem_tval_o     (),
+    .mem_stall_o    (MmuDataStall),
+    //walker reads go to memory through the arbiter's third port
+    .ptw_mem_req_o    (PtwReq),
+    .ptw_mem_addr_o   (PtwAddr34),
+    .ptw_mem_ready_i  (PtwReady),
+    .ptw_mem_rvalid_i (PtwRValid),
+    .ptw_mem_rdata_i  (PtwRData),
+    .ptw_mem_err_i    (1'b0)
+);
+
+//sfence.vma and redirects reach the mmu one cycle late (combinationally they would loop through the
+//walker's fault outputs and the trap logic); the fetch in that cycle is turned into a bubble (hazard unit),
+//so it can't use a stale tlb entry or pick up a fault from the walk being abandoned
+always_ff @(posedge clk) begin
+    if (rst) begin
+        MmuKill   <= 1'b0;
+        MmuSfence <= 1'b0;
+    end else begin
+        MmuKill   <= PrivilegeFlush || Redirect_E;
+        MmuSfence <= SfenceCommit;
+    end
+end
+
+//the arbiter gives the walker its word on the same cycle as PReady, the walker expects it one cycle later
+always_ff @(posedge clk) begin
+    if (rst) PtwRValid <= 1'b0;
+    else     PtwRValid <= PtwReady;
+    if (PtwReady) PtwRData <= DATA_CACHE ? MemRData : IMemRData;
+end
 
 //a committing csr instruction writes the old csr value to rd; a trapping one writes nothing
 assign RegWriteMW  = CSRRegWriteEn_M ? 1'b1  : RegWrite_M;
@@ -701,10 +810,11 @@ hazard_unit hu (
     .ResultSrc_E (ResultSrc_E),
     .Redirect_E  (Redirect_E),         //wrong prediction: flush Fetch and Decode
     .AmoStall    (AmoStall),
-    .CacheStall  (CacheStall | MduStall),     //a busy MDU holds the whole pipeline, like a cache miss
+    .CacheStall  (CacheStall | MduStall | MmuDataStall),  //a busy MDU or a data page walk holds the whole pipeline
     .FenceI_E    (FenceI_E),
     .ICacheFlushDone(ICacheFlushDone),
-    .ICacheMiss  (ICacheMiss),
+    .ICacheMiss  ((ICacheMiss && !MmuFetchFault) || MmuFetchStall ||          //a fetch page walk waits like an i-cache miss
+                  (MmuKill && SatpMode && CurrentMode != 2'b11)),             //one bubble after a redirect, only when fetches are translated
     .ForwardA_E  (ForwardA_E),
     .ForwardB_E  (ForwardB_E),
     .Stall_F     (Stall_F),
@@ -735,7 +845,7 @@ lrsc resv (
     .lr      (LRM_M),
     .sc      (SCM_M),
     .we      ((MemWrite_M & !MemKill_M) | AmoWE_M),
-    .addr    (ALUResult_M),
+    .addr    (DataPA_M),
     .sc_pass (ScPass_M)
 );
 
