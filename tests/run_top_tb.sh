@@ -25,6 +25,9 @@ PROGRAMS=(
     "atomics:A7"
     "mdu:600D"
     "branch_pred:600D"
+    "priv_csr:600D"
+    "priv_trap:600D"
+    "priv_irq:600D:200000"
 )
 
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
@@ -44,7 +47,7 @@ SRCS="$R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/pc_counter.sv
       $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
       $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
-      $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv $R/Memory/mem_arbiter.sv $R/uart/uart_top.sv $R/uart/uart_reg.sv $R/uart/uart_baud.sv $R/uart/uart_tx.sv $R/uart/uart_rx.sv $R/uart/uart_status.sv
+      $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv $R/Memory/mem_arbiter.sv $R/uart/uart_top.sv $R/uart/uart_reg.sv $R/uart/uart_baud.sv $R/uart/uart_tx.sv $R/uart/uart_rx.sv $R/uart/uart_status.sv $R/privilege_mode/privilege_unit.sv $R/privilege_mode/csr_file.sv $R/privilege_mode/csr_access_check.sv $R/privilege_mode/csr_alu.sv $R/privilege_mode/exception_unit.sv $R/privilege_mode/interrupt_unit.sv $R/privilege_mode/trap_controller_unit.sv $R/privilege_mode/wfi_unit.sv $R/privilege_mode/system_decoder.sv $R/privilege_mode/instruction_check.sv $R/privilege_mode/pmp_access_check.sv $R/privilege_mode/client.sv
       $R/extensiona/amo_alu.sv $R/extensiona/amo_fsm.sv $R/extensiona/amo_mux.sv $R/extensiona/lrsc.sv
       $R/mdu_execute.sv $R/mdu/mdu_top.sv $R/mdu/common/mdu_decode.sv
       $(ls $R/mdu/div/*.sv $R/mdu/mul/*.sv)"
@@ -84,7 +87,7 @@ for dc in "${VERSIONS[@]}"; do
         b=tests/build/$name
 
         # 2. assemble, link at the reset PC, and write one byte per line for instr_mem
-        { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32ima_zifencei -mabi=ilp32 -o $b.o &&
+        { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32ima_zicsr_zifencei -mabi=ilp32 -o $b.o &&
         ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
         ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || {
             echo "${RED}$name: assembly failed${RESET}"; ((total_fail++)); continue; }

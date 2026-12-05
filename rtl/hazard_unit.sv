@@ -48,7 +48,7 @@ module hazard_unit (
                 uses_rs1 = 1'b1;
                 uses_rs2 = 1'b1;
             end
-            7'b0010011, 7'b0000011, 7'b1100111:
+            7'b0010011, 7'b0000011, 7'b1100111, 7'b1110011:   //SYSTEM: csr instructions read rs1
                 uses_rs1 = 1'b1;
             default: ;
         endcase

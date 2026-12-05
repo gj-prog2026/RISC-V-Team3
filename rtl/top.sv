@@ -79,16 +79,45 @@ logic             IsMmio_M;
 logic [WIDTH-1:0] CacheLoad_M, UartRData_M;
 logic             AmoWE_M, ScPass_M, CacheWE_M, AmoStall, MemStall;
 
+//privilege (Honglin's privilege_unit, rtl/privilege_mode): CSRs, traps, interrupts and PMP
+//Memory is the commit point (as in Honglin's rtl/test_intergral): the instruction there commits or traps
+logic [WIDTH-1:0] Instr_E, Instr_M, RS1Data_M, PC_M;
+logic             Valid_M, Illegal_E, Illegal_M;
+logic [WIDTH-1:0] CSRResult_M, PrivilegePC;
+logic             CSRRegWriteEn_M, PrivilegeFlush, PrivilegeRedirect, RedirectPending_M, TrapEnter_M;
+logic             WFIStall, InterruptRequest, StopFetch, InterruptBoundary;
+//SYSTEM instruction in Memory
+logic             CsrValid_M, CsrImm_M, CsrRead_M, CsrWrite_M, CsrRd_M;
+logic [11:0]      CsrAddr_M;
+logic [1:0]       CsrOp_M;
+logic             Ecall_M, Ebreak_M, Mret_M, Sret_M, Wfi_M, Sfence_M, IllegalSystem_M;
+//loads/stores in Memory: a misaligned access is found before it starts
+logic             LoadReq_M, StoreReq_M, DataMisaligned_M, MemKill_M;
+logic             LoadM_M, AMOM_M, LRM_M, SCM_M;   //memory controls after MemKill_M
+//clint (Honglin's, 0x02000000)
+logic             IsClint_M, IsUart_M, Msip, Mtip;
+logic [63:0]      MTime;
+logic [WIDTH-1:0] ClintRData_M;
+//what pipe_MW gets: a committing csr instruction writes its old csr value to rd
+logic             RegWriteMW;
+logic [1:0]       ResultSrcMW;
+logic [WIDTH-1:0] ALUResultMW;
+
+assign PC_M = PCPlus4_M - 32'd4;
+//an interrupt drains the pipeline: stop fetching until D, E and M are empty, then trap at PC_F
+assign StopFetch = WFIStall || InterruptRequest;
+assign InterruptBoundary = !Valid_D && !Valid_E && !Valid_M;
+
 assign MemStall = CacheStall | AmoStall;    //hazard unit stalls the pipeline for cache misses and AMOs
 
 //Fetch
 ifu ifu (
     .clk            (clk),
     .rst            (rst),
-    .StallF         (Stall_F),
-    .Redirect_E     (Redirect_E),       //Execute found a wrong prediction
+    .StallF         ((Stall_F || StopFetch) && !PrivilegeRedirect && !Redirect_E),
+    .Redirect_E     (PrivilegeRedirect || Redirect_E),     //Memory (trap, return, csr) or Execute (wrong prediction)
     .PredNextPc_F   (PredNextPc_F),     //otherwise follow the predictor
-    .ActualNextPc_E (ActualNextPc_E),
+    .ActualNextPc_E (PrivilegeRedirect ? PrivilegePC : ActualNextPc_E),   //Memory is older, so it wins
     .PC             (PC_F),
     .instr          (Instr_F),
     .PCPlus4        (PCPlus4_F),
@@ -116,7 +145,7 @@ pipe_FD reg_FD (
     .clk       (clk),
     .rst       (rst),
     .en        (~Stall_D),
-    .clr       (Flush_D),
+    .clr       (PrivilegeFlush || Flush_D || (StopFetch && !Stall_D)),
     .Instr_F   (Instr_F),
     .PC_F      (PC_F),
     .PCPlus4_F (PCPlus4_F),
@@ -173,6 +202,12 @@ sign_extend se (
     .ImmExt (ImmExt_D)
 );
 
+//privilege: the raw instruction travels to Memory (decoded again there, and used for mtval)
+always_ff @(posedge clk) begin
+    if (rst || PrivilegeFlush || Flush_E) Instr_E <= '0;
+    else if (!Stall_E)                     Instr_E <= Instr_D;
+end
+
 //RV32M: same opcode as R-type, with funct7 = 0000001
 assign MduOp_D = (Instr_D[6:0] == 7'b0110011) && (Instr_D[31:25] == 7'b0000001);
 
@@ -180,7 +215,7 @@ pipe_DE reg_DE (
     .clk         (clk),
     .rst         (rst),
     .en          (~Stall_E),
-    .clr         (Flush_E),
+    .clr         (PrivilegeFlush || Flush_E),
     .RD1_D       (RD1_D),
     .RD2_D       (RD2_D),
     .PC_D        (PC_D),
@@ -312,6 +347,27 @@ assign PCTarget_E = FenceI_E ? PCPlus4_E : PC_E + ImmExt_E;    //branch and jal 
 //check the prediction once, in the cycle a real instruction leaves Execute
 assign ResolveValid_E = Valid_E && !Stall_E;
 
+//privilege: checks done in Execute, carried to Memory
+instruction_check #(.HAS_F(1'b0), .HAS_A(1'b1)) check_instr (
+    .Instr              (Instr_E),
+    .frm                (3'b000),
+    .IllegalInstruction (Illegal_E)
+);
+
+always_ff @(posedge clk) begin
+    if (rst || PrivilegeFlush) begin
+        Valid_M         <= 1'b0;
+        Instr_M         <= '0;
+        RS1Data_M       <= '0;
+        Illegal_M       <= 1'b0;
+    end else if (!Stall_M) begin
+        Valid_M         <= Valid_E && !Stall_E;    //fence.i waiting in Execute must not be copied into Memory twice
+        Instr_M         <= Instr_E;
+        RS1Data_M       <= FwdA_E;
+        Illegal_M       <= Illegal_E;
+    end
+end
+
 gshare_unit bp (
     .clk            (clk),
     .rst            (rst),
@@ -344,7 +400,7 @@ pipe_EM reg_EM (
     .clk         (clk),
     .rst         (rst),
     .en          (~Stall_M),
-    .clr         (1'b0),
+    .clr         (PrivilegeFlush),
     .ALUResult_E (ExResult_E),
     .WriteData_E (FwdB_E),
     .PCPlus4_E   (PCPlus4_E),
@@ -388,8 +444,8 @@ generate
             .ALUResult (ALUResult_M),
             .WriteData (CacheWD_M),    //extension A (store, AMO new value or SC data)
             .funct3    (funct3_M),
-            .MemRead   (((ResultSrc_M == 2'b01) | AMO_M | LR_M) & !IsMmio_M),  //loads, AMO and LR read the cache
-            .MemWrite  (CacheWE_M & !IsMmio_M),   //extension A (store, AMO write or SC pass)
+            .MemRead   ((LoadM_M | AMOM_M | LRM_M) & !IsMmio_M),  //loads, AMO and LR read the cache
+            .MemWrite  (CacheWE_M & !IsMmio_M & !MemKill_M),   //extension A (store, AMO write or SC pass)
             .LoadData  (CacheLoad_M),
             .Stall     (CacheStall),
             .MemReq    (DMemReq),
@@ -441,8 +497,8 @@ generate
             .ALUResult (ALUResult_M),
             .WriteData (CacheWD_M),       //extension A (store, AMO new value or SC data)
             .funct3    (funct3_M),
-            .MemRead   (((ResultSrc_M == 2'b01) | AMO_M | LR_M) & !IsMmio_M),  //loads, AMO and LR read the cache
-            .MemWrite  (CacheWE_M & !IsMmio_M),       //extension A (store, AMO write or SC pass)
+            .MemRead   ((LoadM_M | AMOM_M | LRM_M) & !IsMmio_M),  //loads, AMO and LR read the cache
+            .MemWrite  (CacheWE_M & !IsMmio_M & !MemKill_M),       //extension A (store, AMO write or SC pass)
             .LoadData  (CacheLoad_M),
             .Stall     (CacheStall),
             .IAddr     (IMemAddr),
@@ -469,13 +525,15 @@ endgenerate
 //uart (Ginger's 16550, rtl/uart) at 0x10000000, registers 4 bytes apart, use lw/sw
 //the access happens on the cycle the instruction leaves Memory, so a stalled store
 //isn't sent twice and a stalled load of RBR doesn't pop the byte early
-assign IsMmio_M = (ALUResult_M[31:28] == 4'h1);
+assign IsUart_M  = (ALUResult_M[31:28] == 4'h1);
+assign IsClint_M = (ALUResult_M[31:16] == 16'h0200);
+assign IsMmio_M  = IsUart_M || IsClint_M;
 
 uart_top uart0 (
     .clk_i   (clk),
     .rst_i   (rst),
-    .wr_en_i (IsMmio_M && MemWrite_M && !Stall_M),
-    .rd_en_i (IsMmio_M && (ResultSrc_M == 2'b01) && !Stall_M),
+    .wr_en_i (IsUart_M && MemWrite_M && !MemKill_M && !Stall_M),
+    .rd_en_i (IsUart_M && LoadM_M && !Stall_M),
     .addr_i  (ALUResult_M[4:0]),
     .wdata_i (WriteData_M),
     .rx_i    (uart_rx),
@@ -484,19 +542,133 @@ uart_top uart0 (
     .rdata_o (UartRData_M)
 );
 
-assign ReadData_M = IsMmio_M ? UartRData_M : CacheLoad_M;
+//clint (Honglin's) at 0x02000000: msip 0x0000, mtimecmp 0x4000/0x4004, mtime 0xBFF8/0xBFFC, lw/sw only
+clint clint0 (
+    .clk        (clk),
+    .rst        (rst),
+    .MMIO_valid (IsClint_M && (LoadM_M || (MemWrite_M && !MemKill_M)) && !Stall_M),
+    .MMIO_we    (MemWrite_M),
+    .MMIO_size  (funct3_M[1:0]),
+    .MMIO_addr  (ALUResult_M),
+    .MMIO_wdata (WriteData_M),
+    .MMIO_rdata (ClintRData_M),
+    .MMIO_ready (),
+    .MMIO_error (),                 //bad clint accesses are ignored, no access fault yet
+    .MSIP       (Msip),
+    .MTIP       (Mtip),
+    .mtime      (MTime)
+);
+
+assign ReadData_M = IsClint_M ? ClintRData_M : IsUart_M ? UartRData_M : CacheLoad_M;
+
+//---------------- privilege ----------------
+//the access in Memory, checked for alignment before it starts (AMO, LR and SC are word accesses)
+assign LoadReq_M  = Valid_M && !rst && ((ResultSrc_M == 2'b01) || LR_M || AMO_M);
+assign StoreReq_M = Valid_M && !rst && (MemWrite_M || SC_M || AMO_M);
+assign DataMisaligned_M = (LoadReq_M || StoreReq_M) &&
+                          ((funct3_M[1:0] == 2'b10 || AMO_M || LR_M || SC_M) ? (ALUResult_M[1:0] != 2'b00) :
+                           (funct3_M[1:0] == 2'b01)                          ? ALUResult_M[0] : 1'b0);
+//an older redirect (trap, return, csr) or a fault means the access must not happen
+assign MemKill_M = RedirectPending_M;
+assign LoadM_M   = (ResultSrc_M == 2'b01) && !MemKill_M;
+assign AMOM_M    = AMO_M && !MemKill_M;
+assign LRM_M     = LR_M && !MemKill_M;
+assign SCM_M     = SC_M && !MemKill_M;
+
+system_decoder sysdec_M (
+    .instr(Instr_M), .IsSystem(), .CSRValid(CsrValid_M), .CSRAddr(CsrAddr_M), .CSROp(CsrOp_M), .CSRImm(CsrImm_M),
+    .CSRReadReq(CsrRead_M), .CSRWriteReq(CsrWrite_M), .CSRRegWrite(CsrRd_M),
+    .ECALL(Ecall_M), .EBREAK(Ebreak_M), .MRET(Mret_M), .SRET(Sret_M), .WFI(Wfi_M), .SFENCE_VMA(Sfence_M),
+    .UsesRs1(), .UsesRs2(), .IllegalSystem(IllegalSystem_M)
+);
+
+privilege_unit #(.HAS_M(1'b1), .HAS_F(1'b0), .HAS_A(1'b1)) privilege_inst (
+    .clk                 (clk),
+    .rst                 (rst),
+    .Valid               (Valid_M),
+    .PC                  (PC_M),
+    .Instr               (Instr_M),
+    .RS1Data             (RS1Data_M),
+    .CSRValid            (CsrValid_M),
+    .CSRAddr             (CsrAddr_M),
+    .CSROp               (CsrOp_M),
+    .CSRImm              (CsrImm_M),
+    .uimm                (Instr_M[19:15]),
+    .CSRReadReq          (CsrRead_M),
+    .CSRWriteReq         (CsrWrite_M),
+    .CSRRegWriteReq      (CsrRd_M),
+    .ECALL               (Ecall_M),
+    .EBREAK              (Ebreak_M),
+    .MRET                (Mret_M),
+    .SRET                (Sret_M),
+    .WFI                 (Wfi_M),
+    .SFENCE_VMA          (Sfence_M),
+    .IllegalInstruction  (Illegal_M),
+    .IllegalSystem       (IllegalSystem_M),
+    .InstrAddrMisaligned (1'b0),            //no compressed instructions: jump targets are always word aligned
+    .TargetAddress       (32'b0),
+    .TrapReady           (!Stall_M),            //the instruction in Memory moves on this edge
+    .InterruptBoundary   (InterruptBoundary),
+    .InterruptPC         (PC_F),
+    .FPInstruction       (1'b0),
+    .FPUStateDirty       (1'b0),
+    .FPUFlagsValid       (1'b0),
+    .FPUFlags            (5'b0),
+    .frm                 (),
+    .fflags              (),
+    .CSRResult           (CSRResult_M),
+    .CSRRegWriteEn       (CSRRegWriteEn_M),
+    .CSRReadEn           (),
+    .NormalCommit        (),
+    .Retire              (),
+    .InterruptRequest    (InterruptRequest),
+    .RedirectPending     (RedirectPending_M),
+    .TrapEnter           (TrapEnter_M),
+    .TrapFlush           (),
+    .PrivilegeFlush      (PrivilegeFlush),
+    .RedirectValid       (PrivilegeRedirect),
+    .RedirectPC          (PrivilegePC),
+    .WFIStall            (WFIStall),
+    //no mmu yet: fetches are not checked, so there are no fetch faults
+    .FetchFaultValid     (1'b0),
+    .FetchFaultCause     (5'd1),
+    .FetchFaultTval      (PC_M),
+    .FetchRequest        (1'b0),
+    .FetchPA             ({2'b00, PC_F}),
+    .FetchPMPFault       (),
+    //misaligned load (cause 4) or store/AMO (cause 6)
+    .DataFaultValid      (DataMisaligned_M),
+    .DataFaultCause      (StoreReq_M ? 5'd6 : 5'd4),
+    .DataFaultTval       (ALUResult_M),
+    //no PMP checks yet (nothing sets PMP regions before OpenSBI)
+    .DataRead            (1'b0),
+    .DataWrite           (1'b0),
+    .DataPA              (34'b0),
+    .DataSize            (2'd0),
+    .DataPMPFault        (),
+    //clint interrupts, no external interrupt controller yet
+    .MSIP(Msip), .MTIP(Mtip), .MEIP(1'b0), .SEIP(1'b0), .mtime(MTime),
+    .WalkRead(1'b0), .WalkWrite(1'b0), .WalkPA(34'b0), .WalkPMPFault(),
+    .Current_mode(), .mstatus(), .satp(), .SatpMode(), .SatpPPN(), .SFENCE_VMACommit(),
+    .pmpcfg(), .pmpaddr(), .mseccfg()
+);
+
+//a committing csr instruction writes the old csr value to rd; a trapping one writes nothing
+assign RegWriteMW  = CSRRegWriteEn_M ? 1'b1  : RegWrite_M;
+assign ResultSrcMW = CSRRegWriteEn_M ? 2'b00 : ResultSrc_M;
+assign ALUResultMW = CSRRegWriteEn_M ? CSRResult_M : ALUResult_M;
 
 pipe_MW reg_MW (
     .clk         (clk),
     .rst         (rst),
     .en          (~Stall_W),
-    .clr         (1'b0),
-    .ALUResult_M (ALUResult_M),
+    .clr         (TrapEnter_M && !Stall_W),     //a trapping instruction never writes rd
+    .ALUResult_M (ALUResultMW),
     .ReadData_M  (MemResult_M),     //extension A: load, AMO old value or SC result
     .PCPlus4_M   (PCPlus4_M),
     .Rd_M        (Rd_M),
-    .RegWrite_M  (RegWrite_M),
-    .ResultSrc_M (ResultSrc_M),
+    .RegWrite_M  (RegWriteMW),
+    .ResultSrc_M (ResultSrcMW),
     .ALUResult_W (ALUResult_W),
     .ReadData_W  (ReadData_W),
     .PCPlus4_W   (PCPlus4_W),
@@ -548,7 +720,7 @@ hazard_unit hu (
 amo_fsm fsm (
     .clk         (clk),
     .rst         (rst),
-    .amo         (AMO_M),
+    .amo         (AMOM_M),
     .rd_data     (ReadData_M),
     .stall       (AmoStall),
     .amo_we      (AmoWE_M),
@@ -560,9 +732,9 @@ lrsc resv (
     .clk     (clk),
     .rst     (rst),
     .stall   (MemStall),
-    .lr      (LR_M),
-    .sc      (SC_M),
-    .we      (MemWrite_M | AmoWE_M),
+    .lr      (LRM_M),
+    .sc      (SCM_M),
+    .we      ((MemWrite_M & !MemKill_M) | AmoWE_M),
     .addr    (ALUResult_M),
     .sc_pass (ScPass_M)
 );
@@ -576,8 +748,8 @@ amo_alu aalu (
 
 amo_mux amux (
     .mem_write (MemWrite_M),
-    .amo       (AMO_M),
-    .sc        (SC_M),
+    .amo       (AMOM_M),
+    .sc        (SCM_M),
     .sc_pass   (ScPass_M),
     .amo_we    (AmoWE_M),
     .rs2       (WriteData_M),
