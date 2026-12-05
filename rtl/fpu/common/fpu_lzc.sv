@@ -3,7 +3,7 @@ module fpu_lzc
 import fpu_pkg::*;
 #(  //defaults
     parameter WIDTH            = SUM_WIDTH,
-    localparam int Z_CNT_WIDTH = $clog2(WIDTH+1)
+    parameter  int Z_CNT_WIDTH = $clog2(WIDTH+1)
 )
 (
     input logic [WIDTH-1:0] result,
