@@ -39,8 +39,10 @@ module data_mem #(
     assign IData = ram[IAddr[ADDR_BITS-1:2]];
 
      //+flash=<file> preloads RAM with $readmemh (used for pdf.s data at 0x10000)
+    // synthesis translate_off
     string flash_file;
     initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
+    // synthesis translate_on
 
     always_ff @(posedge clk)
         if (MemWrite) begin

@@ -9,6 +9,9 @@ import fpu_pkg::*;
     input  logic             rst,
     input  logic             trigger,   //starts the F1 light sequence, required by the official testbench
     output logic [WIDTH-1:0] a0,
+    //uart pins (16550 at 0x10000000)
+    output logic             uart_tx,
+    input  logic             uart_rx,
     //sdram pins, only used when USE_SDRAM = 1
     output logic             DRAM_CKE, DRAM_CS_N, DRAM_RAS_N, DRAM_CAS_N, DRAM_WE_N,
     output logic [1:0]       DRAM_BA,
@@ -93,6 +96,9 @@ logic             ICacheFlush, ICacheFlushDone, ICacheMiss;   //zifencei
 logic             LR_D, SC_D, AMO_D, LR_E, SC_E, AMO_E, LR_M, SC_M, AMO_M;
 logic [4:0]       funct5_E, funct5_M;
 logic [WIDTH-1:0] OldVal_M, NewVal_M, CacheWD_M, MemResult_M;
+//memory-mapped devices: 0x1xxxxxxx goes to the uart, not the cache
+logic             IsMmio_M;
+logic [WIDTH-1:0] CacheLoad_M, UartRData_M;
 logic             AmoWE_M, ScPass_M, CacheWE_M, AmoStall, MemStall;
 
 assign MemStall = CacheStall | AmoStall;    //hazard unit stalls the pipeline for cache misses and AMOs
@@ -571,9 +577,9 @@ generate
             .ALUResult (ALUResult_M),
             .WriteData (CacheWD_M),    //extension A (store, AMO new value or SC data)
             .funct3    (funct3_M),
-            .MemRead   ((ResultSrc_M == 2'b01) | AMO_M | LR_M),  //loads, AMO and LR read the cache
-            .MemWrite  (CacheWE_M),   //extension A (store, AMO write or SC pass)
-            .LoadData  (ReadData_M),
+            .MemRead   (((ResultSrc_M == 2'b01) | AMO_M | LR_M) & !IsMmio_M),  //loads, AMO and LR read the cache
+            .MemWrite  (CacheWE_M & !IsMmio_M),   //extension A (store, AMO write or SC pass)
+            .LoadData  (CacheLoad_M),
             .Stall     (CacheStall),
             .MemReq    (DMemReq),
             .MemWr     (DMemWr),
@@ -624,9 +630,9 @@ generate
             .ALUResult (ALUResult_M),
             .WriteData (CacheWD_M),       //extension A (store, AMO new value or SC data)
             .funct3    (funct3_M),
-            .MemRead   ((ResultSrc_M == 2'b01) | AMO_M | LR_M),  //loads, AMO and LR read the cache
-            .MemWrite  (CacheWE_M),       //extension A (store, AMO write or SC pass)
-            .LoadData  (ReadData_M),
+            .MemRead   (((ResultSrc_M == 2'b01) | AMO_M | LR_M) & !IsMmio_M),  //loads, AMO and LR read the cache
+            .MemWrite  (CacheWE_M & !IsMmio_M),       //extension A (store, AMO write or SC pass)
+            .LoadData  (CacheLoad_M),
             .Stall     (CacheStall),
             .IAddr     (IMemAddr),
             .IData     (IMemRData)
@@ -648,6 +654,26 @@ generate
         assign DRAM_DQ_OUT = '0;  assign DRAM_DQ_OE = 1'b0;
     end
 endgenerate
+
+//uart (Ginger's 16550, rtl/uart) at 0x10000000, registers 4 bytes apart, use lw/sw
+//the access happens on the cycle the instruction leaves Memory, so a stalled store
+//isn't sent twice and a stalled load of RBR doesn't pop the byte early
+assign IsMmio_M = (ALUResult_M[31:28] == 4'h1);
+
+uart_top uart0 (
+    .clk_i   (clk),
+    .rst_i   (rst),
+    .wr_en_i (IsMmio_M && MemWrite_M && !Stall_M),
+    .rd_en_i (IsMmio_M && (ResultSrc_M == 2'b01) && !Stall_M),
+    .addr_i  (ALUResult_M[4:0]),
+    .wdata_i (WriteData_M),
+    .rx_i    (uart_rx),
+    .irq_o   (),                    //no interrupt controller yet
+    .tx_o    (uart_tx),
+    .rdata_o (UartRData_M)
+);
+
+assign ReadData_M = IsMmio_M ? UartRData_M : CacheLoad_M;
 
 pipe_MW reg_MW (
     .clk         (clk),
