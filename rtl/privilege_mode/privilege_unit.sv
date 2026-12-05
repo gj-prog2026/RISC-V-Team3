@@ -2,7 +2,6 @@ module privilege_unit #(
     parameter bit HAS_M = 1'b0,
     parameter bit HAS_A = 1'b0,
     parameter bit HAS_F = 1'b0,
-    parameter bit HAS_SV32 = 1'b1,
     parameter int PA_BITS = 32,
     parameter int ASID_BITS = 0,
     parameter logic [31:0] HART_ID = 32'b0
@@ -68,9 +67,9 @@ module privilege_unit #(
     input logic InterruptBoundary,
     input logic [31:0] InterruptPC,
 
-    // Floating-point instruction information at commit
+    // Floating-point retirement and result signals
     input logic FPInstruction,
-    input logic FPUFlagsValid,
+    input logic FPUFlagsValid,  // A completed operation may return flags after commit
     input logic [4:0] FPUFlags,
     input logic FPUStateDirty,
 
@@ -83,7 +82,6 @@ module privilege_unit #(
     output logic NormalCommit,
     output logic Retire,
     output logic InterruptRequest,
-    output logic ExceptionValid,
     output logic TrapEnter,
     output logic TrapFlush,
     output logic PrivilegeFlush,
@@ -102,7 +100,30 @@ module privilege_unit #(
 
     // Floating-point CSR state
     output logic [2:0] frm,
-    output logic [4:0] fflags
+    output logic [4:0] fflags,
+
+    // Sv32 root page table for the MMU
+    output logic SatpMode,
+    output logic [21:0] SatpPPN,
+
+    // Live physical access checks, before the memory request is issued
+    input logic FetchRequest,
+    input logic [33:0] FetchPA,
+    output logic FetchPMPFault,
+
+    input logic DataRead,
+    input logic DataWrite,
+    input logic [33:0] DataPA,
+    input logic [1:0] DataSize,  // 0 = byte, 1 = halfword, 2 = word
+    output logic DataPMPFault,
+
+    input logic WalkRead,
+    input logic WalkWrite,
+    input logic [33:0] WalkPA,
+    output logic WalkPMPFault,
+
+    // The oldest instruction will redirect when TrapReady is granted
+    output logic RedirectPending
 );
 
     // Privilege modes
@@ -124,8 +145,12 @@ module privilege_unit #(
     logic [31:0] mtvec, stvec, mepc, sepc;
     logic [31:0] mcounteren, scounteren;
 
+    // Privilege used for explicit loads and stores
+    logic [1:0] data_mode;
+
     // Exception information
     logic IllegalPrivileged;
+    logic ExceptionValid;
     logic [4:0] ExceptionCause;
     logic [31:0] ExceptionPC, ExceptionTval;
 
@@ -148,8 +173,7 @@ module privilege_unit #(
     logic serialize_commit;
     logic WFICommit;
     logic [31:0] WFIResumePC;
-    logic FPUCommit;
-    logic [4:0] committed_fp_flags;
+    logic FPDirtyCommit;
 
     assign head_valid = Valid && !WFIStall && !rst;
 
@@ -219,16 +243,14 @@ module privilege_unit #(
     );
 
 
-    // Commit floating-point flags or a dirty-state update independently.
-    assign FPUCommit = HAS_F && (FPUFlagsValid || (NormalCommit && FPInstruction && FPUStateDirty));
-    assign committed_fp_flags = FPUFlagsValid ? FPUFlags : 5'b0;
+    // The current instruction changes floating-point state at commit
+    assign FPDirtyCommit = NormalCommit && FPInstruction && FPUStateDirty;
 
     // CSR architectural state and hardware updates.
     csr_file #(
         .HAS_M          (HAS_M),
         .HAS_A          (HAS_A),
         .HAS_F          (HAS_F),
-        .HAS_SV32       (HAS_SV32),
         .PA_BITS        (PA_BITS),
         .ASID_BITS      (ASID_BITS),
         .HART_ID        (HART_ID)
@@ -254,9 +276,9 @@ module privilege_unit #(
         .MEIP           (MEIP),
         .SEIP           (SEIP),
         .mtime          (mtime),
-        .FPUCommit      (FPUCommit),
-        .FPUFlags       (committed_fp_flags),
-        .FPUStateDirty  (NormalCommit && FPInstruction && FPUStateDirty),
+        .FPUFlagsValid  (FPUFlagsValid),
+        .FPUFlags       (FPUFlags),
+        .FPUStateDirty  (FPDirtyCommit),
         .Retire         (Retire),
         .mstatus        (mstatus),
         .mie            (mie),
@@ -281,6 +303,51 @@ module privilege_unit #(
         .fflags         (fflags)
     );
 
+
+    // The MMU reads the masked satp CSR and flushes on SFENCE_VMACommit
+    assign SatpMode = satp[31];
+    assign SatpPPN  = satp[21:0];
+
+    // MPRV selects MPP for data accesses in machine mode
+    assign data_mode = (Current_mode == MODE_M && mstatus[17]) ? mstatus[12:11] : Current_mode;
+
+    // The requester blocks a denied access and carries the fault with its instruction.
+    // At commit, report cause 1 for fetch, 5 for load or 7 for store/AMO,
+    // with the faulting virtual address on FetchFaultTval or DataFaultTval.
+    pmp_access_check #(.PA_BITS(PA_BITS)) fetch_check (
+        .pmpcfg     (pmpcfg),
+        .pmpaddr    (pmpaddr),
+        .mseccfg    (mseccfg),
+        .Mode       (Current_mode),
+        .Address    (FetchPA),
+        .Size       (2'd2),
+        .Access     ({FetchRequest, 2'b00}),
+        .Fault      (FetchPMPFault)
+    );
+
+    pmp_access_check #(.PA_BITS(PA_BITS)) data_check (
+        .pmpcfg     (pmpcfg),
+        .pmpaddr    (pmpaddr),
+        .mseccfg    (mseccfg),
+        .Mode       (data_mode),
+        .Address    (DataPA),
+        .Size       (DataSize),
+        .Access     ({1'b0, DataWrite, DataRead}),
+        .Fault      (DataPMPFault)
+    );
+
+    // Sv32 page-table entries are words accessed with supervisor privilege.
+    // On denial the walker reports an access fault for the original fetch/load/store.
+    pmp_access_check #(.PA_BITS(PA_BITS)) walk_check (
+        .pmpcfg     (pmpcfg),
+        .pmpaddr    (pmpaddr),
+        .mseccfg    (mseccfg),
+        .Mode       (MODE_S),
+        .Address    (WalkPA),
+        .Size       (2'd2),
+        .Access     ({1'b0, WalkWrite, WalkRead}),
+        .Fault      (WalkPMPFault)
+    );
 
     // Synchronous exception detection for the oldest instruction.
     exception_unit exception_inst (
@@ -394,6 +461,8 @@ module privilege_unit #(
     // this commit, accept the redirect even if the frontend is stalled,
     // and recheck interrupts at the newly established empty boundary.
     assign serialize_commit = NormalCommit && (CSRValid || SFENCE_VMA || WFI);
+    assign RedirectPending = ExceptionValid ||
+        (head_valid && (CSRValid || SFENCE_VMA || WFI || MRET || SRET));
     assign RedirectValid = trap_redirect_valid || serialize_commit;
     assign RedirectPC = trap_redirect_valid ? trap_redirect_pc : serialize_commit ? PC + 32'd4 : 32'b0;
     assign PrivilegeFlush = TrapFlush || serialize_commit;

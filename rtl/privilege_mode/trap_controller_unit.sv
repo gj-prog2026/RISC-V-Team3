@@ -116,7 +116,6 @@ module trap_controller_unit (
             end
         end
 
-
         // Trap handler address selection
         if(TrapEnter) begin
             RedirectValid = 1'b1;
@@ -133,7 +132,6 @@ module trap_controller_unit (
             end
         end
     end
-
 
     // Flush the affected pipeline stages on a trap or return
     assign TrapFlush = RedirectValid;

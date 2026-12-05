@@ -2,6 +2,7 @@ module ifu(
     input  logic        clk,
     input  logic        rst,
     input  logic        StallF,
+    input  logic        InstrRead,
     input  logic        Redirect_E,       //Execute found a wrong prediction
     input  logic [31:0] PredNextPc_F,     //predictor's guess for the next PC
     input  logic [31:0] ActualNextPc_E,   //correct next PC, used on a redirect
@@ -23,7 +24,8 @@ module ifu(
     );
 
     instr_mem imem (
-        .addr  (PC[8:0]),
-        .instr (instr)
+        .ReadEnable (InstrRead),
+        .addr       (PC[8:0]),
+        .instr      (instr)
     );
 endmodule

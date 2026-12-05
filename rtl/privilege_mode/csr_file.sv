@@ -35,7 +35,7 @@ module csr_file #(
     input logic [63:0] mtime,
 
     // FPU and retirement events
-    input logic FPUCommit,
+    input logic FPUFlagsValid,
     input logic [4:0] FPUFlags,
     input logic FPUStateDirty,
     input logic Retire,
@@ -92,6 +92,10 @@ module csr_file #(
     logic [7:0] new_cfg [0:3];
     logic [3:0] locked_exec_encoding;
     logic [3:0] cfg_write_en;
+
+    // Accrued flags including a result returning this cycle
+    logic [4:0] flags_with_result;
+    assign flags_with_result = FPUFlagsValid ? (fflags | FPUFlags) : fflags;
 
     // Prepare a legal value for mstatus or sstatus and it only changes the supervisor fields of mstatus_reg.
     always_comb begin
@@ -210,7 +214,7 @@ module csr_file #(
             // Floating-point CSR views
             12'h001: begin
                 CSRExists = HAS_F;
-                CSRReadData = {27'b0,fflags};
+                CSRReadData = {27'b0, flags_with_result};
             end
             12'h002: begin
                 CSRExists = HAS_F;
@@ -218,7 +222,7 @@ module csr_file #(
             end
             12'h003: begin
                 CSRExists = HAS_F;
-                CSRReadData = {24'b0,frm,fflags};
+                CSRReadData = {24'b0, frm, flags_with_result};
             end
 
             // Machine counters and read-only user views
@@ -281,6 +285,14 @@ module csr_file #(
                 mcycle <= mcycle + 64'd1;
             if (Retire && !mcountinhibit[2])
                 minstret <= minstret + 64'd1;
+
+            // Accumulate flags from a completed floating-point operation
+            if(HAS_F && FPUFlagsValid)
+                fflags <= flags_with_result;
+
+            // Mark floating-point state dirty
+            if(HAS_F && (FPUStateDirty || (FPUFlagsValid && (|FPUFlags))))
+                mstatus_reg[14:13] <= 2'b11;
 
             // The trap controller changes Current_mode and redirects PC.
             if (TrapEnter) begin
@@ -387,11 +399,6 @@ module csr_file #(
                         end
                     end
                 endcase
-            end
-            else if (FPUCommit && HAS_F) begin
-                fflags <= fflags | FPUFlags;
-                if (FPUStateDirty || (|FPUFlags))
-                    mstatus_reg[14:13] <= 2'b11;
             end
         end
     end

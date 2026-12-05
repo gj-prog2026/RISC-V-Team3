@@ -3,6 +3,7 @@ module instr_mem #(
               ADDRESS_WIDTH = 9,
               INSTR_WIDTH = 32
 )(
+    input logic ReadEnable,
     input logic [ADDRESS_WIDTH-1:0] addr,
     output logic [INSTR_WIDTH-1:0] instr
 );
@@ -15,7 +16,10 @@ initial begin
 end
 
 always_comb begin
-    instr = {mem_array[addr+ 3], mem_array[addr+2], mem_array[addr+1], mem_array[addr]};
+    // A disabled read supplies a NOP to Decode
+    instr = 32'h0000_0013;
+    if(ReadEnable)
+        instr = {mem_array[addr+3], mem_array[addr+2], mem_array[addr+1], mem_array[addr]};
 end
 
 endmodule
