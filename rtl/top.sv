@@ -98,6 +98,9 @@ logic             LoadM_M, AMOM_M, LRM_M, SCM_M;   //memory controls after MemKi
 logic             IsClint_M, IsUart_M, Msip, Mtip;
 logic [63:0]      MTime;
 logic [WIDTH-1:0] ClintRData_M;
+//plic (Honglin's, 0x0C000000): the uart's interrupt line to MEIP/SEIP
+logic             IsPlic_M, UartIrq, Meip, Seip;
+logic [WIDTH-1:0] PlicRData_M;
 //what pipe_MW gets: a committing csr instruction writes its old csr value to rd
 logic             RegWriteMW;
 logic [1:0]       ResultSrcMW;
@@ -576,7 +579,8 @@ endgenerate
 //isn't sent twice and a stalled load of RBR doesn't pop the byte early
 assign IsUart_M  = (DataPA_M[31:28] == 4'h1);
 assign IsClint_M = (DataPA_M[31:16] == 16'h0200);
-assign IsMmio_M  = IsUart_M || IsClint_M;
+assign IsPlic_M  = (DataPA_M[31:26] == 6'b000011);
+assign IsMmio_M  = IsUart_M || IsClint_M || IsPlic_M;
 
 uart_top uart0 (
     .clk_i   (clk),
@@ -586,7 +590,7 @@ uart_top uart0 (
     .addr_i  (DataPA_M[4:0]),
     .wdata_i (WriteData_M),
     .rx_i    (uart_rx),
-    .irq_o   (),                    //no interrupt controller yet
+    .irq_o   (UartIrq),
     .tx_o    (uart_tx),
     .rdata_o (UartRData_M)
 );
@@ -608,7 +612,23 @@ clint clint0 (
     .mtime      (MTime)
 );
 
-assign ReadData_M = IsClint_M ? ClintRData_M : IsUart_M ? UartRData_M : CacheLoad_M;
+//plic at 0x0C000000, source 1 = uart: priority 0x4, pending 0x1000, enable 0x2000 (M) 0x2080 (S),
+//threshold/claim 0x200000/0x200004 (M) 0x201000/0x201004 (S), lw/sw only
+//like the uart, the access happens once, on the cycle the instruction leaves Memory (reading claim claims)
+plic plic0 (
+    .clk_i      (clk),
+    .rst_i      (rst),
+    .wr_en_i    (IsPlic_M && MemWrite_M && !MemKill_M && !Stall_M),
+    .rd_en_i    (IsPlic_M && LoadM_M && !Stall_M),
+    .addr_i     ({6'b0, DataPA_M[25:0]}),
+    .wdata_i    (WriteData_M),
+    .uart_irq_i (UartIrq),
+    .rdata_o    (PlicRData_M),
+    .meip_o     (Meip),
+    .seip_o     (Seip)
+);
+
+assign ReadData_M = IsClint_M ? ClintRData_M : IsPlic_M ? PlicRData_M : IsUart_M ? UartRData_M : CacheLoad_M;
 
 //---------------- privilege ----------------
 //the access in Memory, checked for alignment before it starts (AMO, LR and SC are word accesses)
@@ -695,8 +715,8 @@ privilege_unit #(.HAS_M(1'b1), .HAS_F(1'b0), .HAS_A(1'b1)) privilege_inst (
     .DataPA              (34'b0),
     .DataSize            (2'd0),
     .DataPMPFault        (),
-    //clint interrupts, no external interrupt controller yet
-    .MSIP(Msip), .MTIP(Mtip), .MEIP(1'b0), .SEIP(1'b0), .mtime(MTime),
+    //clint and plic interrupts
+    .MSIP(Msip), .MTIP(Mtip), .MEIP(Meip), .SEIP(Seip), .mtime(MTime),
     .WalkRead(1'b0), .WalkWrite(1'b0), .WalkPA(34'b0), .WalkPMPFault(),
     .Current_mode(CurrentMode), .mstatus(Mstatus), .satp(), .SatpMode(SatpMode), .SatpPPN(SatpPPN),
     .SFENCE_VMACommit(SfenceCommit),
