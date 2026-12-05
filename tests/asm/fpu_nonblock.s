@@ -8,6 +8,9 @@
 .text
 .globl main
 main:
+    li      t0, 0x2000              # mstatus.FS = initial: FP instructions are allowed (privilege)
+    csrs    mstatus, t0
+    li      t0, 0
     li   t0, 0x3F800000          # 1.0
     fmv.w.x f1, t0
     li   t0, 0x40400000          # 3.0

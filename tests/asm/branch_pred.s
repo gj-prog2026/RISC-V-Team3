@@ -9,6 +9,9 @@
 .text
 .globl main
 main:
+    li      t0, 0x2000              # mstatus.FS = initial: FP instructions are allowed (privilege)
+    csrs    mstatus, t0
+    li      t0, 0
     li   s0, 0x100               # data memory scratch area
 
     # ---- 1: simple loop (taken many times, then not taken once) ----

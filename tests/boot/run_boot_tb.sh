@@ -42,12 +42,12 @@ SRCS="$R/fpu/common/fpu_pkg.sv $R/mdu/common/mdu_pkg.sv $R/top.sv $R/ifu.sv $R/p
       $R/resultmux.sv $R/hazard_unit.sv $R/data_mem.sv
       $R/Cache/twoway4/tw4_cache_top.sv $R/Cache/twoway4/tw4_lsu.sv
       $R/Cache/twoway4/tw4_data_cache.sv $R/Cache/twoway4/tw4_main_memory.sv
-      $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv $R/Memory/mem_arbiter.sv $R/uart/uart_top.sv $R/uart/uart_reg.sv $R/uart/uart_baud.sv $R/uart/uart_tx.sv $R/uart/uart_rx.sv $R/uart/uart_status.sv
+      $R/Cache/directmap/data_cache.sv $R/Cache/icache/icache.sv $R/Memory/mem_arbiter.sv $R/uart/uart_top.sv $R/uart/uart_reg.sv $R/uart/uart_baud.sv $R/uart/uart_tx.sv $R/uart/uart_rx.sv $R/uart/uart_status.sv $R/privilege_mode/privilege_unit.sv $R/privilege_mode/csr_file.sv $R/privilege_mode/csr_access_check.sv $R/privilege_mode/csr_alu.sv $R/privilege_mode/exception_unit.sv $R/privilege_mode/interrupt_unit.sv $R/privilege_mode/trap_controller_unit.sv $R/privilege_mode/wfi_unit.sv $R/privilege_mode/system_decoder.sv $R/privilege_mode/instruction_check.sv $R/privilege_mode/pmp_access_check.sv $R/privilege_mode/client.sv $R/mmu/mmu_top.sv $R/mmu/mmu_translate_en.sv $R/mmu/mmu_tlb.sv $R/mmu/mmu_walk_arb.sv $R/mmu/mmu_perm_check.sv $R/mmu/mmu_pa_form.sv $R/mmu/mmu_fault.sv $R/mmu/ptw_top.sv $R/mmu/ptw_fsm.sv $R/mmu/ptw_addr.sv $R/mmu/ptw_regs.sv $R/mmu/pte_decode.sv
       $R/extensiona/amo_alu.sv $R/extensiona/amo_fsm.sv $R/extensiona/amo_mux.sv $R/extensiona/lrsc.sv
       $R/mdu_execute.sv $R/mdu/mdu_top.sv $R/mdu/common/mdu_decode.sv
       $(ls $R/mdu/div/*.sv $R/mdu/mul/*.sv)
       $R/fp_decode.sv $R/pipe_fp_DE.sv $R/pipe_fp_bit.sv $R/fp_hazard.sv $R/fp_regfile.sv
-      $R/fpu_execute.sv $R/fp_csr.sv $R/fpu/fpu_top.sv
+      $R/fpu_execute.sv $R/fpu/fpu_top.sv
       $(ls $R/fpu/common/*.sv | grep -v fpu_pkg) $(ls $R/fpu/fma/*.sv $R/fpu/divsqrt/*.sv $R/fpu/noncomp/*.sv $R/fpu/conv/*.sv)"
 
 if [[ $# -eq 0 ]]; then VERSIONS=(0 1); else VERSIONS=("$@"); fi

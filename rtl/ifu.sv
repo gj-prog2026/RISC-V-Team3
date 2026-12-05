@@ -6,6 +6,7 @@ module ifu(
     input  logic [31:0] PredNextPc_F,     //predictor's guess for the next PC
     input  logic [31:0] ActualNextPc_E,   //correct next PC, used on a redirect
     input  logic [31:0] RamInstr,         //instr from ram at PC (through the i-cache)
+    input  logic [31:0] FetchPA,          //physical address of PC (from the mmu, = PC when translation is off)
     output logic [31:0] PC,
     output logic [31:0] instr,
     output logic [31:0] PCPlus4
@@ -26,10 +27,10 @@ module ifu(
     logic [31:0] rom_instr;
 
     instr_mem imem (
-        .addr  (PC[8:0]),
+        .addr  (FetchPA[8:0]),
         .instr (rom_instr)
     );
 
     //boot rom is 0xBFC00000 - 0xBFC00FFF, anything else comes from ram
-    assign instr = (PC[31:12] == 20'hBFC00) ? rom_instr : RamInstr;
+    assign instr = (FetchPA[31:12] == 20'hBFC00) ? rom_instr : RamInstr;
 endmodule

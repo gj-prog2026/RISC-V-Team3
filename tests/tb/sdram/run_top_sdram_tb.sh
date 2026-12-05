@@ -15,7 +15,7 @@ pass=0; fail=0
 for entry in core_selfcheck:600D addi_bne:FE li_add:3E8 lbu_sub:12C jal_ret:35 fencei:F1 atomics:A7 mdu:600D \
              fpu_arith:600D fpu_cvt:600D fpu_csr_mem:600D fpu_nonblock:600D fpu_older_write:600D branch_pred:600D; do
     IFS=: read -r name expected <<< "$entry"; b=tests/build/$name
-    { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32imaf_zifencei -mabi=ilp32 -o $b.o &&
+    { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32imaf_zicsr_zifencei -mabi=ilp32 -o $b.o &&
     ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
     ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin
     od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem

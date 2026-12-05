@@ -43,7 +43,7 @@ import fpu_pkg::*;
     output logic [4:0]       WrAddr,
     output logic [WIDTH-1:0] WrData,
 
-    //exception flags, ORed into fflags by fp_csr
+    //exception flags, ORed into fflags by the privilege unit csr file
     output logic             FlagsValid,
     output logic [4:0]       Flags,
 
