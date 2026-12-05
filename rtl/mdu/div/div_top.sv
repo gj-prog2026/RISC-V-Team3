@@ -157,15 +157,18 @@ assign xq_chain[0]  = dividend_quot_L;
 // basically asking it to generate 2 u_step
 // now hardware is equivalent to: div_step1 -> div_step2 
 // [as if you are instantiating 2 modules by mechanically typing]
-for (genvar i = 0; i < UNROLL; i++) begin : g_step
-    div_step u_step (
-        .part_rem           (rem_chain[i]),
-        .dividend_quot      (xq_chain[i]),
-        .divisor            (divisor_L),
-        .next_part_rem      (rem_chain[i+1]),
-        .next_dividend_quot (xq_chain[i+1])
-    );
-end
+genvar i;
+generate
+    for (i = 0; i < UNROLL; i++) begin : g_step
+        div_step u_step (
+            .part_rem           (rem_chain[i]),
+            .dividend_quot      (xq_chain[i]),
+            .divisor            (divisor_L),
+            .next_part_rem      (rem_chain[i+1]),
+            .next_dividend_quot (xq_chain[i+1])
+        );
+    end
+endgenerate
 
 //------------------ POST ------------------//
 logic [DATA_WIDTH-1:0]  post_result;

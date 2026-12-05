@@ -17,8 +17,10 @@ module tw4_main_memory #(
     assign IData = ram[IAddr[16:2]];
 
     //+flash=<file> preloads the flash window for the boot rom
+    // synthesis translate_off
     string flash_file;
     initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
+    // synthesis translate_on
 
     // hold MemReq, MemAddr and MemWData steady until MemReady
     always_ff @(posedge clk) begin

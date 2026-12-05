@@ -10,7 +10,9 @@ module instr_mem #(
 logic [BYTE_WIDTH-1:0] mem_array [2**ADDRESS_WIDTH-1:0];
 
 initial begin
+    // synthesis translate_off
     $display("Loading rom.");
+    // synthesis translate_on
     $readmemh("tests/test_instr_bytes.mem", mem_array);
 end
 
