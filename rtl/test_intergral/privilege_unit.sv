@@ -9,7 +9,7 @@ module privilege_unit #(
     input logic clk,
     input logic rst,
 
-    // Oldest valid instruction at the commit position
+    // the oldest valid instruction at the commit position
     input logic Valid,
     input logic [31:0] PC,
     input logic [31:0] Instr,
@@ -25,7 +25,7 @@ module privilege_unit #(
     input logic CSRWriteReq,
     input logic CSRRegWriteReq,
 
-    // SYSTEM instructions
+    // system instructions
     input logic ECALL,
     input logic EBREAK,
     input logic MRET,
@@ -33,43 +33,32 @@ module privilege_unit #(
     input logic WFI,
     input logic SFENCE_VMA,
 
-    // Illegal instruction sources
+    // illegal instruction sources
     input logic IllegalInstruction,
     input logic IllegalSystem,
 
-    // Instruction fetch exceptions
+    // exceptions and interrupt
     input logic FetchFaultValid,
     input logic [4:0] FetchFaultCause,
     input logic [31:0] FetchFaultTval,
-
-    // Branch and jump exceptions
     input logic InstrAddrMisaligned,
     input logic [31:0] TargetAddress,
-
-    // Load / Store / AMO exceptions
     input logic DataFaultValid,
     input logic [4:0] DataFaultCause,
     input logic [31:0] DataFaultTval,
-
-    // Hardware interrupt and timer inputs
     input logic MSIP,
     input logic MTIP,
     input logic MEIP,
     input logic SEIP,
     input logic [63:0] mtime,
 
-    // Pipeline handshake: all controls describe the same oldest instruction.
-    // TrapReady grants a one-cycle commit/trap/return and guarantees that
-    // any corresponding redirect/flush is accepted on this clock edge.
-    // InterruptBoundary means no in-flight instruction can commit at this
-    // boundary; InterruptPC is the actual next architectural PC.
     input logic TrapReady,
     input logic InterruptBoundary,
     input logic [31:0] InterruptPC,
 
-    // Floating-point retirement and result signals
+    // floating-point retirement and result signals
     input logic FPInstruction,
-    input logic FPUFlagsValid,  // A completed operation may return flags after commit
+    input logic FPUFlagsValid,  // a completed operation may return flags after commit
     input logic [4:0] FPUFlags,
     input logic FPUStateDirty,
 
@@ -78,7 +67,7 @@ module privilege_unit #(
     output logic CSRReadEn,
     output logic CSRRegWriteEn,
 
-    // Pipeline control
+    // pipeline control
     output logic NormalCommit,
     output logic Retire,
     output logic InterruptRequest,
@@ -89,7 +78,7 @@ module privilege_unit #(
     output logic [31:0] RedirectPC,
     output logic WFIStall,
 
-    // Architectural state for the MMU and PMP checker
+    // architectural state for the MMU and PMP checker
     output logic [1:0] Current_mode,
     output logic [31:0] mstatus,
     output logic [31:0] satp,
@@ -98,15 +87,15 @@ module privilege_unit #(
     output logic [31:0] pmpaddr [0:15],
     output logic [31:0] mseccfg,
 
-    // Floating-point CSR state
+    // floating-point CSR state
     output logic [2:0] frm,
     output logic [4:0] fflags,
 
-    // Sv32 root page table for the MMU
+    // sv32 root page table for the MMU
     output logic SatpMode,
     output logic [21:0] SatpPPN,
 
-    // Live physical access checks, before the memory request is issued
+    // live physical access checks, before the memory request is issued
     input logic FetchRequest,
     input logic [33:0] FetchPA,
     output logic FetchPMPFault,
@@ -122,11 +111,9 @@ module privilege_unit #(
     input logic [33:0] WalkPA,
     output logic WalkPMPFault,
 
-    // The oldest instruction will redirect when TrapReady is granted
+    // the oldest instruction will redirect when TrapReady is granted
     output logic RedirectPending
 );
-
-    // Privilege modes
     localparam logic [1:0] MODE_U = 2'b00;
     localparam logic [1:0] MODE_S = 2'b01;
     localparam logic [1:0] MODE_M = 2'b11;
@@ -145,30 +132,30 @@ module privilege_unit #(
     logic [31:0] mtvec, stvec, mepc, sepc;
     logic [31:0] mcounteren, scounteren;
 
-    // Privilege used for explicit loads and stores
+    // privilege used for explicit loads and stores
     logic [1:0] data_mode;
 
-    // Exception information
+    // exception 
     logic IllegalPrivileged;
     logic ExceptionValid;
     logic [4:0] ExceptionCause;
     logic [31:0] ExceptionPC, ExceptionTval;
 
-    // Interrupt information
+    // interrupt 
     logic InterruptValid;
     logic [4:0] InterruptCause;
     logic InterruptToS;
     logic interrupt_accept_valid;
     logic [31:0] interrupt_resume_pc;
 
-    // Trap and return information
+    // trap and return information
     logic TrapToS;
     logic [31:0] TrapPC, TrapCause, TrapTval;
     logic MRETCommit, SRETCommit;
     logic trap_redirect_valid;
     logic [31:0] trap_redirect_pc;
 
-    // Commit, WFI and FPU control
+    // commit, WFI and FPU control
     logic head_valid;
     logic serialize_commit;
     logic WFICommit;
@@ -178,7 +165,7 @@ module privilege_unit #(
     assign head_valid = Valid && !WFIStall && !rst;
 
 
-    // Current privilege mode: csr_file reads this state, not writes it.
+    // Current privilege mode
     always_ff @(posedge clk) begin
         if(rst)
             Current_mode <= MODE_M;
@@ -190,9 +177,6 @@ module privilege_unit #(
             Current_mode <= mstatus[8] ? MODE_S : MODE_U;
     end
 
-
-    // Privileged instruction legality (CSR permissions are checked separately).
-    // Reserved FP encodings/rounding modes must be checked by decode/FPU logic.
     assign IllegalPrivileged = head_valid && (
         (MRET && Current_mode != MODE_M) ||
         (SRET && Current_mode == MODE_U) ||
@@ -241,10 +225,6 @@ module privilege_unit #(
         .CSRWriteData    (CSRWriteData),
         .CSRResult       (CSRResult)
     );
-
-
-    // The current instruction changes floating-point state at commit
-    assign FPDirtyCommit = NormalCommit && FPInstruction && FPUStateDirty;
 
     // CSR architectural state and hardware updates.
     csr_file #(
@@ -303,16 +283,8 @@ module privilege_unit #(
         .fflags         (fflags)
     );
 
-
-    // The MMU reads the masked satp CSR and flushes on SFENCE_VMACommit
-    assign SatpMode = satp[31];
-    assign SatpPPN  = satp[21:0];
-
-    // MPRV selects MPP for data accesses in machine mode
-    assign data_mode = (Current_mode == MODE_M && mstatus[17]) ? mstatus[12:11] : Current_mode;
-
-    // The requester blocks a denied access and carries the fault with its instruction.
-    // At commit, report cause 1 for fetch, 5 for load or 7 for store/AMO, with the faulting virtual address on FetchFaultTval or DataFaultTval.
+    // the requester blocks a denied access and carries the fault with its instruction.
+    // at commit, report cause 1 for fetch, 5 for load or 7 for store/AMO, with the faulting virtual address on FetchFaultTval or DataFaultTval.
     pmp_access_check #(.PA_BITS(PA_BITS)) fetch_check (
         .pmpcfg     (pmpcfg),
         .pmpaddr    (pmpaddr),
@@ -335,8 +307,8 @@ module privilege_unit #(
         .Fault      (DataPMPFault)
     );
 
-    // Sv32 page-table entries are words accessed with supervisor privilege.
-    // On denial the walker reports an access fault for the original fetch/load/store.
+    // sv32 page-table entries are words accessed with supervisor privilege.
+    // on denial the walker reports an access fault for the original fetch/load/store.
     pmp_access_check #(.PA_BITS(PA_BITS)) walk_check (
         .pmpcfg     (pmpcfg),
         .pmpaddr    (pmpaddr),
@@ -348,7 +320,7 @@ module privilege_unit #(
         .Fault      (WalkPMPFault)
     );
 
-    // Synchronous exception detection for the oldest instruction.
+    // synchronous exception detection for the oldest instruction.
     exception_unit exception_inst (
         .Valid                  (head_valid),
         .PC                     (PC),
@@ -374,8 +346,7 @@ module privilege_unit #(
         .ExceptionTval          (ExceptionTval)
     );
 
-
-    // Interrupt eligibility, delegation and priority.
+    // interrupt eligibility, delegation and priority.
     interrupt_unit interrupt_inst (
         .Current_mode       (Current_mode),
         .mstatus            (mstatus),
@@ -387,13 +358,7 @@ module privilege_unit #(
         .InterruptToS       (InterruptToS)
     );
 
-    // Drain the pipeline before accepting an interrupt. A retired WFI has already established an empty boundary via its serialization flush.
-    assign InterruptRequest = InterruptValid && !rst;
-    assign interrupt_accept_valid = InterruptRequest && !head_valid && (InterruptBoundary || WFIStall);
-    assign interrupt_resume_pc = WFIStall ? WFIResumePC : InterruptPC;
-
-
-    // Trap arbitration, handler address and return control.
+    // trap arbitration, handler address and return control.
     trap_controller_unit trap_inst (
         .Current_mode       (Current_mode),
         .ExceptionValid     (ExceptionValid),
@@ -425,21 +390,6 @@ module privilege_unit #(
         .TrapFlush          (TrapFlush)
     );
 
-
-    // Only a legal, valid instruction at the commit boundary may retire.
-    // CSRIllegal is independent of Commit in csr_access_check.
-    assign NormalCommit = head_valid && TrapReady && !ExceptionValid && !TrapEnter && !MRET && !SRET;
-    assign Retire = NormalCommit || MRETCommit || SRETCommit;
-
-    // The external pipeline/MMU must guarantee ordering and acceptance;
-    // use an additional fence handshake if completion is multi-cycle.
-    assign SFENCE_VMACommit = NormalCommit && SFENCE_VMA;
-
-
-    // WFI commits only after legality and pipeline checks have passed.
-    // The WFI unit owns the waiting state and the saved resume address.
-    assign WFICommit = NormalCommit && WFI;
-
     wfi_unit wfi_inst (
         .clk            (clk),
         .rst            (rst),
@@ -453,14 +403,26 @@ module privilege_unit #(
         .WFIResumePC    (WFIResumePC)
     );
 
+    assign FPDirtyCommit = NormalCommit && FPInstruction && FPUStateDirty;
+    assign SatpMode = satp[31];
+    assign SatpPPN  = satp[21:0];
+
+    // MPRV selects MPP for data accesses in machine mode
+    assign data_mode = (Current_mode == MODE_M && mstatus[17]) ? mstatus[12:11] : Current_mode;
+    // Drain the pipeline before accepting an interrupt. A retired WFI has already established an empty boundary via its serialization flush.
+    assign InterruptRequest = InterruptValid && !rst;
+    assign interrupt_accept_valid = InterruptRequest && !head_valid && (InterruptBoundary || WFIStall);
+    assign interrupt_resume_pc = WFIStall ? WFIResumePC : InterruptPC;
+
+    // CSRIllegal is independent of Commit in csr_access_check.
+    assign NormalCommit = head_valid && TrapReady && !ExceptionValid && !TrapEnter && !MRET && !SRET;
+    assign Retire = NormalCommit || MRETCommit || SRETCommit;
+    assign SFENCE_VMACommit = NormalCommit && SFENCE_VMA;
+    assign WFICommit = NormalCommit && WFI;
 
     // Conservative serialization of CSR, SFENCE.VMA and WFI instructions.
-    // The pipeline must prevent younger irreversible side effects BEFORE
-    // this commit, accept the redirect even if the frontend is stalled,
-    // and recheck interrupts at the newly established empty boundary.
     assign serialize_commit = NormalCommit && (CSRValid || SFENCE_VMA || WFI);
-    assign RedirectPending = ExceptionValid ||
-        (head_valid && (CSRValid || SFENCE_VMA || WFI || MRET || SRET));
+    assign RedirectPending = ExceptionValid || (head_valid && (CSRValid || SFENCE_VMA || WFI || MRET || SRET));
     assign RedirectValid = trap_redirect_valid || serialize_commit;
     assign RedirectPC = trap_redirect_valid ? trap_redirect_pc : serialize_commit ? PC + 32'd4 : 32'b0;
     assign PrivilegeFlush = TrapFlush || serialize_commit;

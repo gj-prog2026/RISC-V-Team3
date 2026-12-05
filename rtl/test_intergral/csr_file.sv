@@ -9,7 +9,7 @@ module csr_file #(
     input logic clk,
     input logic rst,
 
-    // Software CSR access
+    // software CSR access
     input logic [11:0] CSRAddr,
     input logic [31:0] CSRWriteData,
     input logic CSRWriteEn,
@@ -17,7 +17,7 @@ module csr_file #(
     output logic [31:0] CSRModifyBase,
     output logic CSRExists,
 
-    // Trap controller
+    // trap controller
     input logic [1:0] Current_mode,
     input logic TrapEnter,
     input logic TrapToS,
@@ -27,7 +27,7 @@ module csr_file #(
     input logic MRETCommit,
     input logic SRETCommit,
 
-    // Interrupt and timer inputs
+    // interrupt and timer inputs
     input logic MSIP,
     input logic MTIP,
     input logic MEIP,
@@ -40,7 +40,7 @@ module csr_file #(
     input logic FPUStateDirty,
     input logic Retire,
 
-    // Architectural state for privilege, interrupt, MMU and PMP logic
+    // state for privilege, interrupt, MMU and PMP logic
     output logic [31:0] mstatus,
     output logic [31:0] mie,
     output logic [31:0] mip,
@@ -63,7 +63,7 @@ module csr_file #(
     output logic [2:0] frm,
     output logic [4:0] fflags
 );
-    // Fixed RV32I instruction alignment
+    // fixed RV32I instruction
     localparam logic [1:0] MODE_U = 2'b00;
     localparam logic [1:0] MODE_M = 2'b11;
     localparam logic [31:0] MSTATUS_MASK = HAS_F ? 32'h007E79AA : 32'h007E19AA;
@@ -86,18 +86,18 @@ module csr_file #(
     logic any_pmp_locked, pmp_addr_locked;
     int unsigned cfg_base, addr_index;
 
-    // Combinational values used when writing a CSR.
+    // combinational values used when writing a CSR.
     logic [31:0] status_write_data;
     logic [31:0] tvec_write_data;
     logic [7:0] new_cfg [0:3];
     logic [3:0] locked_exec_encoding;
     logic [3:0] cfg_write_en;
 
-    // Accrued flags including a result returning this cycle
+    // accrued flags including a result returning this cycle
     logic [4:0] flags_with_result;
     assign flags_with_result = FPUFlagsValid ? (fflags | FPUFlags) : fflags;
 
-    // Prepare a legal value for mstatus or sstatus and it only changes the supervisor fields of mstatus_reg.
+    // prepare a legal value for mstatus or sstatus and it only changes the supervisor fields of mstatus_reg.
     always_comb begin
         if (CSRAddr == 12'h100) begin
             status_write_data = (mstatus_reg & ~SSTATUS_MASK) | (CSRWriteData & SSTATUS_MASK);
@@ -106,7 +106,7 @@ module csr_file #(
             status_write_data = CSRWriteData;
         end
 
-        // Unsupported fields are zero.
+        // unsupported fields are zero.
         status_write_data = status_write_data & MSTATUS_MASK;
 
         // MPP = 2'b10 is reserved. Map it to U-mode.
@@ -114,20 +114,17 @@ module csr_file #(
             status_write_data[12:11] = MODE_U;
     end
 
-    // Prepare a legal value for mtvec or stvec, support only Direct (00) and Vectored (01) modes
+    // prepare a legal value for mtvec or stvec, support only Direct (00) and Vectored (01) modes
     assign tvec_write_data = {CSRWriteData[31:2], (CSRWriteData[1:0] == 2'b01 ? 2'b01 : 2'b00)};
 
-    // Prepare the four PMP configuration bytes before writing them.
+    // prepare the four PMP configuration bytes before writing them.
     always_comb begin
         for (int i = 0; i < 4; i = i + 1) begin
-            // One configuration byte per PMP entry. Bits 6:5 are reserved.
             new_cfg[i] = CSRWriteData[8*i +: 8] & 8'h9F;
 
             // Without MML, R=0 and W=1 is reserved. Clear W.
             if (!mseccfg[0] && !new_cfg[i][0] && new_cfg[i][1])
                 new_cfg[i][1] = 1'b0;
-
-            // MML: detect locked shared-code or locked M-only execute. LRWX=1111 is shared read-only data, not executable.
             locked_exec_encoding[i] = new_cfg[i][7] && ((!new_cfg[i][0] && new_cfg[i][1]) || (new_cfg[i][2] && !(new_cfg[i][0] && new_cfg[i][1])));
 
             // RLB bypasses the restrictions. Otherwise the old entry must be unlocked and MML must not forbid the new configuration.
@@ -135,13 +132,13 @@ module csr_file #(
         end
     end
 
-    // Shared CSR views, not independent registers.
+    // shared CSR views, not independent registers.
     assign mstatus = mstatus_reg | ((HAS_F && mstatus_reg[14:13] == 2'b11) ? 32'h80000000 : 32'b0);
     assign sstatus = mstatus & (SSTATUS_MASK | 32'h80000000);
     assign sie = mie & mideleg;
     assign sip = mip & mideleg;
 
-    // Software-owned supervisor pending bits + hardware-owned machine bits.
+    // software-owned supervisor pending bits + hardware-owned machine bits.
     always_comb begin
         mip = mip_sw & SIRQ_MASK;
         mip[3] = MSIP;
@@ -183,7 +180,7 @@ module csr_file #(
             12'h305: CSRReadData = mtvec;
             12'h306: CSRReadData = mcounteren;
             12'h310: CSRReadData = 32'b0;  // RV32, little endian only
-            12'h30A, 12'h31A: CSRReadData = 32'b0; // no optional envcfg features
+            12'h30A, 12'h31A: CSRReadData = 32'b0;
             12'h340: CSRReadData = mscratch;
             12'h341: CSRReadData = mepc;
             12'h342: CSRReadData = mcause;
@@ -195,7 +192,7 @@ module csr_file #(
             12'h104: CSRReadData = sie;
             12'h105: CSRReadData = stvec;
             12'h106: CSRReadData = scounteren;
-            12'h10A: CSRReadData = 32'b0; // no optional senvcfg features
+            12'h10A: CSRReadData = 32'b0;
             12'h140: CSRReadData = sscratch;
             12'h141: CSRReadData = sepc;
             12'h142: CSRReadData = scause;
@@ -225,7 +222,7 @@ module csr_file #(
                 CSRReadData = {24'b0, frm, flags_with_result};
             end
 
-            // Machine counters and read-only user views
+            // machine counters and read-only user views
             12'h320: CSRReadData = mcountinhibit;
             12'hB00, 12'hC00: CSRReadData = mcycle[31:0];
             12'hB80, 12'hC80: CSRReadData = mcycle[63:32];
@@ -247,7 +244,7 @@ module csr_file #(
             CSRModifyBase[9] = mip_sw[9];
     end
 
-    // Single writer for architectural CSR state.
+    // single writer for architectural CSR state.
     always_ff @(posedge clk) begin
         if (rst) begin
             mstatus_reg <= 32'b0;
@@ -280,21 +277,21 @@ module csr_file #(
             end
         end
         else begin
-            // Counters count independently of the frontend stall.
+            // counters count independently of the frontend stall.
             if (!mcountinhibit[0])
                 mcycle <= mcycle + 64'd1;
             if (Retire && !mcountinhibit[2])
                 minstret <= minstret + 64'd1;
 
-            // Accumulate flags from a completed floating-point operation
+            // accumulate flags from a completed floating-point operation
             if(HAS_F && FPUFlagsValid)
                 fflags <= flags_with_result;
 
-            // Mark floating-point state dirty
+            // mark floating-point state dirty
             if(HAS_F && (FPUStateDirty || (FPUFlagsValid && (|FPUFlags))))
                 mstatus_reg[14:13] <= 2'b11;
 
-            // The trap controller changes Current_mode and redirects PC.
+            // the trap controller changes Current_mode and redirects PC.
             if (TrapEnter) begin
                 if (TrapToS) begin
                     sepc <= TrapPC & EPC_MASK;
@@ -361,7 +358,7 @@ module csr_file #(
                         end
                     end
 
-                    // Smepmp MML/MMWP sticky, RLB cannot be re-enabled when locked.
+                    // smepmp MML/MMWP sticky, RLB cannot be re-enabled when locked.
                     12'h747: begin
                         mseccfg[0] <= mseccfg[0] | CSRWriteData[0];
                         mseccfg[1] <= mseccfg[1] | CSRWriteData[1];
@@ -369,7 +366,7 @@ module csr_file #(
                             mseccfg[2] <= CSRWriteData[2];
                     end
 
-                    // Floating-point aliases (access unit checks FS != Off).
+                    // floating-point aliases (access unit checks FS != Off).
                     12'h001: if (HAS_F) begin
                         fflags <= CSRWriteData[4:0];
                         mstatus_reg[14:13] <= 2'b11;
@@ -384,14 +381,14 @@ module csr_file #(
                         mstatus_reg[14:13] <= 2'b11;
                     end
 
-                    // A software counter write overrides that cycle's increment.
+                    // a software counter write overrides that cycle's increment.
                     12'h320: mcountinhibit <= CSRWriteData & 32'h5;
                     12'hB00: mcycle <= {mcycle[63:32], CSRWriteData};
                     12'hB80: mcycle <= {CSRWriteData, mcycle[31:0]};
                     12'hB02: minstret <= {minstret[63:32], CSRWriteData};
                     12'hB82: minstret <= {CSRWriteData, minstret[31:0]};
 
-                    // Other supported constant CSRs ignore writes.
+                    // other supported constant CSRs ignore writes.
                     default: begin
                         if (CSRAddr >= 12'h3B0 && CSRAddr <= 12'h3BF) begin
                             if (mseccfg[2] || !pmp_addr_locked)

@@ -1,8 +1,6 @@
 module client (
     input logic clk,
     input logic rst,
-
-    // MMIO interface
     input logic MMIO_valid,
     input logic MMIO_we,
     input logic [1:0] MMIO_size,
@@ -12,29 +10,24 @@ module client (
     output logic [31:0] MMIO_rdata,
     output logic MMIO_ready,
     output logic MMIO_error,
-
-    // Interrupt signals
     output logic MSIP,
     output logic MTIP,
-
-    // Timer value
     output logic [63:0] mtime
 );
 
-    // Register addresses
+    // register addresses
     localparam logic [31:0] MSIP_ADDR = 32'h0200_0000;
     localparam logic [31:0] MTIMECMP_LO_ADDR = 32'h0200_4000;
     localparam logic [31:0] MTIMECMP_HI_ADDR = 32'h0200_4004;
     localparam logic [31:0] MTIME_LO_ADDR = 32'h0200_BFF8;
     localparam logic [31:0] MTIME_HI_ADDR = 32'h0200_BFFC;
 
-    // Internal registers
     logic [63:0] mtimecmp;
     logic msip_reg;
     logic addr_valid;
     logic write_valid;
 
-    // Address decoder
+    // decode the address
     always_comb begin
         case (MMIO_addr)
             MSIP_ADDR,
@@ -54,7 +47,7 @@ module client (
     assign MMIO_error = MMIO_valid && (!addr_valid || MMIO_size != 2'b10);
     assign write_valid = MMIO_valid && MMIO_we && MMIO_ready && !MMIO_error;
 
-    // Machine timer counter
+    // machine timer counter
     always_ff @(posedge clk) begin
         if (rst)
             mtime <= 64'd0;
@@ -68,7 +61,7 @@ module client (
             mtime <= mtime + 64'd1;
     end
 
-    // Register write logic
+    // register write logic
     always_ff @(posedge clk) begin
         if (rst) begin
             mtimecmp <= 64'hFFFF_FFFF_FFFF_FFFF;
@@ -92,7 +85,7 @@ module client (
         end
     end
 
-    // Register read logic
+    // register read logic
     always_comb begin
         MMIO_rdata = 32'd0;
         if (MMIO_valid && !MMIO_we && !MMIO_error) begin
@@ -118,7 +111,7 @@ module client (
         end
     end
 
-    // Interrupt generation
+    // interrupt generation
     assign MSIP = msip_reg;
     assign MTIP = (mtime >= mtimecmp);
 
