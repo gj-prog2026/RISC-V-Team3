@@ -14,7 +14,10 @@ module tw4_main_memory #(
 );
     logic [WIDTH-1:0] ram [0:32767];
 
+    //needed for quartus simulation to work
+    // synthesis translate_off
     assign IData = ram[IAddr[16:2]];
+    // synthesis translate_on
 
     //+flash=<file> preloads the flash window for the boot rom
     // synthesis translate_off
