@@ -25,7 +25,7 @@ module instruction_check #(
             7'h0F: IllegalInstruction = (funct3 > 1);         // FENCE, FENCE.I (Zifencei)
             7'h2F: IllegalInstruction = !HAS_A || (funct3 != 2);  // AMO, LR, SC (word only)
             7'h63: IllegalInstruction = (funct3 == 2 || funct3 == 3);
-            7'h03: IllegalInstruction = !(funct3 inside {3'd0, 3'd1, 3'd2, 3'd4, 3'd5});
+            7'h03: IllegalInstruction = !(funct3 == 3'd0 || funct3 == 3'd1 || funct3 == 3'd2 || funct3 == 3'd4 || funct3 == 3'd5);
             7'h23: IllegalInstruction = (funct3 > 2);
             7'h13: IllegalInstruction = (funct3 == 1 && funct7 != 0) ||
                 (funct3 == 5 && funct7 != 0 && funct7 != 7'h20);
