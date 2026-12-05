@@ -15,18 +15,18 @@ void tick() {
 }
 
 void reset() {
-    top->rst = 1; tick(); top->rst = 0; top->CsrWrite = 0; tick();
+    top->rst = 1; tick(); top->rst = 0; top->csr_write = 0; tick();
 }
 
 void csr_write(int a, uint32_t v) {
-    top->CsrWrite = 1; top->CsrAddr = a; top->CsrWData = v;
+    top->csr_write = 1; top->csr_addr = a; top->csr_wdata = v;
     tick();
-    top->CsrWrite = 0; top->eval();
+    top->csr_write = 0; top->eval();
 }
 
 uint32_t csr_read(int a) {
-    top->CsrAddr = a; top->eval();
-    return top->CsrRData;
+    top->csr_addr = a; top->eval();
+    return top->csr_rdata;
 }
 
 // set cfg byte i and pmpaddr i, keeping the other 3 bytes of that pmpcfg
@@ -45,20 +45,20 @@ void check(const char *name, int got, int exp) {
 
 // drive one access, return the fault from that checker
 int data(int priv, uint32_t a, int size, bool rd, bool wr, int mprv = 0, int mpp = 0) {
-    top->Priv = priv; top->Mprv = mprv; top->Mpp = mpp;
-    top->DAddr = a; top->DSize = size; top->DRead = rd; top->DWrite = wr;
+    top->priv = priv; top->mprv = mprv; top->mpp = mpp;
+    top->d_addr = a; top->d_size = size; top->d_read = rd; top->d_write = wr;
     top->eval();
-    return top->DFault;
+    return top->d_fault;
 }
 int load(int priv, uint32_t a)  { return data(priv, a, 2, 1, 0); }
 int store(int priv, uint32_t a) { return data(priv, a, 2, 0, 1); }
 int fetch(int priv, uint32_t a) {
-    top->Priv = priv; top->IAddr = a; top->eval();
-    return top->IFault;
+    top->priv = priv; top->i_addr = a; top->eval();
+    return top->i_fault;
 }
 int walk(uint64_t pa) {
-    top->PAddr = pa; top->eval();
-    return top->PFault;
+    top->p_addr = pa; top->eval();
+    return top->p_fault;
 }
 
 int main(int argc, char **argv) {

@@ -40,7 +40,7 @@ It's combinational, so the fault is known in the same cycle as the address, with
 
 ## Stage 3: The CSRs
 
-`pmp_regs.sv` holds `pmpcfg0-3` (`0x3A0-0x3A3`) and `pmpaddr0-15` (`0x3B0-0x3BF`). Reads are combinational, writes on the clock edge, and `CsrHit` tells the CSR file to mux in `CsrRData`.
+`pmp_regs.sv` holds `pmpcfg0-3` (`0x3A0-0x3A3`) and `pmpaddr0-15` (`0x3B0-0x3BF`). Reads are combinational, writes on the clock edge, and `csr_hit` tells the CSR file to mux in `csr_rdata`.
 
 - A locked entry ignores writes to its config and its `pmpaddr`.
 - A locked TOR entry also locks the `pmpaddr` below it, since that is its bottom.
@@ -51,9 +51,9 @@ It's combinational, so the fault is known in the same cycle as the address, with
 
 Fetch, the LSU and the walker can all access memory in the same cycle, so `pmp.sv` has three copies of `pmp_checker` sharing one `pmp_regs`.
 
-- **Fetch:** `IAddr` → `IFault`, needs X.
-- **LSU:** `DAddr`, `DSize`, `DRead`, `DWrite` → `DFault`. With `mstatus.MPRV = 1`, M-mode loads and stores are checked as the mode in `MPP` (OpenSBI uses this). I did this once in `pmp.sv`, so the checker only sees the effective mode.
-- **Walker:** `PAddr` → `PFault`, needs R. The spec treats PTE reads as S-mode whatever started the walk, so `Priv` is tied to S.
+- **Fetch:** `i_addr` → `i_fault`, needs X.
+- **LSU:** `d_addr`, `d_size`, `d_read`, `d_write` → `d_fault`. With `mstatus.MPRV = 1`, M-mode loads and stores are checked as the mode in `MPP` (OpenSBI uses this). I did this once in `pmp.sv`, so the checker only sees the effective mode.
+- **Walker:** `p_addr` → `p_fault`, needs R. The spec treats PTE reads as S-mode whatever started the walk, so `priv` is tied to S.
 
 ## Stage 5: 34-bit walker address
 
@@ -76,5 +76,5 @@ All 20 checks pass.
 
 ## Next
 
-- Wire `pmp.sv` into `top.sv` once there is a CSR file, privilege mode and trap logic. The CSR file forwards `0x3A0-0x3BF` and drives `Priv`, `Mprv` and `Mpp`.
+- Wire `pmp.sv` into `top.sv` once there is a CSR file, privilege mode and trap logic. The CSR file forwards `0x3A0-0x3BF` and drives `priv`, `mprv` and `mpp`.
 - Fetch checks the PC, the LSU checks `ALUResult` in the Memory stage, the walker checks each PTE address.

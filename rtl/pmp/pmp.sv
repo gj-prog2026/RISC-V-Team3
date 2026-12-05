@@ -3,48 +3,47 @@ module pmp #(
 )(
     input  logic        clk,
     input  logic        rst,
-    //csr port, from the csr file
-    input  logic        CsrWrite,
-    input  logic [11:0] CsrAddr,
-    input  logic [31:0] CsrWData,
-    output logic [31:0] CsrRData,
-    output logic        CsrHit,
+    //csr file
+    input  logic        csr_write,
+    input  logic [11:0] csr_addr,
+    input  logic [31:0] csr_wdata,
+    output logic [31:0] csr_rdata,
+    output logic        csr_hit,
 
-    //privilege, from the csr file
-    input  logic [1:0]  Priv,        //current mode, 3 M, 1 S, 0 U
-    input  logic        Mprv,        //mstatus.MPRV
-    input  logic [1:0]  Mpp,         //mstatus.MPP
+    input  logic [1:0]  priv,        //current mode
+    input  logic        mprv,        //when 1 and CPU in m-mode, loads and stored are checked
+    input  logic [1:0]  mpp,         //when trap enters m-mode, CPU saves mode, mret uses it to return to that mode
 
     //fetch
-    input  logic [31:0] IAddr,
-    output logic        IFault,
+    input  logic [31:0] i_addr,
+    output logic        i_fault,
 
     //LSU
-    input  logic [31:0] DAddr,
-    input  logic [1:0]  DSize,       //0 byte, 1 half, 2 word
-    input  logic        DRead,       //load, lr, amo
-    input  logic        DWrite,      //store, sc, amo
-    output logic        DFault,
+    input  logic [31:0] d_addr,
+    input  logic [1:0]  d_size,       //0 byte, 1 half, 2 word
+    input  logic        d_read,       //load, lr, amo
+    input  logic        d_write,      //store, sc, amo
+    output logic        d_fault,
     
     //page-table walker, pte reads count as S-mode
-    input  logic [33:0] PAddr,       //ptw_top mem_addr_o
-    output logic        PFault
+    input  logic [33:0] p_addr,       //ptw_top mem_addr_o
+    output logic        p_fault
 );
     logic [N-1:0][7:0]  pmpcfg;
     logic [N-1:0][31:0] pmpaddr;
-    logic [1:0]         DPriv;
+    logic [1:0]         d_priv;
 
-    //mprv: m-mode loads/stores use mpp
-    assign DPriv = (Mprv && Priv == 2'd3) ? Mpp : Priv;
+    //m-mode loads/stores use mpp
+    assign d_priv = (mprv && priv == 2'd3) ? mpp : priv;
 
     pmp_regs #(.N(N)) regs (
         .clk      (clk),
         .rst      (rst),
-        .CsrWrite (CsrWrite),
-        .CsrAddr  (CsrAddr),
-        .CsrWData (CsrWData),
-        .CsrRData (CsrRData),
-        .CsrHit   (CsrHit),
+        .csr_write (csr_write),
+        .csr_addr  (csr_addr),
+        .csr_wdata (csr_wdata),
+        .csr_rdata (csr_rdata),
+        .csr_hit   (csr_hit),
         .pmpcfg   (pmpcfg),
         .pmpaddr  (pmpaddr)
     );
@@ -52,36 +51,36 @@ module pmp #(
     pmp_checker #(.N(N)) chk_i (
         .pmpcfg  (pmpcfg),
         .pmpaddr (pmpaddr),
-        .Priv    (Priv),
-        .Addr    ({2'b0, IAddr}),
-        .Size    (2'd2),
-        .NeedR   (1'b0),
-        .NeedW   (1'b0),
-        .NeedX   (1'b1),
-        .Fault   (IFault)
+        .priv    (priv),
+        .addr    ({2'b0, i_addr}),
+        .size    (2'd2),
+        .need_r  (1'b0),
+        .need_w  (1'b0),
+        .need_x  (1'b1),
+        .fault   (i_fault)
     );
 
     pmp_checker #(.N(N)) chk_d (
         .pmpcfg  (pmpcfg),
         .pmpaddr (pmpaddr),
-        .Priv    (DPriv),
-        .Addr    ({2'b0, DAddr}),
-        .Size    (DSize),
-        .NeedR   (DRead),
-        .NeedW   (DWrite),
-        .NeedX   (1'b0),
-        .Fault   (DFault)
+        .priv    (d_priv),
+        .addr    ({2'b0, d_addr}),
+        .size    (d_size),
+        .need_r  (d_read),
+        .need_w  (d_write),
+        .need_x  (1'b0),
+        .fault   (d_fault)
     );
 
     pmp_checker #(.N(N)) chk_p (
         .pmpcfg  (pmpcfg),
         .pmpaddr (pmpaddr),
-        .Priv    (2'd1),
-        .Addr    (PAddr),
-        .Size    (2'd2),
-        .NeedR   (1'b1),
-        .NeedW   (1'b0),
-        .NeedX   (1'b0),
-        .Fault   (PFault)
+        .priv    (2'd1),
+        .addr    (p_addr),
+        .size    (2'd2),
+        .need_r  (1'b1),
+        .need_w  (1'b0),
+        .need_x  (1'b0),
+        .fault   (p_fault)
     );
 endmodule
