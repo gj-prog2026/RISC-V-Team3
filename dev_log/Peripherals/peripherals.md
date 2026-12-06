@@ -1,0 +1,1 @@
+datasheet from https://www.mouser.com/datasheet/2/598/DE10_Lite_User_Manual-1100361.pdf

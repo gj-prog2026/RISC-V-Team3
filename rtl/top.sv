@@ -25,6 +25,7 @@ import fpu_pkg::*;
     input  logic [1:0]       key,       // the 2 push buttons
     output logic [7:0]       hex0, hex1, hex2, hex3, hex4, hex5,    // the 6 7-segment displays on DE10-Lite
     output logic             wdt_timeout,
+    output logic             pwm_out,       // servo PWM signal
 
     //sdram pins, only used when USE_SDRAM = 1
     output logic             DRAM_CKE, DRAM_CS_N, DRAM_RAS_N, DRAM_CAS_N, DRAM_WE_N,
@@ -793,8 +794,8 @@ logic MmioAccess_M;
 assign MmioAccess_M = (LoadM_M || (MemWrite_M && !MemKill_M)) && !Stall_M;
 
 //board C peripherals (memory-mapped, 4 KB slot each)
-logic   IsSpi_M, IsGpio_M, IsSeg7_M, IsWdt_M;
-logic [WIDTH-1:0] SpiRData_M, GpioRData_M, Seg7RData_M, WdtRData_M;
+logic   IsSpi_M, IsGpio_M, IsSeg7_M, IsWdt_M, IsPwm_M;
+logic [WIDTH-1:0] SpiRData_M, GpioRData_M, Seg7RData_M, WdtRData_M, PwmRData_M;
 
 //uart (Ginger's 16550, rtl/uart) at 0x10000000, registers 4 bytes apart, use lw/sw
 //the access happens on the cycle the instruction leaves Memory, so a stalled store
@@ -803,10 +804,11 @@ assign IsUart_M  = (DataPA_M[31:12] == 20'h10000);
 assign IsSpi_M   = (DataPA_M[31:12] == 20'h10001);
 assign IsGpio_M  = (DataPA_M[31:12] == 20'h10002);
 assign IsSeg7_M  = (DataPA_M[31:12] == 20'h10003);
+assign IsPwm_M = (DataPA_M[31:12] == 20'h10005);
 assign IsWdt_M   = (DataPA_M[31:12] == 20'h10004);
 assign IsClint_M = (DataPA_M[31:16] == 16'h0200);
 assign IsPlic_M  = (DataPA_M[31:26] == 6'b000011);
-assign IsMmio_M  = IsUart_M || IsClint_M || IsPlic_M || IsSpi_M || IsGpio_M || IsSeg7_M || IsWdt_M;
+assign IsMmio_M  = IsUart_M || IsClint_M || IsPlic_M || IsSpi_M || IsGpio_M || IsSeg7_M || IsWdt_M || IsPwm_M;
 
 //-------------------------------- Instantiate every peripheral -------------------------------------------//
 
@@ -928,13 +930,30 @@ watchdog wdt0 (
     .watchdog_timeout (wdt_timeout)   // top-level pin: goes high on timeout (stays high until rst)
 );
 
+
+//PWM
+pwm pwm0 (
+    .clk        (clk),
+    .rst        (rst),
+    .mmio_valid (IsPwm_M && MmioAccess_M),  
+    .mmio_we    (MemWrite_M),               
+    .mmio_size  (funct3_M[1:0]),     
+    .mmio_addr  (DataPA_M),               
+    .mmio_wdata (WriteData_M),       
+    .mmio_rdata (PwmRData_M),       
+    .mmio_ready (),                          
+    .mmio_error (),         
+    .pwm_out    (pwm_out)
+);
+
 assign ReadData_M = IsClint_M ? ClintRData_M :      // go through the check of each peripheral one by one and select i. if none of the peripherals, data read is from cache
-                    IsPlic_M  ? PlicRData_M  :
-                    IsUart_M  ? UartRData_M  :
-                    IsSpi_M   ? SpiRData_M   :
-                    IsGpio_M  ? GpioRData_M  :
-                    IsSeg7_M  ? Seg7RData_M  :
-                    IsWdt_M   ? WdtRData_M   :
+                    IsPlic_M  ? PlicRData_M :
+                    IsUart_M  ? UartRData_M :
+                    IsSpi_M   ? SpiRData_M  :
+                    IsGpio_M  ? GpioRData_M :
+                    IsSeg7_M  ? Seg7RData_M :
+                    IsWdt_M   ? WdtRData_M  :
+                    IsPwm_M   ? PwmRData_M  :
                                 CacheLoad_M;
 
 //---------------- privilege ----------------

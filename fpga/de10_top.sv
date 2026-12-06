@@ -23,6 +23,10 @@ module de10_top (
     output logic        GSENSOR_SCLK,    //spi clock
     output logic        GSENSOR_SDI,     //data to the sensor (MOSI)
     input  logic        GSENSOR_SDO,     //data from the sensor (MISO)
+
+    // PWM
+    output logic        PWM_OUT, 
+
     //SDRAM
     output logic        DRAM_CLK,
     output logic        DRAM_CKE,
@@ -119,7 +123,8 @@ module de10_top (
         .hex3        (HEX3),
         .hex4        (HEX4),
         .hex5        (HEX5),
-        .wdt_timeout ()     // watchdog timer
+        .wdt_timeout (),     // watchdog timer
+        .pwm_out     (PWM_OUT)
     );
 
     //the controller splits DQ into out / output-enable / in (so Verilator can simulate it),

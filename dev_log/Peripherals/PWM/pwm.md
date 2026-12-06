@@ -1,0 +1,1 @@
+pdf downloaded from https://www.alldatasheet.com/html-pdf/1572383/ETC/SG90/59/1/SG90.html

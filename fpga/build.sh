@@ -1,8 +1,8 @@
 #!/bin/bash
 # Builds the DE10-Lite bitstream for a RISC-V program, in one command (run in WSL).
 #
-#   ./build.sh                          f1_board.s (default)
-#   ./build.sh path/to/program.s        any program that fits in the 512-byte boot rom
+#   ./build.sh                          programs/f1_board.s (default)
+#   ./build.sh path/to/program.s        any program that fits in the 4KB boot rom
 #   ./build.sh program.s --no-compile   only regenerate the rom and the file list
 #   ./build.sh program.s --program      compile, then program the board over USB-Blaster
 #
@@ -19,7 +19,7 @@
 set -e
 cd "$(dirname "$(realpath "$0")")"
 
-PROG=f1_board.s
+PROG=programs/f1_board.s
 COMPILE=1; PROGRAM=0
 for a in "$@"; do
     case "$a" in
@@ -42,8 +42,8 @@ echo "== 1. assembling $PROG ($MARCH)"
 ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $B.elf $B.o
 ${PREFIX}objcopy -O binary -j .text $B.elf $B.bin
 size=$(wc -c < $B.bin)
-echo "   $size bytes (the boot rom holds 512)"
-[ "$size" -le 512 ] || { echo "program too big for the boot rom"; exit 1; }
+echo "   $size bytes (the boot rom holds 4096)"
+[ "$size" -le 4096 ] || { echo "program too big for the boot rom"; exit 1; }
 
 echo "== 2. boot rom"
 od -An -tx1 -v $B.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
