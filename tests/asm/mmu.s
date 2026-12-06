@@ -12,6 +12,14 @@ main:
     la      t0, trap
     csrw    mtvec, t0
     li      s6, 0
+    
+    # PMP entry 0: whole address space, RWX for S/U (same as OpenSBI)
+    # allow S/U-modes to read/write anywhere (since PMP by default blocks it)
+    li      t0, -1
+    csrw    pmpaddr0, t0
+    li      t0, 0x1F       # A = NAPOT, X W R = 111
+    csrw    pmpcfg0, t0
+
     li      t5, 0x10000             # root table
     li      t0, 0x2FF0004B
     li      t4, 0x10BFC
