@@ -29,7 +29,7 @@ module sdram_ctrl #(
     parameter T_MRD       = 2,      //LOAD MODE to next command   (2 clocks)
     //---- board debug knobs (change one per build, the sims pass with the defaults) ----
     parameter RD_ADJ      = 0,      //read beat 0 sampled CL + RD_ADJ edges after READ (-1, 0 or +1)
-    parameter DQM_MODE    = 1,      //0 = DQM low except write byte masks (old)
+    parameter DQM_MODE    = 0,      //0 = DQM low except write byte masks (old)
                                     //1 = DQM high except the two beats of each access
                                     //2 = like 0, but DQM high for 6 cycles after a write burst
     parameter EARLY_DQ    = 1       //1 = drive write beat 0 on DQ already during ACTIVE
@@ -90,6 +90,14 @@ module sdram_ctrl #(
     logic        ref_due;
     logic [3:0]  cmd;
     logic [2:0]  wr_mask;           //DQM_MODE 2: cycles of DQM high left after a write
+
+    //one capture register for DQ: its only input is DqIn and it has no enable, so Quartus
+    //packs all 16 bits into the DQ pins' I/O input registers. Both beats are then taken
+    //from it one edge later, so the low and high halves see exactly the same pin timing
+    //(before, MemRData[31:16] was packed into the I/O cells and MemRData[15:0] sat in
+    //the fabric on an unconstrained path, and only the low half read wrong on the board)
+    logic [15:0] dq_in_q;
+    always_ff @(posedge clk) dq_in_q <= DqIn;
 
     //latched request
     logic        wr_q;
@@ -214,12 +222,12 @@ module sdram_ctrl #(
                     end else begin
                         cmd   <= C_RD;
                         Dqm   <= 2'b00;                     //read DQM latency is 2: unmask beats 0 and 1
-                        //the chip sees READ half a cycle from now, beat 0 is driven after its
-                        //(CL-1)th edge after that and sampled here CL edges from now, in the
-                        //middle of its valid window
+                        //the chip sees READ half a cycle from now and drives beat 0 after its
+                        //(CL-1)th edge after that. dq_in_q takes beat 0 from the pins CL edges
+                        //from now, in the middle of its valid window, and S_RD0 copies it one
+                        //edge later (beat 1 follows one edge behind)
                         wr_mask <= 3'd0;
-                        if (CLX > 1) begin state <= S_WAIT; cnt <= wait_n(CLX); ret <= S_RD0; end
-                        else state <= S_RD0;
+                        state <= S_WAIT; cnt <= wait_n(CLX + 1); ret <= S_RD0;
                     end
                 end
 
@@ -236,11 +244,11 @@ module sdram_ctrl #(
 
                 //read beats
                 S_RD0: begin
-                    MemRData[15:0] <= DqIn;
+                    MemRData[15:0] <= dq_in_q;
                     state          <= S_RD1;
                 end
                 S_RD1: begin
-                    MemRData[31:16] <= DqIn;
+                    MemRData[31:16] <= dq_in_q;
                     MemReady        <= 1'b1;
                     if (RD_GAP > 1) begin state <= S_WAIT; cnt <= wait_n(RD_GAP); ret <= S_IDLE; end
                     else state <= S_IDLE;
