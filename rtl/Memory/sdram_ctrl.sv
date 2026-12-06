@@ -180,6 +180,11 @@ module sdram_ctrl #(
                         cmd     <= C_ACT;
                         Ba      <= MemAddr[25:24];
                         A       <= MemAddr[23:11];          //row
+                        //write: put beat 0 on DQ now, a cycle before WRITE. The chip ignores DQ
+                        //during ACTIVE, and on the board the first beat was otherwise taken
+                        //before the pins had switched (it stored the previous value on DQ)
+                        DqOe    <= MemWr;
+                        DqOut   <= MemWData[15:0];
                         if (T_RCD > 1) begin state <= S_WAIT; cnt <= wait_n(T_RCD); ret <= S_RW; end
                         else state <= S_RW;
                     end
@@ -227,6 +232,7 @@ module sdram_ctrl #(
                 end
 
                 S_WAIT: begin
+                    DqOe <= (ret == S_RW) && wr_q;          //keep beat 0 on DQ until WRITE (T_RCD > 1)
                     if (cnt <= 1) state <= ret;
                     cnt <= cnt - 1;
                 end
