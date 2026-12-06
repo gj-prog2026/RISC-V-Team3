@@ -1,4 +1,4 @@
-module top #(
+module board_b_uart #(
     parameter logic [31:0] UART0_BASE = 32'h1000_0000,
     parameter logic [31:0] UART1_BASE = 32'h1000_1000
 )(
