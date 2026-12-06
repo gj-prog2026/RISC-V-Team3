@@ -369,3 +369,5 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to DRAM_*
 set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to DRAM_*
 set_instance_assignment -name FAST_INPUT_REGISTER ON -to DRAM_DQ[*]
 set_instance_assignment -name FAST_OUTPUT_ENABLE_REGISTER ON -to DRAM_DQ[*]
+
+set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
