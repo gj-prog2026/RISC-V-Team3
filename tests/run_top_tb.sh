@@ -29,6 +29,7 @@ PROGRAMS=(
     "priv_trap:600D"
     "priv_irq:600D:200000"
     "mmu:600D"
+    "pmp:600D"
 )
 
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}

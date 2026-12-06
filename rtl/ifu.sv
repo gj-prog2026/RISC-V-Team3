@@ -26,8 +26,8 @@ module ifu(
 
     logic [31:0] rom_instr;
 
-    instr_mem imem (
-        .addr  (FetchPA[8:0]),
+    instr_mem #(.ADDRESS_WIDTH(12)) imem (
+        .addr  (FetchPA[11:0]),
         .instr (rom_instr)
     );
 
