@@ -6,6 +6,9 @@ module watchdog #(
 )(
     input logic clk,
     input logic rst,
+    // MMIO: memory-mapped inpu/output
+    // peripherals are given addresses as if they are mem
+    // and CPU communicate with them via load/store instructions
     input logic MMIO_valid,
     input logic MMIO_we,
     input logic [1:0]  MMIO_size,
@@ -15,7 +18,7 @@ module watchdog #(
     output logic [31:0] MMIO_rdata,
     output logic MMIO_ready,
     output logic MMIO_error,
-    output logic watchdog_timeout
+    output logic watchdog_timeout   // goes high when timeout
 );
     // register addresses
     localparam logic [11:0] CONTROL_ADDR = 12'h000;
