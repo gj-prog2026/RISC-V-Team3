@@ -789,6 +789,13 @@ generate
     end
 endgenerate
 
+logic MmioAccess_M;
+assign MmioAccess_M = (LoadM_M || (MemWrite_M && !MemKill_M)) && !Stall_M;
+
+//board C peripherals (memory-mapped, 4 KB slot each)
+logic   IsSpi_M, IsGpio_M, IsSeg7_M, IsWdt_M;
+logic [WIDTH-1:0] SpiRData_M, GpioRData_M, Seg7RData_M, WdtRData_M;
+
 //uart (Ginger's 16550, rtl/uart) at 0x10000000, registers 4 bytes apart, use lw/sw
 //the access happens on the cycle the instruction leaves Memory, so a stalled store
 //isn't sent twice and a stalled load of RBR doesn't pop the byte early
@@ -799,16 +806,9 @@ assign IsSeg7_M  = (DataPA_M[31:12] == 20'h10003);
 assign IsWdt_M   = (DataPA_M[31:12] == 20'h10004);
 assign IsClint_M = (DataPA_M[31:16] == 16'h0200);
 assign IsPlic_M  = (DataPA_M[31:26] == 6'b000011);
-assign IsMmio_M  = IsUart_M || IsClint_M || IsPlic_M;
+assign IsMmio_M  = IsUart_M || IsClint_M || IsPlic_M || IsSpi_M || IsGpio_M || IsSeg7_M || IsWdt_M;
 
 //-------------------------------- Instantiate every peripheral -------------------------------------------//
-
-logic MmioAccess_M;
-assign MmioAccess_M = (LoadM_M || (MemWrite_M && !MemKill_M)) && !Stall_M;
-
-//board C peripherals (memory-mapped, 4 KB slot each)
-logic   IsSpi_M, IsGpio_M, IsSeg7_M, IsWdt_M;
-logic [WIDTH-1:0] SpiRData_M, GpioRData_M, Seg7RData_M, WdtRData_M;
 
 uart_top uart0 (
     .clk_i   (clk),
