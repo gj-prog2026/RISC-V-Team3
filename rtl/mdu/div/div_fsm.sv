@@ -2,9 +2,7 @@ module div_fsm
 import mdu_pkg::*;
 #(
     // this is a parameter not localparam as it should allow override
-    parameter int UNROLL     = 2,      // handle 2 iterations per cycle
-    localparam int ITER_CYC  = QUOT_WIDTH / UNROLL,
-    localparam int CNT_WIDTH = $clog2(ITER_CYC + 1)     // which is 5 in this case
+    parameter int UNROLL     = 2       // handle 2 iterations per cycle
 )(
     input  logic    clk_i,
     input  logic    rst,        // happens once when starting up only, active high
@@ -23,6 +21,10 @@ import mdu_pkg::*;
     output logic    out_load,       // tells div_reg_out to load the register
     output logic    special_take    // tells div_reg_out the result is special, skipping ITER entirely
 );
+    
+    // derived from UNROLL, kept in the body (Quartus 20.1 doesn't accept localparam in the header)
+    localparam int ITER_CYC  = QUOT_WIDTH / UNROLL;
+    localparam int CNT_WIDTH = $clog2(ITER_CYC + 1);    // which is 5 in this case
 
 typedef enum logic [1:0] {IDLE, ITER, POST, DONE} state_e;
 state_e curr_state, next_state;

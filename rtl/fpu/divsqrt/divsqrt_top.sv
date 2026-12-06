@@ -207,8 +207,9 @@ assign rem_chain[0]  = rem_L;
 assign quot_chain[0] = quot_L;
 assign mask_chain[0] = mask_L;
 
+genvar k;
 generate
-    for (genvar k = 0; k < UNROLL; k++) begin : g_step      // used genvar k as it was required for the loop
+    for (k = 0; k < UNROLL; k++) begin : g_step      // used genvar k as it was required for the loop
         divsqrt_step u_step(
             .partial_rem(rem_chain[k]),
             .divisor(div_L),

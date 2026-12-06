@@ -1,5 +1,7 @@
+// fixed watchdog: should not be disabled once enabled unless reset
+// fires a short reset pulse when timeout
+// software should not be able to turn it off anytime
 module watchdog #(
-    parameter logic [31:0] BASE_ADDR = 32'h1000_4000,
     parameter logic [31:0] DEFAULT_TIMEOUT = 32'd25_000_000
 )(
     input logic clk,
@@ -7,7 +9,7 @@ module watchdog #(
     input logic MMIO_valid,
     input logic MMIO_we,
     input logic [1:0]  MMIO_size,
-    input logic [31:0] MMIO_addr,
+    input logic [11:0] MMIO_addr,
     input logic [31:0] MMIO_wdata,
 
     output logic [31:0] MMIO_rdata,
@@ -16,12 +18,12 @@ module watchdog #(
     output logic watchdog_timeout
 );
     // register addresses
-    localparam logic [31:0] CONTROL_ADDR = BASE_ADDR + 32'h00;
-    localparam logic [31:0] TIMEOUT_ADDR = BASE_ADDR + 32'h04;
-    localparam logic [31:0] KICK_ADDR = BASE_ADDR + 32'h08;
-    localparam logic [31:0] STATUS_ADDR = BASE_ADDR + 32'h0C;
-    localparam logic [31:0] COUNTER_ADDR = BASE_ADDR + 32'h10;
-    localparam logic [31:0] KICK_VALUE = 32'hA5A5_5A5A;
+    localparam logic [11:0] CONTROL_ADDR = 12'h000;
+    localparam logic [11:0] TIMEOUT_ADDR = 12'h004;
+    localparam logic [11:0] KICK_ADDR    = 12'h008;
+    localparam logic [11:0] STATUS_ADDR  = 12'h00C;
+    localparam logic [11:0] COUNTER_ADDR = 12'h010;
+    localparam logic [31:0] KICK_VALUE   = 32'hA5A5_5A5A;
 
     logic watchdog_enable;
     logic [31:0] timeout_value;

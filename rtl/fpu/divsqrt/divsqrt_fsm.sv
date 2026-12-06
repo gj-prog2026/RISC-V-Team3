@@ -2,8 +2,8 @@ module divsqrt_fsm
 import fpu_pkg::*;
 #(
     parameter  int UNROLL    = 2,   // i.e. 2 add/sub op per cycle
-    localparam int ITER_CYC  = DIVSQRT_ITERS / UNROLL,     // 13
-    localparam int CNT_WIDTH = $clog2(ITER_CYC + 1)        // 4
+    parameter  int ITER_CYC  = DIVSQRT_ITERS / UNROLL,     // 13
+    parameter  int CNT_WIDTH = $clog2(ITER_CYC + 1)        // 4
 )
 (
     input logic     clk,

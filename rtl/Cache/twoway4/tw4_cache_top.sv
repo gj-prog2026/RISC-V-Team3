@@ -4,13 +4,16 @@ module tw4_cache_top(
     input logic [2:0] funct3,
     input logic MemRead, MemWrite,
     output logic [31:0] LoadData,
-    output logic Stall
+    output logic Stall,
+    //to the arbiter's D port
+    output logic        MemReq, MemWr,
+    output logic [31:0] MemAddr, MemWData,
+    output logic [3:0]  MemByteEn,
+    input  logic        MemReady,
+    input  logic [31:0] MemRData
 );
     logic [31:0] Addr, StoreData, ReadData;
     logic [3:0] ByteEn;
-    logic MemReq, MemWr, MemReady;
-    logic [31:0] MemAddr, MemWData, MemRData;
-    logic[3:0] MemByteEn;
 
 tw4_lsu u_lsu (
     .ALUResult (ALUResult),
@@ -42,14 +45,4 @@ tw4_data_cache u_cache (
     .MemByteEn (MemByteEn)
 );
 
-tw4_main_memory u_mem (
-    .clk       (clk),
-    .MemReq    (MemReq),
-    .MemWr     (MemWr),
-    .MemWData  (MemWData),
-    .MemByteEn (MemByteEn),
-    .MemAddr   (MemAddr),
-    .MemReady  (MemReady),
-    .MemRData  (MemRData)
-);
 endmodule
