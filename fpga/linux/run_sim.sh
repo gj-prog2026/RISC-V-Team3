@@ -12,7 +12,7 @@
 #
 # The RTL is copied into work/ and two simulation-only changes are made to the copy, around
 # the CPU (the CPU logic is unchanged, and rtl/ itself is never touched):
-#   rtl/Cache/twoway4/tw4_main_memory.sv  128 MB instead of 128 KB
+#   rtl/Cache/twoway4/tw4_main_memory.sv  128 MB instead of 32 MB
 #   rtl/uart/uart_reg.sv                  prints each character written to the transmit register
 #
 # Needs: verilator, g++, make, python3, and dtc (only if board_sim.dts is changed)
@@ -39,8 +39,8 @@ echo "== 2. simulation-only changes to the copy (128 MB memory, uart print)"
 python3 - <<'PY'
 p = 'work/rtl/Cache/twoway4/tw4_main_memory.sv'
 s = open(p).read()
-s = s.replace("logic [WIDTH-1:0] ram [0:32767];", "logic [WIDTH-1:0] ram [0:(1<<25)-1];   //sim: 128 MB")
-s = s.replace("ram[IAddr[16:2]]", "ram[IAddr[26:2]]").replace("ram[MemAddr[16:2]]", "ram[MemAddr[26:2]]")
+s = s.replace("logic [WIDTH-1:0] ram [0:8388607];", "logic [WIDTH-1:0] ram [0:(1<<25)-1];   //sim: 128 MB")
+s = s.replace("ram[IAddr[24:2]]", "ram[IAddr[26:2]]").replace("ram[MemAddr[24:2]]", "ram[MemAddr[26:2]]")
 open(p, 'w').write(s)
 p = 'work/rtl/uart/uart_reg.sv'
 s = open(p).read()

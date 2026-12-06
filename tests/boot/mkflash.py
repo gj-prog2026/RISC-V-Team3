@@ -4,7 +4,7 @@
 import struct, sys
 
 MAGIC = 0x544F4F42      # "BOOT"
-FLASH_SIZE = 0x10000    # 0x10000 - 0x1FFFF
+FLASH_SIZE = 0x10000    # 64 KB from FLASH_BASE
 
 def pad4(b):
     return b + b"\0" * (-len(b) % 4)

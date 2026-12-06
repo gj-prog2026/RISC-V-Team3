@@ -38,7 +38,7 @@ B=output_files/rom
 mkdir -p output_files tests
 
 echo "== 1. assembling $PROG ($MARCH)"
-{ cat "$PROG"; echo; } | ${PREFIX}as $MARCH -mabi=ilp32 -o $B.o
+{ cat "$PROG"; echo; } | ${PREFIX}as $MARCH -mabi=ilp32 -I ../tests/boot -o $B.o   # memmap.inc for uart_loader.s
 ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $B.elf $B.o
 ${PREFIX}objcopy -O binary -j .text $B.elf $B.bin
 size=$(wc -c < $B.bin)

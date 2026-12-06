@@ -1,8 +1,8 @@
 //Data memory without a cache, used in top.sv when DATA_CACHE = 0
 //same ports as tw4_cache_top so the two can be swapped
-//128 KB, read is combinational, write on the rising edge, never stalls
+//32 MB, read is combinational, write on the rising edge, never stalls
 module data_mem #(
-    parameter ADDR_BITS = 17                //2^17 bytes = 128 KB, same as tw4_main_memory
+    parameter ADDR_BITS = 25                //2^25 bytes = 32 MB, same as tw4_main_memory
 )(
     input  logic        clk,
     input  logic        rst,                //unused, kept so the ports match tw4_cache_top

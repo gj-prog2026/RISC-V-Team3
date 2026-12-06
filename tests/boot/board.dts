@@ -6,20 +6,21 @@
     model = "Team3 RV32 pipelined core";
 
     chosen {
-        bootargs = "console=ttyS0 earlycon";
-        stdout-path = "/soc/serial@10000000";
+        bootargs = "console=ttyS0,115200 earlycon";
+        stdout-path = "/soc/serial@10000000:115200n8";
     };
 
     cpus {
         #address-cells = <1>;
         #size-cells = <0>;
-        timebase-frequency = <1000000>;
+        timebase-frequency = <12500000>;    /* mtime counts every cpu cycle */
         cpu@0 {
             device_type = "cpu";
             reg = <0>;
             compatible = "riscv";
             riscv,isa = "rv32ima";
             mmu-type = "riscv,none";
+            clock-frequency = <12500000>;
             status = "okay";
             cpu0_intc: interrupt-controller {
                 #interrupt-cells = <1>;
@@ -29,9 +30,10 @@
         };
     };
 
+    /* 32 MB: the 64 MB SDRAM is cut off by the CLINT at 0x02000000 */
     memory@0 {
         device_type = "memory";
-        reg = <0x00000000 0x00020000>;
+        reg = <0x00000000 0x02000000>;
     };
 
     soc {
@@ -39,18 +41,33 @@
         #size-cells = <1>;
         compatible = "simple-bus";
         ranges;
-        /* not in rtl yet */
-        serial@10000000 {
-            compatible = "ns16550a";
-            reg = <0x10000000 0x100>;
-            clock-frequency = <1843200>;
-            status = "disabled";
-        };
+
         clint@2000000 {
             compatible = "riscv,clint0";
             reg = <0x02000000 0x10000>;
             interrupts-extended = <&cpu0_intc 3 &cpu0_intc 7>;
-            status = "disabled";
+        };
+
+        /* source 1 = uart; context 0 = M, context 1 = S */
+        plic: interrupt-controller@c000000 {
+            compatible = "sifive,plic-1.0.0", "riscv,plic0";
+            reg = <0x0c000000 0x04000000>;
+            #address-cells = <0>;
+            #interrupt-cells = <1>;
+            interrupt-controller;
+            interrupts-extended = <&cpu0_intc 11 &cpu0_intc 9>;
+            riscv,ndev = <1>;
+        };
+
+        serial@10000000 {
+            compatible = "ns16550a";
+            reg = <0x10000000 0x20>;
+            reg-shift = <2>;
+            reg-io-width = <4>;
+            clock-frequency = <12500000>;   /* divisor 7 -> 111600 baud */
+            current-speed = <115200>;
+            interrupt-parent = <&plic>;
+            interrupts = <1>;
         };
     };
 };

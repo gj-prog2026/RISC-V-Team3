@@ -12,11 +12,11 @@ module tw4_main_memory #(
     input  logic [WIDTH-1:0] IAddr,     //fetch port, read only
     output logic [WIDTH-1:0] IData
 );
-    logic [WIDTH-1:0] ram [0:32767];
+    logic [WIDTH-1:0] ram [0:8388607];    //32 MB, the part of the sdram Linux uses (sim only)
 
     //needed for quartus simulation to work
     // synthesis translate_off
-    assign IData = ram[IAddr[16:2]];
+    assign IData = ram[IAddr[24:2]];
     // synthesis translate_on
 
     //+flash=<file> preloads the flash window for the boot rom
@@ -32,9 +32,9 @@ module tw4_main_memory #(
             if (MemWr) begin
                 for (int i = 0; i < 4; i++)
                     if (MemByteEn[i])
-                        ram[MemAddr[16:2]][i*8 +: 8] <= MemWData[i*8 +: 8];
+                        ram[MemAddr[24:2]][i*8 +: 8] <= MemWData[i*8 +: 8];
             end else begin
-                MemRData <= ram[MemAddr[16:2]];
+                MemRData <= ram[MemAddr[24:2]];
             end
             MemReady <= 1'b1;
         end

@@ -32,7 +32,7 @@ Memory layout: OpenSBI (`fw_jump.bin`) at 0x80000000, kernel `Image` at 0x804000
 device tree at 0x87F00000.
 
 Simulation-only changes, made to the copy in `work/` and never to `rtl/`:
-the main memory model is 128 MB instead of 128 KB, and the UART prints each character
+the main memory model is 128 MB instead of 32 MB, and the UART prints each character
 written to its transmit register. The memory size and the UART `clock-frequency` in
 `board_sim.dts` (1843200, so the baud divisor is 1) are the only differences from the board.
 The CPU logic is unchanged.

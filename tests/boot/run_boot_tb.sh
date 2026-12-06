@@ -22,10 +22,10 @@ build() {   # build <name> <link address>
 
 set -e
 build bootrom     0xBFC00000
-build fake_sbi    0x00001000
-build fake_kernel 0x00004000
+build fake_sbi    0x00000000
+build fake_kernel 0x00400000
 dtc -I dts -O dtb -o $B/board.dtb tests/boot/board.dts
-python3 tests/boot/mkflash.py $B/fake_sbi.bin $B/fake_kernel.bin $B/board.dtb $B/flash.mem
+python3 tests/boot/mkflash.py $B/fake_sbi.bin $B/fake_kernel.bin $B/board.dtb $B/flash.mem 0x01000000   # FLASH_BASE
 
 rom_size=$(wc -c < $B/bootrom.bin)
 echo "boot ROM: $rom_size bytes (instr_mem holds 512)"
