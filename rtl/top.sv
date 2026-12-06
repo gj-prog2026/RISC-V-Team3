@@ -705,7 +705,7 @@ generate
 
         if (USE_SDRAM) begin : g_sdram
             //board: 64 MB sdram
-            sdram_ctrl sdram (
+            sdram_ctrl #(.REF_CYCLES(90)) sdram (
                 .clk(clk), .rst(rst),
                 .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), .MemWData(MemWData),
                 .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRDataRaw),
