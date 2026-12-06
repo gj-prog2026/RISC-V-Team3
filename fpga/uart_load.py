@@ -29,10 +29,11 @@ import time
 
 import serial
 
-SBI_LOAD    = 0x00000000
-KERNEL_LOAD = 0x00400000
-DTB_LOAD    = 0x01F00000
-RAM_END     = 0x01FF0000    # loader's record buffer starts here
+SBI_LOAD    = 0x80000000
+KERNEL_LOAD = 0x80400000
+DTB_LOAD    = 0x83F00000
+RAM_BASE    = 0x80000000    # the 64 MB SDRAM, seen at 0x80000000
+RAM_END     = 0x83FF0000    # loader's record buffer starts here
 LOAD_MAX    = 4096          # largest record the loader takes
 QUIET       = 1.0           # s, longer than the loader's ~0.3 s byte timeout
 CPU_HZ      = 12_500_000
@@ -131,7 +132,7 @@ def main():
     p.add_argument("--dtb", help=f"device tree (.dtb, or .dts with dtc), loaded at 0x{DTB_LOAD:08X}")
     p.add_argument("--load", action="append", default=[], metavar="FILE@ADDR",
                    help="any other file, e.g. initrd.bin@0x01000000 (can be repeated)")
-    p.add_argument("--entry", type=lambda s: int(s, 0), default=SBI_LOAD, help="jump address, default 0x0")
+    p.add_argument("--entry", type=lambda s: int(s, 0), default=SBI_LOAD, help="jump address, default 0x80000000 (OpenSBI)")
     p.add_argument("--divisor", type=int, default=2,
                    help="uart divisor for the transfer: 2 = 390625 baud (default), 1 = 781250, 7 = stay at 115200")
     p.add_argument("--chunk", type=int, default=LOAD_MAX, help=f"bytes per record, at most {LOAD_MAX}")
@@ -160,6 +161,8 @@ def main():
         if e0 > s1:
             sys.exit(f"{n0} (0x{s0:08X}-0x{e0:08X}) overlaps {n1} at 0x{s1:08X}")
     for s, e, n in spans:
+        if s < RAM_BASE:
+            sys.exit(f"{n} at 0x{s:08X} is below 0x{RAM_BASE:08X} (use the 0x80000000 copy of the SDRAM)")
         if e > RAM_END:
             sys.exit(f"{n} ends at 0x{e:08X}, past 0x{RAM_END:08X}")
 

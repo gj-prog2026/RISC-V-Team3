@@ -138,13 +138,13 @@ int main(int argc, char** argv) {
     uint32_t sum = 0, x = 12345;
     for (auto& b : data) { x = x * 1103515245 + 12345; b = x >> 16; sum += b; }
     std::vector<uint8_t> params; put32(params, n); put32(params, sum);
-    load("data", 0x00000000, data, 1024);
-    load("params", 0x00300000, params, 1024);
-    load("dtb", 0x01F00000, dtb, 4096);
-    load("target", 0x00400000, target, 4096);
+    load("data", 0x80000000, data, 1024);
+    load("params", 0x80300000, params, 1024);
+    load("dtb", 0x83F00000, dtb, 4096);
+    load("target", 0x80400000, target, 4096);
 
     // 5. go
-    if (record('G', 0x00400000, {}) != 'K') fail("go");
+    if (record('G', 0x80400000, {}) != 'K') fail("go");
     for (uint64_t end = cycle + 2000000; cycle < end && top->a0 != 0x600D && (top->a0 >> 4) != 0xBAD; ) tick();
     if (top->a0 != 0x600D) fail("test program didn't reach a0 = 0x600D");
     std::printf("PASS: a0 = 0x600D after %llu cycles\n", (unsigned long long)cycle);

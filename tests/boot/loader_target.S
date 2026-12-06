@@ -3,7 +3,7 @@
 # loaded at SBI_LOAD (length and sum at PARAMS, also sent by the testbench), then a0 = 0x600D
 
 .include "memmap.inc"
-.equ PARAMS, 0x00300000
+.equ PARAMS, 0x80300000
 
 .text
 .globl main

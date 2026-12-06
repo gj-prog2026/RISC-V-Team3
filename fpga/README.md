@@ -23,8 +23,9 @@ Known issue: the external SDRAM reads and writes are shifted by one cycle on the
     python uart_load.py COM5 --sbi fw_jump.bin --kernel Image --dtb ../tests/boot/board.dtb --console
 
 uart_loader.s (boot rom) takes CRC-checked records over the UART and writes them to SDRAM,
-answering K / N for each, then jumps to 0x0 with a0 = hartid, a1 = 0x01F00000 (the DTB).
-uart_load.py (pyserial, Windows Python with a COM port) sends OpenSBI to 0x0, the kernel to
-0x400000 and the DTB to 0x01F00000, resends bad records and shows progress. It switches the
+answering K / N for each, then jumps to 0x80000000 with a0 = hartid, a1 = 0x83F00000 (the DTB).
+uart_load.py (pyserial, Windows Python with a COM port) sends OpenSBI to 0x80000000, the kernel
+to 0x80400000 and the DTB to 0x83F00000, resends bad records and shows progress. It switches the
 link to 390625 baud for the transfer (--divisor 7 stays at 115200, --divisor 1 = 781250).
-Simulation: tests/boot/run_uart_loader_tb.sh. Memory map: tests/boot/memmap.inc.
+Simulation: tests/boot/run_uart_loader_tb.sh. Memory map: tests/boot/memmap.inc (the SDRAM only
+decodes address bits 25:0, so 0x80000000 - 0x83FFFFFF is all 64 MB, without the CLINT in it).

@@ -18,7 +18,7 @@ build() {   # build <source> <name> <link address>
     ${PREFIX}objcopy -O binary -j .text $B/$2.elf $B/$2.bin
 }
 build fpga/uart_loader.s         uart_loader   0xBFC00000
-build tests/boot/loader_target.S loader_target 0x00400000
+build tests/boot/loader_target.S loader_target 0x80400000
 dtc -I dts -O dtb -o $B/board.dtb tests/boot/board.dts
 
 rom_size=$(wc -c < $B/uart_loader.bin)
