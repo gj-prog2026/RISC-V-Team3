@@ -27,5 +27,6 @@ module mem_system_tb_top (
 
     mem_arbiter u_arb   (.*);
     sdram_ctrl  #(.INIT_CYCLES(5010)) u_ctrl (.*);
-    sdram_model #(.CLK_NS(20)) u_sdram (.*);
+    //the chip clock is the controller clock inverted, like DRAM_CLK on the board
+    sdram_model #(.CLK_NS(20)) u_sdram (.*, .clk(!clk));
 endmodule

@@ -29,5 +29,6 @@ module sdram_tb_top #(
         .T_RP(T_RP), .T_RCD(T_RCD), .T_RC(T_RC)
     ) u_ctrl (.*);
 
-    sdram_model #(.CLK_NS(CLK_NS)) u_sdram (.*);
+    //the chip clock is the controller clock inverted, like DRAM_CLK on the board
+    sdram_model #(.CLK_NS(CLK_NS)) u_sdram (.*, .clk(!clk));
 endmodule

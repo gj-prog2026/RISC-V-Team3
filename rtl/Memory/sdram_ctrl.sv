@@ -10,6 +10,13 @@
 //DQ is split into DqOut / DqOe / DqIn so Verilator can simulate it,
 //the FPGA top does:  assign DRAM_DQ = DqOe ? DqOut : 16'bz;  DqIn = DRAM_DQ;
 //
+//clocking: the SDRAM chip's clock (DRAM_CLK) is the controller clock inverted (180 degrees).
+//Everything the controller drives on a rising edge is taken by the chip half a cycle later,
+//and read data the chip drives after its edge is sampled by the controller half a cycle
+//after that, so every pin has about half a period of setup and hold whatever the board delays
+//are. A command set on rising edge k reaches the chip at k + 1/2, so beat 0 of a READ is
+//sampled on rising edge k + CL and beat 1 on k + CL + 1 (the sim model runs on negedge clk)
+//
 //timing parameters are in clock cycles (defaults are for 50 MHz, 20 ns)
 module sdram_ctrl #(
     parameter INIT_CYCLES = 10000,  //200 us power-up wait (10000 x 20 ns)
@@ -56,9 +63,10 @@ module sdram_ctrl #(
 
     //how long to wait after the last step of an access before the next ACTIVE
     //read:  auto precharge starts 2 clocks (burst length) after READ, then T_RP
+    //       (the last beat is sampled CL + 1 edges after READ)
     //write: auto precharge starts T_WR after the 2nd beat, then T_RP
     //both:  ACTIVE to ACTIVE must be at least T_RC
-    localparam int RD_GAP0 = (T_RP - CL > T_RC - T_RCD - CL - 2) ? T_RP - CL : T_RC - T_RCD - CL - 2;
+    localparam int RD_GAP0 = (T_RP - CL + 1 > T_RC - T_RCD - CL - 1) ? T_RP - CL + 1 : T_RC - T_RCD - CL - 1;
     localparam int RD_GAP  = (RD_GAP0 > 1) ? RD_GAP0 : 1;
     localparam int WR_GAP0 = (T_WR + T_RP > T_RC - T_RCD - 1) ? T_WR + T_RP : T_RC - T_RCD - 1;
     localparam int WR_GAP  = (WR_GAP0 > 1) ? WR_GAP0 : 1;
@@ -183,14 +191,16 @@ module sdram_ctrl #(
                     if (wr_q) begin
                         cmd   <= C_WR;
                         DqOe  <= 1'b1;
-                        DqOut <= wdata_q[15:0];             //beat 0 goes with the command
+                        DqOut <= wdata_q[15:0];             //beat 0 goes with the command (same edge)
                         Dqm   <= ~be_q[1:0];
                         state <= S_WR1;
                     end else begin
                         cmd   <= C_RD;
-                        state <= S_WAIT;                    //first beat comes CL edges after the SDRAM sees READ
-                        cnt   <= wait_n(CL + 1);
-                        ret   <= S_RD0;
+                        //the chip sees READ half a cycle from now, beat 0 is driven after its
+                        //(CL-1)th edge after that and sampled here CL edges from now, in the
+                        //middle of its valid window
+                        if (CL > 1) begin state <= S_WAIT; cnt <= wait_n(CL); ret <= S_RD0; end
+                        else state <= S_RD0;
                     end
                 end
 

@@ -5,10 +5,12 @@
 //SDRAM: 64 MB IS42S16320 on the board, driven by rtl/Memory/sdram_ctrl.sv
 //
 //Clocks come from a PLL (altpll, 50 MHz in):
-//  c0 = 50 MHz, 0 degrees   -> the CPU and the SDRAM controller
-//  c1 = 50 MHz, -3 ns       -> DRAM_CLK pin. The SDRAM chip's clock edge comes slightly
-//                              before the FPGA's, which gives the commands time to settle
-//                              and keeps read data in the same cycle as in simulation
+//  c0 = 12.5 MHz, 0 degrees   -> the CPU and the SDRAM controller
+//  c1 = 12.5 MHz, 180 degrees -> DRAM_CLK pin. The chip clocks in the controller's outputs
+//                                half a cycle (40 ns) after they change, and the controller
+//                                samples read data half a cycle after the chip drives it,
+//                                so every SDRAM pin has ~40 ns setup and hold. sdram_ctrl
+//                                counts its read latency for this (the sim model runs on negedge)
 module de10_top (
     input  logic        MAX10_CLK1_50,
     input  logic [1:0]  KEY,             //active low
@@ -45,7 +47,7 @@ module de10_top (
         .clk1_multiply_by       (1),
         .clk1_divide_by         (4),
         .clk1_duty_cycle        (50),
-        .clk1_phase_shift ("-20000"),       //ps, sdram clock ahead
+        .clk1_phase_shift       ("40000"),       //ps, half of the 80 ns period = 180 degrees (sdram_ctrl relies on this)
         .port_inclk0            ("PORT_USED"),
         .port_clk0              ("PORT_USED"),
         .port_clk1              ("PORT_USED"),

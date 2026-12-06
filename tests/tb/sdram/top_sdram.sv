@@ -19,8 +19,9 @@ module top_sdram (
         .DRAM_DQ_OUT(dq_out), .DRAM_DQ_OE(dq_oe), .DRAM_DQ_IN(dq_in)
     );
 
+    //the chip clock is the cpu clock inverted, like DRAM_CLK on the board (fpga/de10_top.sv)
     sdram_model ram (
-        .clk(clk), .Cke(cke), .CsN(cs_n), .RasN(ras_n), .CasN(cas_n), .WeN(we_n),
+        .clk(!clk), .Cke(cke), .CsN(cs_n), .RasN(ras_n), .CasN(cas_n), .WeN(we_n),
         .Ba(ba), .A(addr), .Dqm(dqm), .DqOut(dq_out), .DqOe(dq_oe), .DqIn(dq_in),
         .Errors(Errors), .Refreshes(), .ModeSet()
     );
