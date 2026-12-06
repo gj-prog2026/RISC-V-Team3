@@ -48,8 +48,22 @@ first build takes about 1-2 hours.
    - Bootloaders → opensbi → Additional build variables: `PLATFORM_RISCV_ISA=rv32ima_zicsr_zifencei`
      (OpenSBI otherwise uses compressed instructions, which our CPU doesn't have)
 2. `make linux-menuconfig`: turn off `EFI` first (it forces compressed instructions on), then
-   `RISCV_ISA_C` and `FPU`.
-3. `make`. The images are `output/images/fw_jump.bin` and `output/images/Image`.
+   `RISCV_ISA_C` and `FPU`. To fit the board's 64 MB, also turn off `MODULES` (the default
+   config installs 20 MB of GPU and media driver modules), `DRM`, `MEDIA_SUPPORT`, `SOUND`,
+   `USB_SUPPORT`, `PCI`, `DEBUG_VM_PGTABLE`, `BLOCK`, `NETDEVICES`, `WIRELESS`, `IPV6`,
+   `NETFILTER`, `NET_9P`, `NFS_FS`, `VT`, `VIRTIO_MENU` and `FTRACE`, and turn on
+   `CC_OPTIMIZE_FOR_SIZE`.
+3. In `make menuconfig`, System configuration → Network interface to configure through DHCP:
+   leave it empty (there is no network card, and the start-up script would wait for `eth0`).
+4. `rm -rf output/target/lib/modules` (Buildroot never deletes old files from `output/target`),
+   then `make linux-rebuild` and `make`. The images are `output/images/fw_jump.bin` and
+   `output/images/Image`, with a 4.3 MB root filesystem built into the kernel.
+
+With these settings the image boots to the login prompt in QEMU with `-m 64M`, the board's
+memory size: `free -m` shows 40 MB total and 29 MB available at the prompt.
+
+`board.dts` / `board.dtb` is the device tree for the DE10-Lite: 64 MB of SDRAM, and the UART
+clocked at the real 12.5 MHz (Linux sets the baud divisor to 7, about 111600 baud).
 
 The same images boot in QEMU with the emulated CPU limited to our extensions:
 
