@@ -12,6 +12,20 @@ import fpu_pkg::*;
     //uart pins (16550 at 0x10000000)
     output logic             uart_tx,
     input  logic             uart_rx,
+
+    //board C peripherals
+    output logic             spi_cs_n,  // chip select (pulled to 0 to initiate comms)
+    output logic             spi_sclk,  // seial clock
+
+    output logic             spi_mosi,  // master out, slave in (bits from fpga to sensor)
+    input  logic             spi_miso,  // bits back from sensor to fpga
+    
+    output logic [9:0]       ledr,      // the led lights (red)
+    input  logic [9:0]       sw,        // the 10 switches
+    input  logic [1:0]       key,       // the 2 push buttons
+    output logic [7:0]       hex0, hex1, hex2, hex3, hex4, hex5,    // the 6 7-segment displays on DE10-Lite
+    output logic             wdt_timeout,
+
     //sdram pins, only used when USE_SDRAM = 1
     output logic             DRAM_CKE, DRAM_CS_N, DRAM_RAS_N, DRAM_CAS_N, DRAM_WE_N,
     output logic [1:0]       DRAM_BA,
@@ -778,10 +792,23 @@ endgenerate
 //uart (Ginger's 16550, rtl/uart) at 0x10000000, registers 4 bytes apart, use lw/sw
 //the access happens on the cycle the instruction leaves Memory, so a stalled store
 //isn't sent twice and a stalled load of RBR doesn't pop the byte early
-assign IsUart_M  = (DataPA_M[31:28] == 4'h1);
+assign IsUart_M  = (DataPA_M[31:12] == 20'h10000);
+assign IsSpi_M   = (DataPA_M[31:12] == 20'h10001);
+assign IsGpio_M  = (DataPA_M[31:12] == 20'h10002);
+assign IsSeg7_M  = (DataPA_M[31:12] == 20'h10003);
+assign IsWdt_M   = (DataPA_M[31:12] == 20'h10004);
 assign IsClint_M = (DataPA_M[31:16] == 16'h0200);
 assign IsPlic_M  = (DataPA_M[31:26] == 6'b000011);
 assign IsMmio_M  = IsUart_M || IsClint_M || IsPlic_M;
+
+//-------------------------------- Instantiate every peripheral -------------------------------------------//
+
+logic MmioAccess_M;
+assign MmioAccess_M = (LoadM_M || (MemWrite_M && !MemKill_M)) && !Stall_M;
+
+//board C peripherals (memory-mapped, 4 KB slot each)
+logic   IsSpi_M, IsGpio_M, IsSeg7_M, IsWdt_M;
+logic [WIDTH-1:0] SpiRData_M, GpioRData_M, Seg7RData_M, WdtRData_M;
 
 uart_top uart0 (
     .clk_i   (clk),
@@ -829,7 +856,86 @@ plic plic0 (
     .seip_o     (Seip)
 );
 
-assign ReadData_M = IsClint_M ? ClintRData_M : IsPlic_M ? PlicRData_M : IsUart_M ? UartRData_M : CacheLoad_M;
+//spi master at 0x10001000 (ADXL345 accelerometer, mode 3): +0x0 tx (w), +0x4 rx (r), +0x8 status (r, 1 = busy), +0xC cs (r/w, 1 = selected)
+// DIV = 10: sclk = 12.5 MHz / (2 x 10) = 625 kHz (ADXL345 max 5 MHz)
+spi_master #(.DIV(10)) spi0 (                 
+    .clk        (clk),
+    .rst        (rst),
+    .mmio_valid (IsSpi_M && MmioAccess_M),   // a real load/store to SPI's 4 KB slot this cycle
+    .mmio_we    (MemWrite_M),        // 1 = store (CPU sends a byte / sets cs), 0 = load (CPU reads rx / status / cs)
+    .mmio_size  (funct3_M[1:0]),    // access width: 00 byte, 01 half, 10 word; spi only accepts 10 (lw/sw)
+    .mmio_addr  (DataPA_M),     // spi uses addr[3:2] to pick the register
+    .mmio_wdata (WriteData_M),   // value being stored (sw): the byte to send, or cs
+    .mmio_rdata (SpiRData_M),                 
+    .mmio_ready (),             // always answers in the same cycle: not needed
+    .mmio_error (),                           
+    .spi_cs_n   (spi_cs_n),    // top-level pins: chip select out (active low), serial clock out, data out to sensor, data in from sensor
+    .spi_sclk   (spi_sclk),                   
+    .spi_mosi   (spi_mosi),                       
+    .spi_miso   (spi_miso)                    
+);
+
+//gpio at 0x10002000: +0x0 LEDs (r/w), +0x4 switches (r), +0x8 keys (r, pressed = 1)
+gpio gpio0 (
+    .clk        (clk),
+    .rst        (rst),
+    .mmio_valid (IsGpio_M && MmioAccess_M),  // check if it is accessing GPIO's slot
+    .mmio_we    (MemWrite_M),                 // store or load: for GPIOs, store means CPU driving the output and load means CPU reading from peripheral
+    .mmio_size  (funct3_M[1:0]),              // number of bytes of load/store: the 2 bits here select the size of the mem access (10: codes for word(32 bit) access)
+    .mmio_addr  (DataPA_M),                   // pick the register
+    .mmio_wdata (WriteData_M),                // value from sw (store write)
+    .mmio_rdata (GpioRData_M),                // value for lw, goes to the read mux
+    .mmio_ready (),                          
+    .mmio_error (),                           // not wired to a trap yet (like the clint)
+    .ledr       (ledr),                       // top-level output pins: led (out) / switches (in) / push buttons (in)
+    .sw         (sw),
+    .key        (key)
+);
+
+//7-segment at 0x10003000: +0x0 value (r/w), 6 hex digits, hex0 = value[3:0] ... hex5 = value[23:20]
+seg7 seg0 (
+    .clk        (clk),
+    .rst        (rst),
+    .mmio_valid (IsSeg7_M && MmioAccess_M),  // a real load/store to 7-seg's slot
+    .mmio_we    (MemWrite_M),     // 1 = store, 0 = load
+    .mmio_size  (funct3_M[1:0]),              
+    .mmio_addr  (DataPA_M),      // seg7 has one register at +0x0 (checks addr[3:2] == 0)
+    .mmio_wdata (WriteData_M),                
+    .mmio_rdata (Seg7RData_M),                
+    .mmio_ready (),                           
+    .mmio_error (),                           
+    .hex0       (hex0),    // top-level pins: active low, bit 7 = decimal point
+    .hex1       (hex1),
+    .hex2       (hex2),
+    .hex3       (hex3),
+    .hex4       (hex4),
+    .hex5       (hex5)
+);
+
+//watchdog at 0x10004000: +0x0 control (r/w), +0x4 timeout (r/w while disabled), +0x8 kick (w, 0xA5A55A5A), +0xC status (r), +0x10 counter (r)
+// DEFAULT_TIMEOUT = 25,000,000 cycles = 2 s at 12.5 MHz
+watchdog wdt0 ( 
+    .clk              (clk),
+    .rst              (rst),
+    .MMIO_valid       (IsWdt_M && MmioAccess_M),  
+    .MMIO_we          (MemWrite_M),   // 1 = store (enable / set timeout / kick), 0 = load (read control / status / counter)
+    .MMIO_size        (funct3_M[1:0]),           
+    .MMIO_addr        (DataPA_M[11:0]),   // 12-bit port: only the offset inside the slot is passed
+    .MMIO_wdata       (WriteData_M),              
+    .MMIO_rdata       (WdtRData_M),               
+    .MMIO_ready       (),                         
+    .MMIO_error       (),                         
+    .watchdog_timeout (wdt_timeout)   // top-level pin: goes high on timeout (stays high until rst)
+);
+
+assign ReadData_M = IsClint_M ? ClintRData_M :      // go through the check of each peripheral one by one and select i. if none of the peripherals, data read is from cache
+                    IsPlic_M  ? PlicRData_M  :
+                    IsUart_M  ? UartRData_M  :
+                    IsSpi_M   ? SpiRData_M   :
+                    IsGpio_M  ? GpioRData_M  :
+                    IsSeg7_M  ? Seg7RData_M  :
+                    IsWdt_M   ? WdtRData_M   :
+                                CacheLoad_M;
 
 //---------------- privilege ----------------
 //the access in Memory, checked for alignment before it starts (AMO, LR and SC are word accesses)

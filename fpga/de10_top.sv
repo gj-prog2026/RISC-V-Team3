@@ -1,9 +1,10 @@
 //DE10-Lite board wrapper for the pipelined CPU, SDRAM version (USE_SDRAM = 1)
-//KEY0 = reset (the CPU also resets itself at power-up), KEY1 = trigger
-//LEDR[9:0] = a0[9:0], HEX5..HEX0 = a0[23:0] in hex
+// this wrapper is for board c microcontroller specifically
+//KEY0 = reset (the CPU also resets itself at power-up), KEY1 = trigger (also readable through GPIO)
+//LEDR, SW, KEY: GPIO at 0x10002000; HEX5..HEX0: 7-segment at 0x10003000
 //UART on the Arduino header, 115200 8N1: D1 = TX out of the FPGA, D0 = RX into the FPGA
 //SDRAM: 64 MB IS42S16320 on the board, driven by rtl/Memory/sdram_ctrl.sv
-//
+
 //Clocks come from a PLL (altpll, 50 MHz in):
 //  c0 = 50 MHz, 0 degrees   -> the CPU and the SDRAM controller
 //  c1 = 50 MHz, -3 ns       -> DRAM_CLK pin. The SDRAM chip's clock edge comes slightly
@@ -12,11 +13,16 @@
 module de10_top (
     input  logic        MAX10_CLK1_50,
     input  logic [1:0]  KEY,             //active low
-    input  logic [9:0]  SW,              //not used yet
+    input  logic [9:0]  SW,              //read through GPIO
     output logic [9:0]  LEDR,
     output logic [7:0]  HEX0, HEX1, HEX2, HEX3, HEX4, HEX5,  //active low, bit 7 = DP
     output logic        UART_TXD,        //Arduino D1, to the adapter's RX
     input  logic        UART_RXD,        //Arduino D0, from the adapter's TX
+    //G-sensor (ADXL345) on the board
+    output logic        GSENSOR_CS_N,    //chip select, active low
+    output logic        GSENSOR_SCLK,    //spi clock
+    output logic        GSENSOR_SDI,     //data to the sensor (MOSI)
+    input  logic        GSENSOR_SDO,     //data from the sensor (MISO)
     //SDRAM
     output logic        DRAM_CLK,
     output logic        DRAM_CKE,
@@ -98,7 +104,22 @@ module de10_top (
         .DRAM_DQM    (dqm),
         .DRAM_DQ_OUT (dq_out),
         .DRAM_DQ_OE  (dq_oe),
-        .DRAM_DQ_IN  (DRAM_DQ)
+        .DRAM_DQ_IN  (DRAM_DQ),
+        //board C peripherals
+        .spi_cs_n    (GSENSOR_CS_N),
+        .spi_sclk    (GSENSOR_SCLK),
+        .spi_mosi    (GSENSOR_SDI),
+        .spi_miso    (GSENSOR_SDO),
+        .ledr        (LEDR),
+        .sw          (SW),
+        .key         (KEY),
+        .hex0        (HEX0),
+        .hex1        (HEX1),
+        .hex2        (HEX2),
+        .hex3        (HEX3),
+        .hex4        (HEX4),
+        .hex5        (HEX5),
+        .wdt_timeout ()     // watchdog timer
     );
 
     //the controller splits DQ into out / output-enable / in (so Verilator can simulate it),
@@ -107,27 +128,4 @@ module de10_top (
     assign DRAM_UDQM = dqm[1];
     assign DRAM_LDQM = dqm[0];
 
-    //---------------- displays ----------------
-    assign LEDR = a0[9:0];
-
-    //hex digit to 7-segment, active low, segments g..a
-    function automatic logic [6:0] seg7 (input logic [3:0] d);
-        case (d)
-            4'h0: seg7 = 7'b1000000;  4'h1: seg7 = 7'b1111001;
-            4'h2: seg7 = 7'b0100100;  4'h3: seg7 = 7'b0110000;
-            4'h4: seg7 = 7'b0011001;  4'h5: seg7 = 7'b0010010;
-            4'h6: seg7 = 7'b0000010;  4'h7: seg7 = 7'b1111000;
-            4'h8: seg7 = 7'b0000000;  4'h9: seg7 = 7'b0010000;
-            4'hA: seg7 = 7'b0001000;  4'hB: seg7 = 7'b0000011;
-            4'hC: seg7 = 7'b1000110;  4'hD: seg7 = 7'b0100001;
-            4'hE: seg7 = 7'b0000110;  default: seg7 = 7'b0001110;
-        endcase
-    endfunction
-
-    assign HEX0 = {1'b1, seg7(a0[3:0])};
-    assign HEX1 = {1'b1, seg7(a0[7:4])};
-    assign HEX2 = {1'b1, seg7(a0[11:8])};
-    assign HEX3 = {1'b1, seg7(a0[15:12])};
-    assign HEX4 = {1'b1, seg7(a0[19:16])};
-    assign HEX5 = {1'b1, seg7(a0[23:20])};
 endmodule

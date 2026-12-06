@@ -76,6 +76,10 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/extensiona/lrsc.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mdu_execute.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mdu/mdu_top.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mdu/common/mdu_decode.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/gpio/gpio.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/seg7/seg7.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/spi/spi_master.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/watchdog/watchdog.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mdu/div/div_fsm.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mdu/div/div_loop_reg.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mdu/div/div_negate.sv
@@ -153,6 +157,10 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/fpu/noncomp/noncomp_result
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/fpu/noncomp/noncomp_sign_logic.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/fpu/noncomp/noncomp_top.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/Memory/sdram_ctrl.sv
+
+# set_location_assignment [location] -to [signal]
+# set_instance_assignment -name [setting (e.g. IO_STANDARD)] [value] -to [signal]
+# set_instance is diff from set_location as set_instance is applying a setting (an option in how Quartus builds sth)
 
 set_location_assignment PIN_P11 -to MAX10_CLK1_50
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to MAX10_CLK1_50
@@ -296,6 +304,7 @@ set_location_assignment PIN_N20 -to HEX5[6]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX5[6]
 set_location_assignment PIN_L19 -to HEX5[7]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX5[7]
+
 # uart on the Arduino header (D0 = PIN_AB5, D1 = PIN_AB6)
 set_location_assignment PIN_AB6 -to UART_TXD
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART_TXD
@@ -303,6 +312,18 @@ set_location_assignment PIN_AB5 -to UART_RXD
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART_RXD
 set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to UART_RXD
 
+# assignment of the GSENSOR pins
+set_location_assignment PIN_V11 -to GSENSOR_SDI
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GSENSOR_SDI
+
+set_location_assignment PIN_V12 -to GSENSOR_SDO
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GSENSOR_SDO
+
+set_location_assignment PIN_AB16 -to GSENSOR_CS_N
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GSENSOR_CS_N
+
+set_location_assignment PIN_AB15 -to GSENSOR_SCLK
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GSENSOR_SCLK
 # SDRAM (IS42S16320), pins checked against the DE10-Lite User Manual SDRAM pin table
 set_location_assignment PIN_L14 -to DRAM_CLK
 set_location_assignment PIN_N22 -to DRAM_CKE
