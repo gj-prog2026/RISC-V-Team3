@@ -9,7 +9,7 @@ module watchdog #(
     input logic MMIO_valid,
     input logic MMIO_we,
     input logic [1:0]  MMIO_size,
-    input logic [31:0] MMIO_addr,
+    input logic [11:0] MMIO_addr,
     input logic [31:0] MMIO_wdata,
 
     output logic [31:0] MMIO_rdata,
@@ -35,8 +35,8 @@ module watchdog #(
 
     assign MMIO_ready = MMIO_valid && !rst;
     assign write_en = MMIO_valid && MMIO_ready && MMIO_we && !MMIO_error;
-    assign kick_valid = write_en && (MMIO_addr[11:0] == KICK_ADDR) && (MMIO_wdata == KICK_VALUE);
-    assign disable_req = write_en && (MMIO_addr[11:0] == CONTROL_ADDR) && !MMIO_wdata[0];
+    assign kick_valid = write_en && (MMIO_addr == KICK_ADDR) && (MMIO_wdata == KICK_VALUE);
+    assign disable_req = write_en && (MMIO_addr == CONTROL_ADDR) && !MMIO_wdata[0];
 
     // MMIO read and access check
     always_comb begin
@@ -47,7 +47,7 @@ module watchdog #(
                 MMIO_error = 1'b1;
             end
             else begin
-                case (MMIO_addr[11:0])
+                case (MMIO_addr)
                     CONTROL_ADDR: begin
                         MMIO_rdata =
                             {31'b0, watchdog_enable};
@@ -88,7 +88,7 @@ module watchdog #(
             timeout_value <= (DEFAULT_TIMEOUT == 32'b0) ? 32'd1 : DEFAULT_TIMEOUT;
         end
         else if (write_en) begin
-            case (MMIO_addr[11:0])
+            case (MMIO_addr)
                 CONTROL_ADDR:
                     watchdog_enable <= MMIO_wdata[0];
                 TIMEOUT_ADDR:
