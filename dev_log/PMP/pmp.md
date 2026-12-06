@@ -1,3 +1,5 @@
+> **Note for this branch (`cpu/boot-linux-without-fpu`):** this log documents Bertha's standalone PMP design (`rtl/pmp/pmp_checker.sv`, `pmp_regs.sv`, `pmp.sv`) from the `feature/pmp` branch. Those files are not on this branch. Here the PMP lives inside Honglin's `privilege_unit`: the `pmpcfg`/`pmpaddr`/`mseccfg` CSRs are in his CSR file, and his `pmp_access_check.sv` follows the same TOR/NA4/NAPOT matching, lowest-entry priority and permission rules described below, with one checker each for fetch, load/store and the page-table walker. This log is kept as the design reference for how the checker works. How the checks were switched on in `top.sv`, the test changes, and the results are in [pmp_enable.md](pmp_enable.md).
+
 # PMP Development Log (Bertha)
 
 PMP (Physical Memory Protection): 16 entries, their CSRs, and a checker that decides if a physical access is allowed. One checker sits on fetch, one on the LSU and one on the page-table walker, so a bad access becomes an access fault before it reaches the caches.
