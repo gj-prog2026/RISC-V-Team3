@@ -9,7 +9,7 @@ main:
     li      s6, 0
 
     # PMP entry 0: whole address space, RWX for S/U (same as OpenSBI)
-    # allow S/U-modes to read/write anywhere (since PMP by default blocks it)
+    # allow S/U-modes to read/write/execute anywhere (since PMP by default blocks it)
     li      t0, -1
     csrw    pmpaddr0, t0
     li      t0, 0x1F       # A = NAPOT, X W R = 111

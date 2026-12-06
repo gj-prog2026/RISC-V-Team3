@@ -15,6 +15,13 @@ main:
     li      s1, THRM
     li      s6, 0                   # interrupts taken
 
+    # PMP entry 0: whole address space, RWX for S/U (same as OpenSBI)
+    # allow S/U-modes to read/write/execute anywhere (since PMP by default blocks it)
+    li      t0, -1
+    csrw    pmpaddr0, t0
+    li      t0, 0x1F       # A = NAPOT, X W R = 111
+    csrw    pmpcfg0, t0
+
     # divisor 1 so a byte takes 160 cycles, 8N1, receive interrupt on
     li      t0, 0x80
     sw      t0, 0x0C(s0)
