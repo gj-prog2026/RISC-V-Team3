@@ -26,7 +26,13 @@ module sdram_ctrl #(
     parameter T_RCD       = 1,      //ACTIVE to READ/WRITE        15 ns
     parameter T_RC        = 4,      //ACTIVE to ACTIVE / REFRESH  60-63 ns
     parameter T_WR        = 2,      //last write data to precharge (2 clocks)
-    parameter T_MRD       = 2       //LOAD MODE to next command   (2 clocks)
+    parameter T_MRD       = 2,      //LOAD MODE to next command   (2 clocks)
+    //---- board debug knobs (change one per build, the sims pass with the defaults) ----
+    parameter RD_ADJ      = 0,      //read beat 0 sampled CL + RD_ADJ edges after READ (-1, 0 or +1)
+    parameter DQM_MODE    = 1,      //0 = DQM low except write byte masks (old)
+                                    //1 = DQM high except the two beats of each access
+                                    //2 = like 0, but DQM high for 6 cycles after a write burst
+    parameter EARLY_DQ    = 1       //1 = drive write beat 0 on DQ already during ACTIVE
 )(
     input  logic        clk,
     input  logic        rst,
@@ -66,7 +72,8 @@ module sdram_ctrl #(
     //       (the last beat is sampled CL + 1 edges after READ)
     //write: auto precharge starts T_WR after the 2nd beat, then T_RP
     //both:  ACTIVE to ACTIVE must be at least T_RC
-    localparam int RD_GAP0 = (T_RP - CL + 1 > T_RC - T_RCD - CL - 1) ? T_RP - CL + 1 : T_RC - T_RCD - CL - 1;
+    localparam int CLX     = CL + RD_ADJ;   //edges from READ to sampling beat 0
+    localparam int RD_GAP0 = (T_RP - CLX + 1 > T_RC - T_RCD - CLX - 1) ? T_RP - CLX + 1 : T_RC - T_RCD - CLX - 1;
     localparam int RD_GAP  = (RD_GAP0 > 1) ? RD_GAP0 : 1;
     localparam int WR_GAP0 = (T_WR + T_RP > T_RC - T_RCD - 1) ? T_WR + T_RP : T_RC - T_RCD - 1;
     localparam int WR_GAP  = (WR_GAP0 > 1) ? WR_GAP0 : 1;
@@ -82,6 +89,7 @@ module sdram_ctrl #(
     logic [15:0] ref_timer;         //counts down to the next refresh
     logic        ref_due;
     logic [3:0]  cmd;
+    logic [2:0]  wr_mask;           //DQM_MODE 2: cycles of DQM high left after a write
 
     //latched request
     logic        wr_q;
@@ -112,11 +120,15 @@ module sdram_ctrl #(
     end
 
     always_ff @(posedge clk) begin
-        //defaults: NOP, not driving DQ, no ready pulse
+        //defaults: NOP, not driving DQ, no ready pulse, DQM high
+        //DQM is high except for the two beats of each access, so if the chip's burst is
+        //ever longer than 2 the extra write beats are masked and the extra read beats are
+        //not driven (the board showed a write wrapping round an 8-column block)
         cmd      <= C_NOP;
         DqOe     <= 1'b0;
-        Dqm      <= 2'b00;
+        Dqm      <= (DQM_MODE == 1 || (DQM_MODE == 2 && wr_mask != 0)) ? 2'b11 : 2'b00;
         MemReady <= 1'b0;
+        if (wr_mask != 0) wr_mask <= wr_mask - 1;
 
         if (rst) begin
             Cke      <= 1'b0;                //clock enable low until reset is released
@@ -124,6 +136,7 @@ module sdram_ctrl #(
             cnt      <= 16'(INIT_CYCLES);
             ref_n    <= 4'd0;
             InitDone <= 1'b0;
+            wr_mask  <= 3'd0;
             A        <= 13'd0;
             Ba       <= 2'd0;
             Dqm      <= 2'b11;
@@ -180,11 +193,10 @@ module sdram_ctrl #(
                         cmd     <= C_ACT;
                         Ba      <= MemAddr[25:24];
                         A       <= MemAddr[23:11];          //row
-                        //write: put beat 0 on DQ now, a cycle before WRITE. The chip ignores DQ
-                        //during ACTIVE, and on the board the first beat was otherwise taken
-                        //before the pins had switched (it stored the previous value on DQ)
-                        DqOe    <= MemWr;
-                        DqOut   <= MemWData[15:0];
+                        if (EARLY_DQ && MemWr) begin        //write: put beat 0 on DQ already with ACTIVE
+                            DqOe  <= 1'b1;                  //(the chip ignores DQ for ACTIVE), so it has
+                            DqOut <= MemWData[15:0];        //been stable a whole cycle when WRITE comes
+                        end
                         if (T_RCD > 1) begin state <= S_WAIT; cnt <= wait_n(T_RCD); ret <= S_RW; end
                         else state <= S_RW;
                     end
@@ -201,16 +213,19 @@ module sdram_ctrl #(
                         state <= S_WR1;
                     end else begin
                         cmd   <= C_RD;
+                        Dqm   <= 2'b00;                     //read DQM latency is 2: unmask beats 0 and 1
                         //the chip sees READ half a cycle from now, beat 0 is driven after its
                         //(CL-1)th edge after that and sampled here CL edges from now, in the
                         //middle of its valid window
-                        if (CL > 1) begin state <= S_WAIT; cnt <= wait_n(CL); ret <= S_RD0; end
+                        wr_mask <= 3'd0;
+                        if (CLX > 1) begin state <= S_WAIT; cnt <= wait_n(CLX); ret <= S_RD0; end
                         else state <= S_RD0;
                     end
                 end
 
                 //write beat 1, the word is in the SDRAM after this
                 S_WR1: begin
+                    if (DQM_MODE == 2) wr_mask <= 3'd6;
                     DqOe     <= 1'b1;
                     DqOut    <= wdata_q[31:16];
                     Dqm      <= ~be_q[3:2];
@@ -232,7 +247,8 @@ module sdram_ctrl #(
                 end
 
                 S_WAIT: begin
-                    DqOe <= (ret == S_RW) && wr_q;          //keep beat 0 on DQ until WRITE (T_RCD > 1)
+                    if (ret == S_RD0) Dqm <= 2'b00;         //still unmasking the read beats
+                    if (EARLY_DQ && ret == S_RW && wr_q) DqOe <= 1'b1; //keep beat 0 on DQ until WRITE (T_RCD > 1)
                     if (cnt <= 1) state <= ret;
                     cnt <= cnt - 1;
                 end
