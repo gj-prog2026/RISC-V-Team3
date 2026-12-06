@@ -45,7 +45,7 @@ module de10_top (
         .clk1_multiply_by       (1),
         .clk1_divide_by         (4),
         .clk1_duty_cycle        (50),
-        .clk1_phase_shift       ("-3000"),       //ps, sdram clock 3 ns ahead: the controller samples read data on the CL-th edge
+        .clk1_phase_shift ("-20000"),       //ps, sdram clock ahead
         .port_inclk0            ("PORT_USED"),
         .port_clk0              ("PORT_USED"),
         .port_clk1              ("PORT_USED"),
