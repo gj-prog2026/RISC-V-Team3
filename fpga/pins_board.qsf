@@ -164,3 +164,7 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GSENSOR_CS_N
 
 set_location_assignment PIN_AB15 -to GSENSOR_SCLK
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GSENSOR_SCLK
+
+# servo PWM on Arduino header D2
+set_location_assignment PIN_AB7 -to PWM_OUT
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to PWM_OUT

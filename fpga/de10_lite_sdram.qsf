@@ -4,6 +4,7 @@ set_global_assignment -name DEVICE 10M50DAF484C7G
 set_global_assignment -name TOP_LEVEL_ENTITY de10_top
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
 set_global_assignment -name SDC_FILE de10_lite_sdram.sdc
+set_global_assignment -name NUM_PARALLEL_PROCESSORS ALL
 # cpu runs at 12.5 MHz (80 ns), so sdram refresh every 90 cycles = 7.2 us (limit 7.8 us)
 set_parameter -name REF_CYCLES 90 -to "top:cpu|sdram_ctrl:g_cache.g_sdram.sdram"
 set_global_assignment -name SYSTEMVERILOG_FILE de10_top.sv
@@ -80,6 +81,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/gpio/gpio.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/seg7/seg7.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/spi/spi_master.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/watchdog/watchdog.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/pwm/pwm.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mdu/div/div_fsm.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mdu/div/div_loop_reg.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mdu/div/div_negate.sv
@@ -324,6 +326,10 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GSENSOR_CS_N
 
 set_location_assignment PIN_AB15 -to GSENSOR_SCLK
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to GSENSOR_SCLK
+
+# servo PWM on Arduino header D2
+set_location_assignment PIN_AB7 -to PWM_OUT
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to PWM_OUT
 # SDRAM (IS42S16320), pins checked against the DE10-Lite User Manual SDRAM pin table
 set_location_assignment PIN_L14 -to DRAM_CLK
 set_location_assignment PIN_N22 -to DRAM_CKE
@@ -369,5 +375,3 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to DRAM_*
 set_instance_assignment -name FAST_OUTPUT_REGISTER ON -to DRAM_*
 set_instance_assignment -name FAST_INPUT_REGISTER ON -to DRAM_DQ[*]
 set_instance_assignment -name FAST_OUTPUT_ENABLE_REGISTER ON -to DRAM_DQ[*]
-
-set_global_assignment -name LAST_QUARTUS_VERSION "25.1std.0 Lite Edition"
