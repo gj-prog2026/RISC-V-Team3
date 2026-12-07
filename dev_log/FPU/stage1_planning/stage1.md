@@ -24,11 +24,11 @@ The FPU should include the following modules:
 | Port | Width | Dir | Function |
 |---|---|---|---|
 | clk_i | 1 | in | Clock |
-| rst_ni | 1 | in | Active-low reset (pipeline valid bits, div/sqrt FSM) |
-| operands_i | 3 x 32 | in | Values of rs1, rs2, rs3 (rs3 only for FMA family) |
-| rnd_mode_i | 3 | in | RNE/RTZ/RDN/RUP/RMM, already resolved by core |
+| rst_i | 1 | in | Active-high reset (pipeline valid bits, div/sqrt FSM) |
+| operands_i | 3 x 32 | in | Values of rs1, rs2, rs3 (rs3 is used only for FMA) |
+| rnd_mode_i | 3 | in | RNE/RTZ/RDN/RUP/RMM, (5 modes only as 3'b111: DYN is resolved by core) |
 | op_i | enum | in | ADD, MUL, FMADD, DIV, SQRT, CMP, MINMAX, SGNJ, CLASS, F2I, I2F, ... |
-| op_mod_i | 1 | in | Variant: ADD->SUB, FMADD->FMSUB, F2I/I2F->unsigned |
+| op_mod_i | 1 | in | Variants: ADD->SUB, FMADD->FMSUB, F2I/I2F->unsigned |
 | tag_i | e.g. 6 | in | Carried unchanged: rd (5) + int/FP regfile select (1) |
 | in_valid_i | 1 | in | Inputs this cycle are a real instruction |
 | flush_i | 1 | in | Discard in-flight ops (only if wrong-path FP ops can reach the FPU) |

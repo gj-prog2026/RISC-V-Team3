@@ -21,6 +21,7 @@ int main(int argc, char** argv) {
     for (c = 0; c < n && !ctx->gotFinish(); c++) {
         top->clk = 0; top->eval();
         top->clk = 1; top->eval();
+        if (c % 10000000 == 0) fprintf(stderr, "[%lld M cycles]\n", c / 1000000);
     }
     fprintf(stderr, "\n[simulation stopped after %lld cycles]\n", c);
     top->final();

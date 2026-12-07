@@ -1,0 +1,16 @@
+sdram_model: preloaded 106754 cells from mem.hex
+sdram_model: first word 0x00050433
+[0 M cycles]
+[10 M cycles]
+[20 M cycles]
+[30 M cycles]
+[40 M cycles]
+[50 M cycles]
+[60 M cycles]
+[70 M cycles]
+[80 M cycles]
+[90 M cycles]
+[100 M cycles]
+
+[simulation stopped after 100300000 cycles]
+Loading rom.

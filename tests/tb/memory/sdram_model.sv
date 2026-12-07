@@ -74,6 +74,9 @@ module sdram_model #(
                     mem[key|25'd1] = test_array[i][31:16];
                 end
             end
+            $display("sdram_model: preloaded %0d cells from %s", mem.num(), flash_file);
+            $display("sdram_model: first word 0x%04h%04h", mem[25'd1], mem[25'd0]);
+            $fflush();
         end
     end
 
