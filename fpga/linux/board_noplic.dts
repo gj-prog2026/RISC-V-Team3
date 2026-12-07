@@ -1,0 +1,62 @@
+/* Device tree for the DE10-Lite board build (fpga/), loaded into SDRAM next to OpenSBI
+ * and the kernel. Same hardware as board_sim.dts, with the real board values:
+ *   64 MB SDRAM at 0x80000000, CPU and CLINT timer at 12.5 MHz, UART clocked at 12.5 MHz
+ * (Linux sets the baud divisor to 7, about 111600 baud, so PuTTY at 115200).
+ * No PLIC: the 8250 driver polls the UART, as in the simulation boot.
+ */
+/dts-v1/;
+/ {
+    #address-cells = <1>;
+    #size-cells = <1>;
+    compatible = "team3,riscv-soc";
+    model = "Team3 RV32 pipelined core (DE10-Lite)";
+
+    chosen {
+        bootargs = "console=ttyS0,115200 earlycon=sbi";
+        stdout-path = "/soc/serial@10000000";
+    };
+
+    cpus {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        timebase-frequency = <12500000>;    /* CLINT mtime counts CPU cycles */
+        cpu0: cpu@0 {
+            device_type = "cpu";
+            reg = <0>;
+            compatible = "riscv";
+            riscv,isa = "rv32ima_zicsr_zifencei";
+            mmu-type = "riscv,sv32";
+            status = "okay";
+            cpu0_intc: interrupt-controller {
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+            };
+        };
+    };
+
+    memory@80000000 {
+        device_type = "memory";
+        reg = <0x80000000 0x04000000>;       /* 64 MB SDRAM */
+    };
+
+    soc {
+        #address-cells = <1>;
+        #size-cells = <1>;
+        compatible = "simple-bus";
+        ranges;
+        serial@10000000 {
+            compatible = "ns16550a";
+            reg = <0x10000000 0x100>;
+            reg-shift = <2>;                 /* registers 4 bytes apart */
+            reg-io-width = <4>;              /* lw/sw only */
+            clock-frequency = <12500000>;    /* CPU clock */
+            current-speed = <115200>;
+        };
+        clint@2000000 {
+            compatible = "sifive,clint0", "riscv,clint0";
+            reg = <0x02000000 0x10000>;
+            interrupts-extended = <&cpu0_intc 3 &cpu0_intc 7>;
+        };
+    };
+};
