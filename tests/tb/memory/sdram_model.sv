@@ -5,7 +5,7 @@
 //every broken rule prints "SDRAM ERROR" and adds 1 to Errors
 //timings are in ns, CLK_NS is the clock period, so the same model checks 50 and 100 MHz
 /* verilator lint_off BLKSEQ */
-/* verilator lint_off UNUSEDSIGNAL */
+/* verilator lint_off UNUSED */
 /* verilator lint_off WIDTH */   //sim-only model, int/longint maths
 module sdram_model #(
     parameter int CLK_NS   = 20,
@@ -56,6 +56,26 @@ module sdram_model #(
     logic [15:0] rd_data [0:15];
     logic        rd_val  [0:15];
     logic        driving;
+
+//---------- preload memory into array to simulate SDRAM fault -------------------//
+    string       flash_file;
+    // size of array: 64MB = 2^26 bytes; but each entry is 32-bit so total words can be stored = 2^26 / 4 = 2^24
+    logic [31:0] test_array [0:(1 << 24) - 1];    // needed as cannot read file directly into mem
+    logic [24:0] key;
+    initial begin
+        if ($value$plusargs("flash=%s", flash_file)) begin
+            $readmemh(flash_file, test_array);
+            // i is A[25:2] so need 2 bits lower
+            for(int i = 0; i < (1 << 24); i++) begin
+                key = {i[23:0], 1'b0};
+                if(test_array[i] != 0) begin
+                    mem[key] = test_array[i][15:0];
+                    // key is always even so ORed with 0000..01 -> increases bit [0] from 0 to 1
+                    mem[key|25'd1] = test_array[i][31:16];
+                end
+            end
+        end
+    end
 
     function automatic bit later_than(longint t0, int ns);
         return (cyc - t0) * CLK_NS >= ns;
