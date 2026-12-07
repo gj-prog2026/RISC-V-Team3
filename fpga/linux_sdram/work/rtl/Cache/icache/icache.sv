@@ -33,7 +33,7 @@ module icache (
 
     data_cache ic (
         .clk       (clk),
-        .rst       (rst || Flush),
+        .rst       (rst || (Flush && !MemReq)),     // this means reset cannot happen if there is a request being processed to prevent deadlock
         .Addr      (CAddr),
         .MemRead   (cacheable && !Flush),
         .MemWrite  (1'b0),

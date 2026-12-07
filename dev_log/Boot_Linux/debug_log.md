@@ -16,3 +16,9 @@ Testing (fair) with simulation:
 -> leading to that, looked at the code for mem_arbiter.sv, icache.sv
 -> when there is Flush (fence.i is in Execute stage), it resets every signal so Memreq becomes 0 in the icache and the arbiter
 -> the sdram therefore goes to idle state and remains stuck there
+
+
+# 2nd hang
+
+from 2nd_hang_images/boot_linux_second_hang_hardware.png and 2nd_hang_images/boot_linux_second_hang_sim.png,
+it is confirmed the simulation now models the hardware correctly and after the first deadlock is fixed, the boot has progressed further than previously.

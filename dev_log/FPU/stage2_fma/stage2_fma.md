@@ -15,7 +15,7 @@ The unit computes `(±)(a × b) (±) c` for single-precision floats, and **round
 | `fnmsub.s` | `-(a*b) + c` | `fmul.s` | `a * b` |
 | `fnmadd.s` | `-(a*b) - c` | | |
 
-**Why "fused" matters.** A float can only hold about 7 significant decimal digits. Doing `a*b` and then `+c` as two separate instructions rounds twice. Rounding the product first can throw away exactly the digits that `+c` needed. Here is a decimal example with 3 significant digits:
+**Why do we need fused instructions** A float can only hold about 7 significant decimal digits. Doing `a*b` and then `+c` as two separate instructions rounds twice. Rounding the product first can throw away exactly the digits that `+c` needed. Here is a decimal example with 3 significant digits:
 
 ```
 a*b = 1.23 × 4.56 = 5.6088  → rounded 5.61

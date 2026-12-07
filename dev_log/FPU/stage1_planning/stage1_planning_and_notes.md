@@ -3,6 +3,8 @@ Stage 1 involves coming up with the general structure of the FPU and the ports i
 Current plan is to build the FPU in a standalone module before integrating to the pipelined cpu core.
 This development log will include: the general structure of the FPU, the CPU core and FPU respective responsibilities, the port list, some design choices and reference.
 
+## What is Floating Point Number
+
 ## General Structure
 The FPU should include the following modules:
 1. FMA (pipelined to increase clock frequency)
