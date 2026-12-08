@@ -110,14 +110,5 @@ The branches below together hold all of the project's work. Every other branch i
 | `feature/linux-boot-debug` | Linux boot in simulation and debugging |
 | `feature/fpga-build` | FPGA build, SDRAM fixes, UART loader |
 | `feature/smode` | Supervisor mode |
-| `Lab4`, `feature/alu`, `top`, `redpart` | Earlier Lab 4 single-cycle CPU (kept, but not counted in the tables above) |
+| `Lab4` | Earlier Lab 4 single-cycle CPU (kept, but not counted in the tables above) |
 
-**Kept but not counted:**
-
-- `feature/pmp`: a standalone PMP checker that was tested but not merged into the CPU, which uses the privilege unit's PMP check instead. It is the only copy of this code.
-
-**Duplicate or obsolete (safe to delete):**
-
-- Fully contained in a counted branch: `ALU`, `cache`, `doit`, `muxes`, `pc_result_mux`, `feature/bootrom`, `feature/boot-zifencei`, `feature/zifencei`, `feature/extensiona`, `feature/sdram`, `feature/sdram-without-fpu`, `feature/mdu`, `feature/mdu-integration`, `feature/fpu`, `feature/fpu-integration`, `fix/fpu-older-write`, `feature/branch-prediction`, `feature/mmu`, `feature/uart`, `feature/uart-integration`, `fix/quartus-syntax`, `feature/pmp-enable`, `feature/board-b-uart1`, `feature/board-c`, `feature/board-c-fpga`.
-- `cpu/boot-linux-bare-basic`: only two commits that delete `rtl/fpu` and `rtl/mdu`.
-- `mine/main`, `mine-a/main`: personal copies of `feature/boot-zifencei` and `feature/extensiona`.
