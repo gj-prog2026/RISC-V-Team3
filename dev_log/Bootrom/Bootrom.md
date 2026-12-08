@@ -18,11 +18,13 @@ The boot ROM is the first code after reset. It copies OpenSBI, the kernel and th
 | Address | Use |
 |---|---|
 | `0xBFC00000` | Boot ROM (reset PC), fetch only |
-| `0x00000000` - `0x00000FFF` | Reserved (project brief) |
-| `0x00001000` | OpenSBI |
-| `0x00004000` | Kernel |
-| `0x0000E000` | Device tree |
-| `0x00010000` | Stack top (grows down) and start of the flash window |
+| `0x80000000` | OpenSBI |
+| `0x80400000` | Kernel |
+| `0x80800000` | Stack top (grows down) |
+| `0x81000000` | Flash window, 64 KB (simulation only) |
+| `0x83F00000` | Device tree |
+
+The 64 MB SDRAM is at `0x80000000` - `0x83FFFFFF`, the same layout as the OpenSBI and Linux images. I first used low addresses (OpenSBI at `0x00001000`), but the low copy of the SDRAM has the CLINT at `0x02000000` in the middle, so I moved everything to the high copy.
 
 The flash header is the magic `0x544F4F42` ("BOOT") and the three image lengths, followed by the images. Because the lengths are in the header, the ROM doesn't need rebuilding when an image changes size. Addresses live in `tests/boot/memmap.inc`, shared by the ROM and the test programs.
 
@@ -34,7 +36,7 @@ The other direction still doesn't work: `lw` can't read the boot ROM, so the ROM
 
 ## Stage 3: Flash and fake firmware
 
-There's no flash chip, so the "flash" is the top 64 KB of RAM. The testbench preloads it when run with `+flash=<file>`; without it, every other test runs as before.
+There's no flash chip, so in simulation the "flash" is a 64 KB window of RAM at `0x81000000`. The testbench preloads it when run with `+flash=<file>`; without it, every other test runs as before.
 
 Two small programs stand in for OpenSBI and Linux, so the ROM can be tested on its own:
 
@@ -51,7 +53,7 @@ The device tree (`board.dts`) is real, and `mkflash.py` packs the three images i
 bash tests/boot/run_boot_tb.sh
 ```
 
-`PC_F` leaves the ROM (`bfc00048` → `bfc0004c` → `bfc00050`) and jumps to OpenSBI at `00001000`:
+`PC_F` leaves the ROM (`bfc00048` → `bfc0004c` → `bfc00050`) and jumps to OpenSBI (this screenshot is from the earlier layout, with OpenSBI at `00001000`):
 
 ![Jump from boot ROM to OpenSBI](../../tests/boot/images/bootrom_jump_to_sbi.png)
 
