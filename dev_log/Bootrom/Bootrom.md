@@ -48,8 +48,7 @@ The device tree (`board.dts`) is real, and `mkflash.py` packs the three images i
 `tests/boot/run_boot_tb.sh` builds the ROM, both fake programs and the dtb, packs `flash.mem`, then runs the CPU expecting `a0 = 0xB007`, with and without the data cache.
 
 ```bash
-RISCV_PREFIX=riscv64-elf- ./tests/boot/run_boot_tb.sh     # macOS (brew install riscv64-elf-binutils dtc googletest)
-./tests/boot/run_boot_tb.sh                               # Linux
+bash tests/boot/run_boot_tb.sh
 ```
 
 `PC_F` leaves the ROM (`bfc00048` → `bfc0004c` → `bfc00050`) and jumps to OpenSBI at `00001000`:
@@ -59,6 +58,13 @@ RISCV_PREFIX=riscv64-elf- ./tests/boot/run_boot_tb.sh     # macOS (brew install 
 The kernel finishes: `a0` goes from `0000b000` to `0000b007` while `PC_F` loops in RAM:
 
 ![Kernel sets a0 = 0xB007](../../tests/boot/images/bootrom_kernel_b007.png)
+
+**Test summary:**
+
+- The ROM finds the flash header, copies OpenSBI, the kernel and the device tree into RAM, and checks each copy.
+- It jumps to OpenSBI with `a0 = 0` and `a1` = the device tree address.
+- The fake OpenSBI and kernel run from RAM and the kernel sets `a0 = 0xB007`, with the data cache off and on.
+- Each failure has its own code in `a0`; the table shows how to trigger it.
 
 **Failure codes**, and how to trigger each one:
 
@@ -72,4 +78,3 @@ The kernel finishes: `a0` goes from `0000b000` to `0000b007` while `PC_F` loops 
 ## Next
 
 - Use `csrr a0, mhartid` now that the core has CSRs (the ROM still uses `li a0, 0`).
-- The ROM is 512 bytes today; the brief allows 4 KB.
