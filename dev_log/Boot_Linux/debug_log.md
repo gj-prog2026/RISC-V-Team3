@@ -35,3 +35,8 @@ it is confirmed the simulation now models the hardware correctly and after the f
 # Run 3
 new issue - stuck earlier than before
 -> ptw stuck
+because when in the REQ state, the next state becomes IDLE when there is a flush_i immediately, this throws away ptwMemReq but the MemReq remains high in top. hence, there is a deadlock
+-> i therefore added an extra state called ABORT_REQ which basically means not to walk the page table when there is flush in REQ state with mem not ready to read. the ABORT_REQ then skips the staes of walking the page table, and go straight to DRAIN which is the state waiting for memory output. this prevents deadlock
+
+# Run 4
+combining fixes in Run 3 and Run 4, there is a cllean 400M cycles simulation. booting linux on hardware now
