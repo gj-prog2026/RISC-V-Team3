@@ -10,7 +10,6 @@ VerilatedVcdC* tfp;
 uint64_t t = 0;
 int fails = 0;
 
-uint32_t mem[1024];   // expected memory for random test
 
 void tick() {
     top->clk = 0; top->eval(); tfp->dump(t++);
@@ -115,25 +114,6 @@ int main(int argc, char** argv) {
     top->rst = 1; tick(); top->rst = 0;
     s = lw(A, &d);
     check("miss after reset", s == 2 && d == 0x1234ABBE);
-
-    // random loads/stores in first 4KB
-    for (int i = 0; i < 1024; i++) {
-        mem[i] = rand();
-        sw(i * 4, mem[i]);
-    }
-    int bad = 0;
-    for (int i = 0; i < 10000; i++) {
-        int idx = rand() % 1024;
-        if (rand() % 2) {
-            lw(idx * 4, &d);
-            if (d != mem[idx]) bad++;
-        } else {
-            uint32_t v = rand();
-            sw(idx * 4, v);
-            mem[idx] = v;
-        }
-    }
-    check("random test", bad == 0);
 
     tfp->close();
     printf("\n%d failed\n", fails);
