@@ -11,6 +11,7 @@ module tw4_cache_tb_top (
     logic MemReq, MemWr, MemReady;
     logic [31:0] MemAddr, MemWData, MemRData;
     logic [3:0] MemByteEn;
+    logic [31:0] IData;   // fetch port not used here
 
     tw4_data_cache u_cache (
         .clk(clk), .rst(rst), .Addr(Addr), .MemRead(MemRead), .MemWrite(MemWrite),
@@ -24,6 +25,7 @@ module tw4_cache_tb_top (
     tw4_main_memory u_mem (
         .clk(clk), .MemReq(MemReq), .MemWr(MemWr),
         .MemWData(MemWData), .MemByteEn(MemByteEn), .MemAddr(MemAddr),
-        .MemReady(MemReady), .MemRData(MemRData)
+        .MemReady(MemReady), .MemRData(MemRData),
+        .IAddr(32'b0), .IData(IData)
     );
 endmodule
