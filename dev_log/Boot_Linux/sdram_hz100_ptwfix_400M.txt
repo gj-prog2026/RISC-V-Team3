@@ -1,0 +1,195 @@
+sdram_model: preloaded 5634152 cells from mem.hex
+sdram_model: first word 0x00050433
+[0 M cycles]
+Loading rom.
+
+OpenSBI v1.6
+   ____                    _____ ____ _____
+  / __ \                  / ____|  _ \_   _|
+ | |  | |_ __   ___ _ __ | (___ | |_) || |
+ | |  | | '_ \ / _ \ '_ \ \___ \|  _ < | |
+ | |__| | |_) |  __/ | | |____) | |_) || |_
+  \____/| .__/ \___|_| |_|_____/|____/_____|
+        | |
+        |_|
+
+[10 M cycles]
+[20 M cycles]
+Platform Name               : Team3 RV32 pipelined core (sim)
+Platform Features           : medeleg
+Platform HART Count         : 1
+Platform IPI Device         : aclint-mswi
+Platform Timer Device       : aclint-mtimer @ 12500000Hz
+Platform Console Device     : uart8250
+Platform HSM Device         : ---
+Platform PMU Device         : ---
+Platform Reboot Device      : ---
+Platform Shutdown Device    : ---
+Platform Suspend Device     : ---
+Platform CPPC Device        : ---
+Firmware Base               : 0x80000000
+Firmware Size               : 321 KB
+Firmware RW Offset          : 0x40000
+Firmware RW Size            : 65 KB
+Firmware Heap Offset        : 0x47000
+Firmware Heap Size          : 37 KB (total), 2 KB (reserved), 10 KB (used), 24 KB (free)
+Firmware Scratch Size       : 4096 B (total), 252 B (used), 3844 B (free)
+Runtime SBI Version         : 2.0
+Standard SBI Extensions     : time,rfnc,ipi,base,hsm,pmu,dbcn,legacy
+Experimental SBI Extensions : fwft,sse
+
+Domain0 Name                : root
+Domain0 Boot HART           : 0
+Domain0 HARTs               : 0*
+Domain0 Region00            : 0x10000000-0x10000fff M: (I,R,W) S/U: (R,W)
+Domain0 Region01            : 0x02000000-0x0200ffff M: (I,R,W) S/U: ()
+Domain0 Region02            : 0x80040000-0x8005ffff M: (R,W) S/U: ()
+Domain0 Region03            : 0x80000000-0x8003ffff M: (R,X) S/U: ()
+Domain0 Region04            : 0x00000000-0xffffffff M: () S/U: (R,W,X)
+Domain0 Next Address        : 0x80400000
+Domain0 Next Arg1           : 0x82200000
+Domain0 Next Mode           : S-mode
+Domain0 SysReset            : yes
+Domain0 SysSuspend          : yes
+
+Boot HART ID                : 0
+Boot HART Domain            : root
+Boot HART Priv Version      : v1.12
+Boot HART Base ISA          : rv32imaf
+Boot HART ISA Extensions    : zicntr
+Boot HART PMP Count         : 16
+Boot HART PMP Granularity   : 2 bits
+Boot HART PMP Address Bits  : 30
+Boot HART MHPM Info         : 0 (0x00000000)
+Boot HART Debug Triggers    : 0 triggers
+Boot HART MIDELEG           : 0x00000222
+Boot HART MEDELEG           : 0x0000b109
+[    0.000000] Linux version 6.12.27 (usergingerj07@LAPTOP-CJVH6BNT) (riscv32-buildroot-linux-gnu-gcc.br_real (Buildroot 2026.02.3) 14.3.0, GNU ld (GNU Binutils) 2.44) #1 SMP Tue Dec  8 01:13:29 GMT 2026
+[    0.000000] OF: fdt: Ignoring memory range 0x80000000 - 0x80400000
+[    0.000000] Machine model: Team3 RV32 pipelined core (sim)
+[    0.000000] SBI specification v2.0 detected
+[    0.000000] SBI i[30 M cycles]
+mplementation ID=0x1 Version=0x10006
+[    0.000000] SBI TIME extension detected
+[    0.000000] SBI IPI extension detected
+[    0.000000] SBI RFENCE extension detected
+[    0.000000] SBI DBCN extension detected
+[    0.000000] earlycon: sbi0 at I/O port 0x0 (options '')
+[    0.000000] printk: legacy bootconsole [sbi0] enabled
+[40 M cycles]
+[50 M cycles]
+[    0.000000] OF: reserved mem: 0x80000000..0x8003ffff (256 KiB) nomap non-reusable mmode_resv1@80000000
+[    0.000000] OF: reserved mem: 0x80040000..0x8005ffff (128 KiB) nomap non-reusable mmode_resv0@80040000
+[    0.000000] Zone ranges:
+[    0.000000]   Normal   [mem 0x0000000080400000-0x0000000083ffffff]
+[    0.000000] Movable zone start for each node
+[    0.000000] Early memory node ranges
+[    0.000000]   node   0: [mem 0x0000000080400000-0x0000000083ffffff]
+[    0.000000] Initmem setup node 0 [mem 0x0000000080400000-0x0000000083ffffff]
+[60 M cycles]
+[    0.000000] On node 0, zone Normal: 1024 pages in unavailable ranges
+[70 M cycles]
+[80 M cycles]
+[    0.000000] On node 0, zone Normal: 16384 pages in unavailable ranges
+[    0.000000] SBI HSM extension detected
+[    0.000000] Falling back to deprecated "riscv,isa"
+[    0.000000] riscv: base ISA extensions aim
+[    0.000000] riscv: ELF capabilities aim
+[90 M cycles]
+[    0.000000] percpu: Embedded 14 pages/cpu s33868 r0 d23476 u57344
+[    0.000000] Kernel command line: console=ttyS0 earlycon=sbi
+[    0.000000] Dentry cache hash table entries: 8192 (order: 3, 32768 bytes, linear)
+[    0.000000] Inode-cache hash table entries: 4096 (order: 2, 16384 bytes, linear)
+[    0.000000] Built 1 zonelists, mobility grouping on.  Total pages: 15360
+[    0.000000] mem auto-init: stack:all(zero), heap alloc:off, heap free:off
+[    0.000000] Virtual kernel memory layout:
+[    0.000000]       fixmap : 0x9d800000 - 0x9e000000   (8192 kB)
+[    0.000000]       pci io : 0x9e000000 - 0x9f000000   (  16 MB)
+[    0.000000]      vmemmap : 0x9f000000 - 0xa0000000   (  16 MB)
+[    0.000000]      vmalloc : 0xa0000000 - 0xc0000000   ( 512 MB)
+[    0.000000]       lowmem : 0xc0000000 - 0xc3c00000   (  60 MB)
+[    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
+[100 M cycles]
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=1.
+[    0.000000] rcu: 	RCU debug extended QS entry/exit.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 10 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] riscv: providing IPIs using SBI IPI extension
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x2e2049cda, max_idle_ns: 440795202628 ns
+[    0.000532] sched_clock: 64 bits at 13MHz, resolution 80ns, wraps every 4398046511080ns
+[    0.059802] Calibrating delay loop (skipped), value calculated using timer frequency.. 25.00 BogoMIPS (lpj=125000)
+[    0.080303] pid_max: default: 32768 minimum: 301
+[    0.147862] LSM: initializing lsm=capability
+[    0.243399] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.262141] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[110 M cycles]
+[120 M cycles]
+[    1.881931] ASID allocator disabled (0 bits)
+[    2.023666] rcu: Hierarchical SRCU implementation.
+[130 M cycles]
+[    2.038485] rcu: 	Max phase no-delay instances is 1000.
+[    2.562099] smp: Bringing up secondary CPUs ...
+[    2.578048] smp: Brought up 1 node, 1 CPU
+[    2.652696] Memory: 34216K/61440K available (6920K kernel code, 6699K rwdata, 4096K rodata, 6244K init, 282K bss, 26720K reserved, 0K cma-reserved)
+[140 M cycles]
+[    2.905627] devtmpfs: initialized
+[150 M cycles]
+[    4.046131] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    4.074690] futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    4.179178] pinctrl core: initialized pinctrl subsystem
+[160 M cycles]
+[170 M cycles]
+[    5.330922] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    5.712405] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    5.761353] audit: initializing netlink subsys (disabled)
+[180 M cycles]
+[    6.103700] thermal_sys: Registered thermal governor 'step_wise'
+[    6.134834] audit: type=2000 audit(3.700:1): state=initialized audit_enabled=0 res=1
+[    6.182514] cpuidle: using governor menu
+[190 M cycles]
+[200 M cycles]
+[210 M cycles]
+[220 M cycles]
+[230 M cycles]
+[240 M cycles]
+[   11.532762] cpu0: Ratio of byte access time to unaligned word access is 0.00, unaligned accesses are slow
+[250 M cycles]
+[260 M cycles]
+[   12.773385] HugeTLB: registered 4.00 MiB page size, pre-allocated 0 pages
+[   12.789467] HugeTLB: 0 KiB vmemmap can be freed for a 4.00 MiB page
+[   13.005271] iommu: Default domain type: Translated
+[   13.020330] iommu: DMA domain TLB invalidation policy: strict mode
+[270 M cycles]
+[280 M cycles]
+[   14.540951] clocksource: Switched to clocksource riscv_clocksource
+[290 M cycles]
+[300 M cycles]
+[310 M cycles]
+[320 M cycles]
+[   17.575805] NET: Registered PF_INET protocol family
+[   17.806378] IP idents hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[330 M cycles]
+[340 M cycles]
+[   18.936636] tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 4096 bytes, linear)
+[   18.986886] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[   19.037021] TCP established hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[   19.105583] TCP bind hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[   19.156017] TCP: Hash tables configured (established 1024 bind 1024)
+[   19.255115] UDP hash table entries: 256 (order: 1, 8192 bytes, linear)
+[   19.307095] UDP-Lite hash table entries: 256 (order: 1, 8192 bytes, linear)
+[   19.497423] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[   19.607003] kvm [1]: hypervisor extension not available
+[350 M cycles]
+[360 M cycles]
+[370 M cycles]
+[380 M cycles]
+[   22.597516] workingset: timestamp_bits=30 max_order=14 bucket_order=0
+[390 M cycles]
+
+[simulation stopped after 400000000 cycles]

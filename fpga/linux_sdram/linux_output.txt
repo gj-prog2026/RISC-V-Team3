@@ -110,10 +110,86 @@ mplementation ID=0x1 Version=0x10006
 [    0.000000]       lowmem : 0xc0000000 - 0xc3c00000   (  60 MB)
 [    0.000000] SLUB: HWalign=64, Order=0-3, MinObjects=0, CPUs=1, Nodes=1
 [100 M cycles]
+[    0.000000] rcu: Hierarchical RCU implementation.
+[    0.000000] rcu: 	RCU restricting CPUs from NR_CPUS=64 to nr_cpu_ids=1.
+[    0.000000] rcu: 	RCU debug extended QS entry/exit.
+[    0.000000] 	Tracing variant of Tasks RCU enabled.
+[    0.000000] rcu: RCU calculated value of scheduler-enlistment delay is 10 jiffies.
+[    0.000000] rcu: Adjusting geometry for rcu_fanout_leaf=16, nr_cpu_ids=1
+[    0.000000] RCU Tasks Trace: Setting shift to 0 and lim to 1 rcu_task_cb_adjust=1 rcu_task_cpu_ids=1.
+[    0.000000] NR_IRQS: 64, nr_irqs: 64, preallocated irqs: 0
+[    0.000000] riscv-intc: 32 local interrupts mapped
+[    0.000000] riscv: providing IPIs using SBI IPI extension
+[    0.000000] rcu: srcu_init: Setting srcu_struct sizes based on contention.
+[    0.000000] clocksource: riscv_clocksource: mask: 0xffffffffffffffff max_cycles: 0x2e2049cda, max_idle_ns: 440795202628 ns
+[    0.000532] sched_clock: 64 bits at 13MHz, resolution 80ns, wraps every 4398046511080ns
+[    0.059802] Calibrating delay loop (skipped), value calculated using timer frequency.. 25.00 BogoMIPS (lpj=125000)
+[    0.080303] pid_max: default: 32768 minimum: 301
+[    0.147862] LSM: initializing lsm=capability
+[    0.243399] Mount-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[    0.262141] Mountpoint-cache hash table entries: 1024 (order: 0, 4096 bytes, linear)
 [110 M cycles]
 [120 M cycles]
+[    1.881931] ASID allocator disabled (0 bits)
+[    2.023666] rcu: Hierarchical SRCU implementation.
 [130 M cycles]
+[    2.038485] rcu: 	Max phase no-delay instances is 1000.
+[    2.562099] smp: Bringing up secondary CPUs ...
+[    2.578048] smp: Brought up 1 node, 1 CPU
+[    2.652696] Memory: 34216K/61440K available (6920K kernel code, 6699K rwdata, 4096K rodata, 6244K init, 282K bss, 26720K reserved, 0K cma-reserved)
 [140 M cycles]
+[    2.905627] devtmpfs: initialized
 [150 M cycles]
+[    4.046131] clocksource: jiffies: mask: 0xffffffff max_cycles: 0xffffffff, max_idle_ns: 19112604462750000 ns
+[    4.074690] futex hash table entries: 256 (order: 2, 16384 bytes, linear)
+[    4.179178] pinctrl core: initialized pinctrl subsystem
+[160 M cycles]
+[170 M cycles]
+[    5.330922] NET: Registered PF_NETLINK/PF_ROUTE protocol family
+[    5.712405] DMA: preallocated 128 KiB GFP_KERNEL pool for atomic allocations
+[    5.761353] audit: initializing netlink subsys (disabled)
+[180 M cycles]
+[    6.103700] thermal_sys: Registered thermal governor 'step_wise'
+[    6.134834] audit: type=2000 audit(3.700:1): state=initialized audit_enabled=0 res=1
+[    6.182514] cpuidle: using governor menu
+[190 M cycles]
+[200 M cycles]
+[210 M cycles]
+[220 M cycles]
+[230 M cycles]
+[240 M cycles]
+[   11.532762] cpu0: Ratio of byte access time to unaligned word access is 0.00, unaligned accesses are slow
+[250 M cycles]
+[260 M cycles]
+[   12.773385] HugeTLB: registered 4.00 MiB page size, pre-allocated 0 pages
+[   12.789467] HugeTLB: 0 KiB vmemmap can be freed for a 4.00 MiB page
+[   13.005271] iommu: Default domain type: Translated
+[   13.020330] iommu: DMA domain TLB invalidation policy: strict mode
+[270 M cycles]
+[280 M cycles]
+[   14.540951] clocksource: Switched to clocksource riscv_clocksource
+[290 M cycles]
+[300 M cycles]
+[310 M cycles]
+[320 M cycles]
+[   17.575805] NET: Registered PF_INET protocol family
+[   17.806378] IP idents hash table entries: 2048 (order: 2, 16384 bytes, linear)
+[330 M cycles]
+[340 M cycles]
+[   18.936636] tcp_listen_portaddr_hash hash table entries: 512 (order: 0, 4096 bytes, linear)
+[   18.986886] Table-perturb hash table entries: 65536 (order: 6, 262144 bytes, linear)
+[   19.037021] TCP established hash table entries: 1024 (order: 0, 4096 bytes, linear)
+[   19.105583] TCP bind hash table entries: 1024 (order: 2, 16384 bytes, linear)
+[   19.156017] TCP: Hash tables configured (established 1024 bind 1024)
+[   19.255115] UDP hash table entries: 256 (order: 1, 8192 bytes, linear)
+[   19.307095] UDP-Lite hash table entries: 256 (order: 1, 8192 bytes, linear)
+[   19.497423] NET: Registered PF_UNIX/PF_LOCAL protocol family
+[   19.607003] kvm [1]: hypervisor extension not available
+[350 M cycles]
+[360 M cycles]
+[370 M cycles]
+[380 M cycles]
+[   22.597516] workingset: timestamp_bits=30 max_order=14 bucket_order=0
+[390 M cycles]
 
-[simulation stopped after 150300000 cycles]
+[simulation stopped after 400000000 cycles]
