@@ -53,7 +53,7 @@ The device tree (`board.dts`) is real, and `mkflash.py` packs the three images i
 bash tests/boot/run_boot_tb.sh
 ```
 
-`PC_F` leaves the ROM (`bfc00048` → `bfc0004c` → `bfc00050`) and jumps to OpenSBI (this screenshot is from the earlier layout, with OpenSBI at `00001000`):
+`PC_F` leaves the ROM (`bfc0004c` → `bfc00050` → `bfc00054`) and jumps to OpenSBI at `80000000`:
 
 ![Jump from boot ROM to OpenSBI](../../tests/boot/images/bootrom_jump_to_sbi.png)
 
