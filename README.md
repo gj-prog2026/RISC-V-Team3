@@ -4,8 +4,6 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 **Team:** Ginger Jiang, Bertha Sheung, Honglin Zheng, Nicky Wang
 
-This allocation is taken from the git history (author of each commit and the files it changed). See section 5 for how branches and duplicate commits were handled.
-
 ---
 
 ## 1. Core CPU and job allocation
