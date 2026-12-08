@@ -1,81 +1,44 @@
-# Result Mux
+# Result Mux Development Log (Bertha)
 
-This section covers the result mux in the RISC-V datapath, which selects the value written back to the register file, and how it was tested.
+The result mux picks the value written back to the register file. It started with 5 inputs and was cut to 3 by sending `lui` and `auipc` through the ALU.
 
-| File | Description |
-|---|---|
-| `rtl/resultmux.sv` | Selects the value written back to the register file |
-| `tb/tb_resultmux.cpp` | Verilator C++ testbench for the result mux |
+| Stage | Summary |
+|-------|---------|
+| [1](#stage-1-first-version-5-inputs) | 5-input mux with a 3-bit `ResultSrc`; all 8 codes pass |
+| [2](#stage-2-cut-to-3-inputs) | `lui` / `auipc` go through the ALU, so the mux is 3 inputs; testbench updated, 6/6 pass |
 
----
+## Stage 1: First version, 5 inputs
 
-## Result Mux
+The first version had one input per source: ALU result, load data, PC+4, `ImmExt` for `lui` and `PCTarget` for `auipc`.
 
-The result mux is a 3-input mux (`ALUResult`, `LoadData`, `PCPlus4`) with a 2-bit `ResultSrc`.
+![Result mux testbench passing (5-input version)](components/writeback/resultmux_tb_pass.png)
+
+**Test summary:**
+
+- Each of the 5 select codes writes the right source back to the register file.
+- The 3 unused codes give 0.
+
+## Stage 2: Cut to 3 inputs
+
+The 5-input version meant carrying `ImmExt` and `PCTarget` down the pipeline just for two instructions. Instead, `lui` and `auipc` now go through the ALU: `lui` computes `0 + ImmExt` and `auipc` computes `PC + ImmExt`, using the `ALUSrcA` mux. Their result is in `ALUResult` like any ALU instruction, so normal forwarding covers it and `ResultSrc` only needs 2 bits.
 
 | `ResultSrc` | `result` | Used by |
 |---|---|---|
-| `00` | `ALUResult` | R-type, I-type ALU instructions, `lui`, `auipc` |
-| `01` | `LoadData` | loads (already aligned and extended by the LSU) |
-| `10` | `PCPlus4` | `jal`, `jalr` (return address into `rd`) |
+| `00` | `ALUResult` | ALU instructions, `lui`, `auipc` |
+| `01` | `LoadData` | loads |
+| `10` | `PCPlus4` | `jal`, `jalr` |
 | `11` | `0` | unused |
 
-### Design decision: `lui` and `auipc` through the ALU
-
-An earlier version used a 5-input mux with a 3-bit `ResultSrc`, where `lui` selected `ImmExt` (`011`) and `auipc` selected `PCTarget` (`100`). This was cut back to 3 inputs, and `lui` / `auipc` now go through the ALU using the `ALUSrcA` mux in Execute:
-
-| Instruction | `ALUSrcA` | ALU computes | `ResultSrc` |
-|---|---|---|---|
-| `lui` | `10` (`0`) | `0 + ImmExt` | `00` |
-| `auipc` | `01` (`PC`) | `PC + ImmExt` | `00` |
-
-In the pipelined core, the 5-input design would need `ImmExt` and `PCTarget` carried through the `E/M` and `M/W` pipeline registers only for these two instructions. Going through the ALU puts the `lui` / `auipc` result in `ALUResult` like any other ALU instruction, so the normal forwarding path already covers it, and `ResultSrc` only needs 2 bits. The cost is one more mux in front of the ALU. See the CPU core dev log (Stage 2: Result mux design choice) for the full comparison.
-
-`lui` writes `0 + ImmExt`, where `ImmExt` is already `{imm[31:12], 12'b0}`.
-
-The `default` case (`11`) outputs `0`, so `result` is assigned on every path (no inferred latch) and an invalid select never writes `X` into the register file in simulation.
-
----
-
-## Testing
-
-The mux is purely combinational, so the testbench sets the inputs, calls `eval()` and checks the output. No clock is needed.
-
-Every input is given a distinct value (e.g. `0xAAAA0001`, `0xBBBB0002`) so that selecting the wrong input is immediately visible.
-
-### Test cases
-- Each select code `00`–`10` routes the correct input to `result`
-- `ALUResult = 0x12345000` corresponds to `lui x5, 0x12345` (ALU computes `0 + ImmExt`)
-- `ALUResult = 0x00002000` corresponds to `auipc` at `PC = 0x1000` with `imm = 1` (ALU computes `PC + ImmExt`)
-- Unused code `11` outputs `0`
-
-### Results
-
-All 4 select codes pass, plus the `lui` / `auipc` cases.
-
-![Result mux testbench output](../../images/resultmux_tb_pass.png)
-
----
-
-## How to Run
-
-From the repo root:
+**Error: the testbench still tested the 5-input version**, so it no longer built. Updated it to the 4 codes above plus `lui` and `auipc` arriving on `ALUResult`.
 
 ```bash
-rm -rf obj_dir/resultmux && mkdir -p obj_dir/resultmux
-verilator -Wall -Wno-fatal --cc rtl/resultmux.sv --exe $PWD/tb/tb_resultmux.cpp --Mdir obj_dir/resultmux
-make -C obj_dir/resultmux -f Vresultmux.mk Vresultmux
-./obj_dir/resultmux/Vresultmux
+bash tests/tb/run_resultmux_tb.sh
 ```
 
-> **macOS with Verilator from conda:** if the build fails with `'std' is not a class, namespace, or enumeration`, add `CXX=/usr/bin/clang++ LINK=/usr/bin/clang++` to the end of the `make` line to use Apple's compiler instead of the conda one.
+![Result mux testbench passing (3-input version)](components/writeback/resultmux_3input_tb_pass.png)
 
----
+**Test summary:**
 
-## Integration Notes
-
-To connect this into the full datapath:
-
-- `ResultSrc` is `[1:0]` everywhere: control unit output, pipeline registers (`D/E` → `E/M` → `M/W`) and the top-level wire.
-- The main decoder drives: R-type / I-type ALU / `lui` / `auipc` → `ResultSrc = 00`, loads → `01`, `jal` / `jalr` → `10`.
-- `lui` and `auipc` also need `ALUSrcA = 10` and `ALUSrcA = 01` respectively, with `ALUSrcB = 1` (`ImmExt`) and `ImmSrc = 100` (U-type).
+- Each select code writes the right source back: ALU result, load data or PC+4.
+- The unused code gives 0.
+- `lui` and `auipc` results come through the ALU result path.
