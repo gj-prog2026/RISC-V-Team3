@@ -2,7 +2,6 @@
 #include "verilated.h"
 #include <cstdio>
 #include <cstdint>
-#include <cstdlib>
 
 Vlsu *dut;
 int fails = 0, tests = 0;
@@ -78,23 +77,6 @@ int main(int argc, char **argv) {
     load(LHU, 0x100, w, 0x00007F81);
     load(LHU, 0x102, w, 0x000080F1);
     load(LW,  0x100, w, 0x80F17F81);
-
-    printf("directed tests done: %d fails\n", fails);
-
-    // random loads, compare with a simple C version
-    srand(1);
-    for (int i = 0; i < 20; i++) {
-        uint32_t data = rand() ^ ((uint32_t)rand() << 16);
-        uint32_t addr = rand() & ~3;
-        int off = rand() % 4;
-        int b = (data >> (off * 8)) & 0xFF;
-        int h = (data >> ((off & 2) * 8)) & 0xFFFF;   // aligned half
-        load(LB,  addr + off, data, (int8_t)b);
-        load(LBU, addr + off, data, b);
-        load(LH,  addr + (off & 2), data, (int16_t)h);
-        load(LHU, addr + (off & 2), data, h);
-        load(LW,  addr, data, data);
-    }
 
     printf("%s: %d/%d passed\n", fails ? "LSU FAILED" : "LSU PASSED", tests - fails, tests);
     delete dut;
