@@ -1,0 +1,74 @@
+/dts-v1/;
+/ {
+    #address-cells = <1>;
+    #size-cells = <1>;
+    compatible = "team3,riscv-soc";
+    model = "Team3 RV32 pipelined core";
+
+    chosen {
+        bootargs = "console=ttyS0,115200 earlycon=sbi init=/bin/sh";
+        stdout-path = "/soc/serial@10000000:115200n8";
+    };
+
+    cpus {
+        #address-cells = <1>;
+        #size-cells = <0>;
+        timebase-frequency = <12500000>;    /* mtime counts every cpu cycle */
+        cpu@0 {
+            device_type = "cpu";
+            reg = <0>;
+            compatible = "riscv";
+            riscv,isa = "rv32ima_zicsr_zifencei";
+            mmu-type = "riscv,sv32";
+            clock-frequency = <12500000>;
+            status = "okay";
+            cpu0_intc: interrupt-controller {
+                #interrupt-cells = <1>;
+                interrupt-controller;
+                compatible = "riscv,cpu-intc";
+            };
+        };
+    };
+
+    /* all 64 MB of SDRAM, seen at 0x80000000 (the sdram decodes address bits 25:0 only,
+       and the copy at 0x0 has the CLINT at 0x02000000 in it). Top 64 KB: uart loader buffer */
+    memory@80000000 {
+        device_type = "memory";
+        reg = <0x80000000 0x04000000>;
+    };
+
+    soc {
+        #address-cells = <1>;
+        #size-cells = <1>;
+        compatible = "simple-bus";
+        ranges;
+
+        clint@2000000 {
+            compatible = "riscv,clint0";
+            reg = <0x02000000 0x10000>;
+            interrupts-extended = <&cpu0_intc 3 &cpu0_intc 7>;
+        };
+
+        /* source 1 = uart; context 0 = M, context 1 = S */
+        plic: interrupt-controller@c000000 {
+            compatible = "sifive,plic-1.0.0", "riscv,plic0";
+            reg = <0x0c000000 0x04000000>;
+            #address-cells = <0>;
+            #interrupt-cells = <1>;
+            interrupt-controller;
+            interrupts-extended = <&cpu0_intc 11 &cpu0_intc 9>;
+            riscv,ndev = <1>;
+        };
+
+        serial@10000000 {
+            compatible = "ns16550";
+            reg = <0x10000000 0x20>;
+            reg-shift = <2>;
+            reg-io-width = <4>;
+            clock-frequency = <12500000>;   /* divisor 7 -> 111600 baud */
+            current-speed = <115200>;
+            interrupt-parent = <&plic>;
+            interrupts = <1>;
+        };
+    };
+};

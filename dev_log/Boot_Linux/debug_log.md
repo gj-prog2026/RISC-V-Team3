@@ -39,4 +39,12 @@ because when in the REQ state, the next state becomes IDLE when there is a flush
 -> i therefore added an extra state called ABORT_REQ which basically means not to walk the page table when there is flush in REQ state with mem not ready to read. the ABORT_REQ then skips the staes of walking the page table, and go straight to DRAIN which is the state waiting for memory output. this prevents deadlock
 
 # Run 4
-combining fixes in Run 3 and Run 4, there is a cllean 400M cycles simulation. booting linux on hardware now
+combining fixes in Run 3 and Run 4, there is a cllean 400M cycles simulation. booting linux on hardware now.
+
+=> successfully get pass the kernel stage but the userspace load failed
+-> deduce the device tree compatibility issue for "serial" i.e. the uart
+-> changes from; `compatible = "ns16550a"` to `compatible = "ns16550`
+
+# Run 5 
+the kernel boot was successful but the userspace cannot finish the 5 scripts in order to get to the login prompt,
+hence changing the chosen mode in order to test if userspace program was broken (by skipping the 5 inits)
