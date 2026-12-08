@@ -1,6 +1,6 @@
-# PMP Enable Log: wiring PMP into the CPU
+# PMP Enable Development Log
 
-[pmp.md](pmp.md) built the PMP standalone. This log covers turning it on inside the pipelined core (`rtl/top.sv`), now that Honglin's `privilege_unit` holds the CSRs (`pmpcfg`, `pmpaddr`, `mseccfg`) and the `pmp_access_checker` instances.
+[pmp.md](pmp.md) was my first, standalone PMP. The CPU now uses this integrated version instead. This log covers turning it on inside the pipelined core (`rtl/top.sv`), now that Honglin's `privilege_unit` holds the CSRs (`pmpcfg`, `pmpaddr`, `mseccfg`) and the `pmp_access_checker` instances.
 
 | Stage | Summary |
 |-------|---------|
@@ -82,7 +82,7 @@ The page-table walker port (`WalkPA`) is still tied off; PTE reads are not PMP-c
 
 ## Stage 4: Fixing the existing tests
 
-**Problem: `priv_trap`, `mmu`, `priv_irq` and `plic` started failing.** With PMP on, an access that matches no entry is allowed in M-mode but **denied in S/U-mode**. These tests drop to S or U-mode without setting up any PMP region, so every S/U fetch faulted.
+**Error: `priv_trap`, `mmu`, `priv_irq` and `plic` started failing.** With PMP on, an access that matches no entry is allowed in M-mode but **denied in S/U-mode**. These tests drop to S or U-mode without setting up any PMP region, so every S/U fetch faulted.
 
 Fix: the same thing OpenSBI does before jumping to Linux, one allow-all entry:
 
@@ -122,9 +122,12 @@ Check 5 must be last: the L bit can't be cleared until reset. For check 3 the ha
 ./tests/run_top_tb.sh
 ```
 
-All 30 runs pass (15 programs, with and without the data cache), including `pmp`:
-
 ![run_top_tb.sh with pmp.s: all 30 runs passed](images/pmp_s_pass.png)
+
+**Test summary:**
+
+- All 5 checks in `pmp.s` pass: U-mode load, store and fetch are blocked with the right cause and `mtval`, and M-mode is only blocked by a locked entry.
+- All 30 runs pass (15 programs, with and without the data cache).
 
 ## Stage 6: Boot ROM size
 
@@ -139,28 +142,22 @@ instr_mem #(.ADDRESS_WIDTH(12)) imem (
 
 ## Stage 7: Regression
 
-**Boot flow** (boot ROM → fake SBI → fake kernel from flash) still passes with PMP on, with and without the data cache:
-
 ```bash
 bash tests/boot/run_boot_tb.sh
+bash tests/tb/uart/run_uart_tb.sh
 ```
 
 ![run_boot_tb.sh after enabling PMP: both configs pass](images/run_boot_pass_after_pmp_en.png)
 
-**UART and PLIC** (`plic.s` now has the allow-all entry) pass with PMP on:
-
-```bash
-./tests/tb/uart/run_uart_tb.sh
-```
-
 ![run_uart_tb.sh with PMP enabled: 4 passed, 0 failed](images/run_uart_pass_with_pmp_en.png)
 
-The standalone PMP testbench from [pmp.md](pmp.md) still passes (20/20):
+**Test summary:**
 
-![run_pmp_tb.sh: all 20 checks passed](images/pmp_tb_pass.png)
+- The boot flow (boot ROM, fake OpenSBI, fake kernel) still passes with PMP on, with and without the data cache.
+- UART and PLIC pass with PMP on (`plic.s` now has the allow-all entry).
 
 ## Next
 
 - Wire the walker port (`WalkRead`, `WalkPA`, `WalkPMPFault`) so PTE reads are checked as S-mode reads, using the 34-bit address from `ptw_top`.
-- `tests/boot/run_boot_tb.sh` still prints and checks "instr_mem holds 512"; update it to 4096 to match the new ROM size.
+- `tests/boot/run_boot_tb.sh` still prints "instr_mem holds 512"; update it to 4096 to match the new ROM size.
 - Run the OpenSBI / Linux boot with PMP on, since OpenSBI sets up its own PMP entries to hide its memory from Linux.

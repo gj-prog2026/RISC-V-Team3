@@ -1,12 +1,12 @@
-> **Note for this branch (`cpu/boot-linux-without-fpu`):** this log documents Bertha's standalone PMP design (`rtl/pmp/pmp_checker.sv`, `pmp_regs.sv`, `pmp.sv`) from the `feature/pmp` branch. Those files are not on this branch. Here the PMP lives inside Honglin's `privilege_unit`: the `pmpcfg`/`pmpaddr`/`mseccfg` CSRs are in his CSR file, and his `pmp_access_check.sv` follows the same TOR/NA4/NAPOT matching, lowest-entry priority and permission rules described below, with one checker each for fetch, load/store and the page-table walker. This log is kept as the design reference for how the checker works. How the checks were switched on in `top.sv`, the test changes, and the results are in [pmp_enable.md](pmp_enable.md).
+# PMP Development Log
 
-# PMP Development Log (Bertha)
+> This is the initial standalone version, kept on `feature/pmp`. The CPU now uses the integrated PMP in the privilege unit, which follows the same rules. See [pmp_enable.md](pmp_enable.md).
 
 PMP (Physical Memory Protection): 16 entries, their CSRs, and a checker that decides if a physical access is allowed. One checker sits on fetch, one on the LSU and one on the page-table walker, so a bad access becomes an access fault before it reaches the caches.
 
 | Stage | Summary |
 |-------|---------|
-| [1](#stage-1-why-pmp) | PMP; built it standalone since the core has no CSR file or traps yet |
+| [1](#stage-1-pmp) | PMP; built it standalone since the core has no CSR file or traps yet |
 | [2](#stage-2-the-checker) | `pmp_checker.sv`: TOR / NA4 / NAPOT matching, priority, partial match, permissions |
 | [3](#stage-3-the-csrs) | `pmp_regs.sv`: `pmpcfg0-3` and `pmpaddr0-15`, lock and WARL rules |
 | [4](#stage-4-three-checkers-in-one-top) | `pmp.sv`: one checker per port, MPRV, walker always S-mode |
@@ -15,11 +15,11 @@ PMP (Physical Memory Protection): 16 entries, their CSRs, and a checker that dec
 
 ## Stage 1: PMP
 
-Privilege modes (M = firmware, S = Linux kernel, U = programs) only say who is running. Needs to enforce them, or any program can write anywhere, for example U-mode add-on code overwriting the flight loop. PMP is that enforcer for memory: M-mode sets up regions once, then every fetch, load and store is checked, and a bad S/U access traps to M-mode. A locked region applies to M-mode too and can't be changed until reset.
+Privilege modes (M = firmware, S = Linux kernel, U = programs) only say who is running. Something has to enforce them, or any program can write anywhere, for example U-mode add-on code overwriting the flight loop. PMP is that enforcer for memory: M-mode sets up regions once, then every fetch, load and store is checked, and a bad S/U access traps to M-mode. A locked region applies to M-mode too and can't be changed until reset.
 
 We need it for the protected CPU and the attack demo, and because OpenSBI uses PMP to hide its memory from Linux. Page tables protect virtual memory per process; PMP protects physical memory underneath, so PTE reads are checked too.
 
-The core has no CSR file, privilege mode or trap logic yet, so I built the PMP standalone with clean ports, and will integrate them after the files are completed.
+The core had no CSR file, privilege mode or trap logic yet, so I built the PMP standalone with clean ports.
 
 ## Stage 2: The checker
 
@@ -59,24 +59,22 @@ Fetch, the LSU and the walker can all access memory in the same cycle, so `pmp.s
 
 ## Stage 5: 34-bit walker address
 
-**Problem: a bad PTE could wrap onto low memory.** The walker port was 32 bits, but Sv32 physical addresses are 34 bits and Ginger's `ptw_top` gives `mem_addr_o[33:0]`. Cutting the top 2 bits means a PTE pointing above 4 GB gets checked as the wrong address. Fixed by making the checker address 34 bits; fetch and the LSU are zero-extended, since the core has no MMU yet.
+**Error: a bad PTE could wrap onto low memory.** The walker port was 32 bits, but Sv32 physical addresses are 34 bits and Ginger's `ptw_top` gives `mem_addr_o[33:0]`. Cutting the top 2 bits means a PTE pointing above 4 GB gets checked as the wrong address. Fixed by making the checker address 34 bits; fetch and the LSU are zero-extended, since the core has no MMU yet.
 
 ## Stage 6: Testing
 
-The testbench (`tests/tb/pmp/pmp_tb.cpp`) sets up entries through the CSR port like software would and checks 20 accesses with hand-worked answers: reset, TOR edges, NA4 and NAPOT edges, priority, partial match in S and M-mode, lock (including a write that tries to unlock), WARL, MPRV and a 34-bit walker address.
-
-I wrote 20 checks covering all 3 modes (TOR, NA4, NAPOT). To make sure they still catch bugs, I broke the checker on purpose three times (no partial-match check, `<=` instead of `<` in TOR, M-mode ignoring locks). The testbench failed every time and passed again with the real code.
+The testbench sets up entries through the CSR port like software would, then checks accesses against answers I worked out by hand.
 
 ```bash
-conda deactivate
 bash tests/tb/pmp/run_pmp_tb.sh
 ```
 
-All 20 checks pass.
-
 ![run_pmp_tb.sh: all 20 checks passed](images/pmp_tb_pass.png)
 
-## Next
+**Test summary:**
 
-- Wire `pmp.sv` into `top.sv` once there is a CSR file, privilege mode and trap logic. The CSR file forwards `0x3A0-0x3BF` and drives `priv`, `mprv` and `mpp`.
-- Fetch checks the PC, the LSU checks `ALUResult` in the Memory stage, the walker checks each PTE address.
+- Reset, TOR edges, and NA4 and NAPOT edges.
+- The lowest matching entry wins, and a partial match fails in S and M-mode.
+- A locked entry ignores writes (including one that tries to unlock it) and applies to M-mode.
+- WARL bits, MPRV, and a 34-bit walker address.
+- I broke the checker on purpose three times (no partial-match check, `<=` instead of `<` in TOR, M-mode ignoring locks). The testbench failed each time. All 20 checks pass with the real code.
