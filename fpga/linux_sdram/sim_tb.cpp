@@ -31,10 +31,10 @@ int main(int argc, char** argv) {
     for (c = 0; c < n && !ctx->gotFinish(); c++) {
         top->clk = 0; 
         top->eval();
-        if (c >= 400000000 && c < 400200000) tfp->dump((uint64_t)(2*(c - 400000000)));
+        if (c >= 150000000 && c < 150200000) tfp->dump((uint64_t)(2*(c - 150000000)));
         top->clk = 1; 
         top->eval();
-        if (c >= 400000000 && c < 400200000) tfp->dump((uint64_t)(2*(c - 400000000) + 1));
+        if (c >= 150000000 && c < 150200000) tfp->dump((uint64_t)(2*(c - 150000000) + 1));
         if (c % 10000000 == 0) fprintf(stderr, "[%lld M cycles]\n", c / 1000000);
     }
     fprintf(stderr, "\n[simulation stopped after %lld cycles]\n", c);
