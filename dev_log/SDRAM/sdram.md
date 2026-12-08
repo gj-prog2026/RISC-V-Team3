@@ -1,47 +1,30 @@
-# SDRAM controller and memory arbiter
+# SDRAM Controller and Memory Arbiter Development Log (Bertha)
 
-This section covers the controller for the DE10-Lite's 64 MB SDRAM (IS42S16320, 16-bit data bus) and the arbiter that lets the D-cache, the I-cache and the page-table walker share it. There is no L2: the caches talk to the SDRAM through the arbiter.
+A controller for the DE10-Lite's 64 MB SDRAM and an arbiter so the D-cache, I-cache and page-table walker can share it. There's no L2: the caches go straight to the SDRAM through the arbiter.
 
-| File | Description |
-|---|---|
-| `rtl/Memory/sdram_ctrl.sv` | SDRAM controller: power-up init, auto refresh, one 32-bit word per request (two 16-bit beats) |
-| `rtl/Memory/mem_arbiter.sv` | Fixed-priority arbiter, D-cache > I-cache > walker, grant locked until `MemReady` |
-| `tests/tb/memory/sdram_model.sv` | SDRAM model that also checks the datasheet timing rules |
-| `tests/tb/memory/sdram_tb*`, `run_sdram_tb.sh` | Controller on its own, at 50 MHz and 100 MHz |
-| `tests/tb/memory/mem_arbiter_tb.cpp`, `mem_system_tb_top.sv`, `run_mem_arbiter_tb.sh` | Arbiter + controller, C++ plays the three masters |
-| `tests/tb/memory/two_cache_tb*`, `tw4_data_cache_copy.sv`, `run_two_cache_tb.sh` | Two real 2-way 4-word caches sharing the SDRAM |
+| Stage | Summary |
+|-------|---------|
+| [1](#stage-1-sdram-controller) | `sdram_ctrl.sv`: init, refresh, one 32-bit word per request as two 16-bit beats |
+| [2](#stage-2-arbiter) | `mem_arbiter.sv`: fixed priority D > I > walker, grant locked until `MemReady` |
+| [3](#stage-3-testing-the-memory-system) | Controller, arbiter and two caches tested against an SDRAM model that checks timing |
+| [4](#stage-4-wiring-the-caches-through-the-arbiter) | Both caches go through the arbiter; fixed the I-cache storing a word under the wrong PC |
+| [5](#stage-5-running-the-cpu-on-the-sdram) | `USE_SDRAM` in `top.sv`; CPU programs pass on the SDRAM model |
 
----
+Both modules use the same handshake as `tw4_main_memory`, so the caches didn't change: the master holds `MemReq` and its address / data steady, and memory pulses `MemReady` for one cycle when done.
 
-## Handshake
+## Stage 1: SDRAM controller
 
-Both modules use the same handshake as `tw4_main_memory`, so the caches did not need to change:
+Every access is `ACTIVE` → `READ` / `WRITE` with auto precharge, 2 beats of 16 bits. Refresh runs every 7.4 µs (limit 7.8 µs). The address splits into bank `[25:24]`, row `[23:11]` and column `[10:2]`.
 
-- the master raises `MemReq` and holds `MemAddr`, `MemWData` and `MemByteEn` steady
-- the memory side pulses `MemReady` high for exactly one cycle when the access is done
-- on a read, `MemRData` is valid in that cycle
+Verilator can't simulate a tristate pin, so `DQ` is split into `DqOut` / `DqOe` / `DqIn`. On the FPGA: `assign DRAM_DQ = DqOe ? DqOut : 16'bz;` and `assign DqIn = DRAM_DQ;`.
 
-## SDRAM controller
+## Stage 2: Arbiter
 
-Every access is `ACTIVE` -> `READ`/`WRITE` with auto precharge, burst length 2, low half first. Refresh runs every 7.4 µs (the limit is 7.8 µs). Timing parameters are in clock cycles and default to 50 MHz (20 ns).
+Priority is D-cache, then I-cache, then walker. Once a master wins, the grant is locked until its `MemReady`, so a higher-priority request can't change the address mid-access.
 
-Address map (byte address, 26 bits = 64 MB):
+## Stage 3: Testing the memory system
 
-| Bits | Use |
-|---|---|
-| `Addr[25:24]` | bank |
-| `Addr[23:11]` | row |
-| `Addr[10:2]` | column (word) |
-
-`DQ` is split into `DqOut` / `DqOe` / `DqIn` so Verilator can simulate it. On the FPGA: `assign DRAM_DQ = DqOe ? DqOut : 16'bz;` and `assign DqIn = DRAM_DQ;`.
-
-## Arbiter
-
-Priority is D-cache, then I-cache, then walker. Once a master wins, the grant is locked until its `MemReady`, so a higher-priority master can't change the address in the middle of an access. `MemReady` only goes back to the owner.
-
----
-
-## Testing
+`tests/tb/memory/sdram_model.sv` models the SDRAM and checks the datasheet timing rules.
 
 ```bash
 conda deactivate
@@ -50,68 +33,51 @@ bash tests/tb/memory/run_mem_arbiter_tb.sh
 bash tests/tb/memory/run_two_cache_tb.sh
 ```
 
-| Test | What it checks | Result |
-|---|---|---|
-| `run_sdram_tb.sh` | Init, refresh, reads and writes at 20 ns and 10 ns, 0 timing rule errors | Write 3 cycles, read 6 cycles at 50 MHz |
-| `run_mem_arbiter_tb.sh` | Same-cycle order is D, I, P; grant lock; random traffic from 3 masters | 0 timing rule errors, 120 refreshes |
-| `run_two_cache_tb.sh` | 512 instruction words loaded through the D-cache and fetched by the I-cache | 4000 fetches, 4512 D accesses, 0 timing rule errors |
-
-The two-cache test also shows why `fence.i` must flush the I-cache: after a store to code, the I-cache still hits and returns the old instruction while the SDRAM has the new one.
-
 ![SDRAM, arbiter and two-cache tests: all passed](images/sdram_tests_pass.png)
 
----
+**Test summary:**
 
-## Wiring the caches through the arbiter
+- **SDRAM controller:** power-up init; a write takes 3 cycles and a read 6 at 50 MHz; byte and halfword writes; the edges of the 64 MB address range; 3000 random accesses; refresh keeps running while idle. Run at 50 MHz and 100 MHz.
+- **Arbiter:** when all three ask at once the order is D, I, walker; a request in progress can't be interrupted; 6000 random requests return the right data.
+- **Two caches:** the D-cache writes a program and the I-cache fetches it at the same time. After a store to code, the I-cache still has the old instruction, which is why `fence.i` must flush it.
+- All three: 0 SDRAM timing-rule errors.
 
-The D-cache and the I-cache now share one memory through `mem_arbiter`. In simulation the memory behind the arbiter is still `tw4_main_memory`; on the board it becomes `sdram_ctrl`.
+## Stage 4: Wiring the caches through the arbiter
 
-| File | Change |
-|---|---|
-| `rtl/Cache/twoway4/tw4_cache_top.sv` | `tw4_main_memory` moved out, the D-cache's `Mem*` port goes out to the arbiter's D port |
-| `rtl/Cache/icache/icache.sv` | Real `MemReq` / `MemAddr` / `MemReady` / `MemRData` port to the arbiter's I port, no more combinational `IAddr` / `IData` |
-| `rtl/top.sv` | `mem_arbiter` + `tw4_main_memory` in `g_cache`; with `DATA_CACHE = 0` the I-cache reads `data_mem` one cycle per word |
-| `tests/run_top_tb.sh`, `tests/boot/run_boot_tb.sh` | Add `rtl/Memory/mem_arbiter.sv` |
+`tw4_main_memory` moved out of `tw4_cache_top`, and the D-cache and I-cache now reach memory through `mem_arbiter` in `top.sv`. In simulation the memory behind it is `tw4_main_memory`; on the board it's `sdram_ctrl`.
 
-### I-cache fill address
+**Error: the I-cache stored a word under the wrong PC.** A fill now takes several cycles, and a branch can move the PC during an I-cache miss. The word came back for the old PC but was stored under the new one, so the boot test with the data cache failed. Fixed by remembering the miss address (`miss_pc`) while a fill is in flight:
 
-Before, the I-cache got its word in the same cycle it asked, so the PC could never change during a fill. Now a fill takes several cycles, and the hazard unit lets the PC move on a branch redirect even during an I-cache miss. The word then came back for the old PC but was stored under the new one, and the boot test with `DATA_CACHE = 1` failed.
-
-The fix keeps the miss address while a fill is in flight:
-
-- `busy` goes high when `MemReq` starts and low on `MemReady`; `miss_pc` holds the PC the fill is for
-- the cache looks at `miss_pc` while `busy`, and at `PC` otherwise
-- `Miss` stays high if `PC != miss_pc`, so the returned word is never handed to the wrong PC
-- `FlushDone` waits for `!busy`, so `fence.i` never resets the cache in the middle of a fill
-
-### Result
+- The cache looks at `miss_pc` while busy, and `Miss` stays high if `PC != miss_pc`.
+- `FlushDone` waits until the fill is done, so `fence.i` never resets the cache mid-fill.
 
 ```bash
 bash tests/run_top_tb.sh && bash tests/boot/run_boot_tb.sh
 ```
 
-All 30 programs pass with and without the D-cache, and the boot test passes with `DATA_CACHE = 0` (5704 cycles) and `DATA_CACHE = 1` (8511 cycles).
-
 ![run_top_tb.sh with the arbiter: all 30 runs passed](images/top_tb_arbiter_pass.png)
+
+**Test summary:**
+
+- Every CPU program runs with and without the data cache, now with both caches sharing memory through the arbiter, and passes only if `a0` ends with the expected value.
 
 ![run_boot_tb.sh with the arbiter: both versions pass](images/boot_tb_arbiter_pass.png)
 
----
+**Test summary:**
 
-## Running the CPU on the SDRAM
+- The boot ROM boots the fake OpenSBI and kernel to `a0 = 0xB007`, with and without the data cache. The cache version failed before the fix above.
 
-`top.sv` has a new parameter `USE_SDRAM`. With `USE_SDRAM = 1` the memory behind the arbiter is `sdram_ctrl` and the `DRAM_*` ports drive the SDRAM; with `USE_SDRAM = 0` (the default) it is still `tw4_main_memory` and the `DRAM_*` pins sit idle, so the other tests don't change.
+## Stage 5: Running the CPU on the SDRAM
 
-| File | Description |
-|---|---|
-| `rtl/top.sv` | `USE_SDRAM` parameter, `DRAM_*` ports, `sdram_ctrl` or `tw4_main_memory` behind the arbiter |
-| `tests/tb/sdram/top_sdram.sv` | `top` with `USE_SDRAM = 1` wired to `sdram_model` |
-| `tests/tb/sdram/run_top_sdram_tb.sh` | Runs the `run_top_tb.sh` programs on it, reusing `top_tb.cpp` |
+`top.sv` has a new parameter `USE_SDRAM`. With `1`, `sdram_ctrl` sits behind the arbiter and drives the `DRAM_*` pins; with `0` (default) nothing else changes.
 
 ```bash
 bash tests/tb/sdram/run_top_sdram_tb.sh
 ```
 
-14 programs pass with 0 SDRAM timing errors. `pdf` is left out because its samples are preloaded into `tw4_main_memory`, and the SDRAM starts empty. Programs that touch memory take about 10,000 cycles longer, because the SDRAM's power-up init has to finish first.
-
 ![run_top_sdram_tb.sh: 14 passed, 0 failed](images/top_sdram_tb_pass.png)
+
+**Test summary:**
+
+- The CPU programs run with the real SDRAM controller and the SDRAM model as main memory, with 0 timing-rule errors.
+- `pdf` is left out, because its samples are preloaded into `tw4_main_memory` and the SDRAM starts empty.
