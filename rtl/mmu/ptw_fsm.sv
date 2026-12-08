@@ -28,9 +28,11 @@ module ptw_fsm(
 
 // notes //
 // REQ: state where it's requesting the PTE at ptw_addr from mem
+// ABORT_REQ: the state where there is a mem request but because there is a flush at REQ state, need to abort the walk
+// because the data there is decided to be discarded but the entire transitions must finish first or else deadlock
 // PF: page fault
 // AF: access fault (i.e. data is valid but cannot access that addr in mem)
-typedef enum logic [2:0] {IDLE, REQ, WAIT, CHECK, DONE, PF, AF, DRAIN} state_e;
+typedef enum logic [3:0] {IDLE, REQ, ABORT_REQ, WAIT, CHECK, DONE, PF, AF, DRAIN} state_e;
 
 state_e curr_state, next_state;
 
@@ -48,8 +50,12 @@ always_comb begin
         IDLE: if(req_valid_i) next_state = REQ;
         // stays in REQ until memory is ready
         REQ: begin
-            if(flush_i) next_state = IDLE;
+            if(flush_i && !mem_ready_i) next_state = ABORT_REQ;
+            else if(flush_i && mem_ready_i) next_state = DRAIN;
             else if(mem_ready_i) next_state = WAIT;
+        end
+        ABORT_REQ: begin
+            if(mem_ready_i) next_state = DRAIN;
         end
         WAIT: begin
             if(flush_i & mem_rvalid_i) next_state = IDLE;
@@ -88,7 +94,9 @@ always_comb begin
     case(curr_state)
         IDLE: if(req_valid_i) start_o = 1'b1;
 
-        REQ: if(~flush_i) mem_req_o = 1'b1; // request mem when not flushing
+        REQ: mem_req_o = 1'b1; // request mem when not flushing
+
+        ABORT_REQ: mem_req_o = 1'b1;
 
         WAIT: if(mem_rvalid_i & ~mem_err_i & ~flush_i) pte_load_o = 1'b1;
 
