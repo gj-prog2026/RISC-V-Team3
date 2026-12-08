@@ -1,296 +1,114 @@
-# RISC-V-Team3
+# Team Contributions (RISC-V Team 3)
+
+A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege modes, MMU, PMP), memory and peripherals for the DE10-Lite FPGA, aimed at booting Linux.
+
+**Team:** Ginger Jiang, Bertha Sheung, Honglin Zheng, Nicky Wang
+
+This allocation is taken from the git history (author of each commit and the files it changed). See section 5 for how branches and duplicate commits were handled.
+
+---
+
+## 1. Core CPU and job allocation
+
+| Part | Feature | Main modules | Ginger | Bertha | Honglin | Nicky |
+|------|---------|--------------|:------:|:------:|:-------:|:-----:|
+| 1 | ALU and ALU input muxes | `alu.sv`, `srcAmux.sv`, `srcBmux.sv`, `fwdmux.sv` |  |  |  | X |
+| 2 | Control unit and sign extension | `control_unit.sv`, `sign_extend.sv` | X |  |  |  |
+| 3 | Fetch: PC, IFU and branch logic | `pc_counter.sv`, `ifu.sv`, `branch_logic.sv`, `instr_mem.sv` |  |  | X |  |
+| 4 | PC mux and result mux | `pc_mux.sv`, `resultmux.sv` |  | X |  |  |
+| 5 | Register file and pipeline registers | `regfile.sv`, `pipe_FD.sv`, `pipe_DE.sv`, `pipe_EM.sv`, `pipe_MW.sv` |  |  |  | X |
+| 6 | Hazard unit (forwarding, stalls, flushes) | `hazard_unit.sv` |  |  | X |  |
+| 7 | Pipeline top level and integration | `top.sv` | * | * |  | X |
+| 8 | Data cache and LSU (direct-mapped, 2-way, 2-way 4-word) | `rtl/Cache/directmap`, `twoway`, `twoway4`, `lsu.sv` |  | X |  |  |
+| 9 | Instruction cache | `rtl/Cache/icache` |  | X |  |  |
+| 10 | Core tests and Vbuddy programs (F1, PDF) | `tests/asm/*`, `tests/tb/top_tb.cpp`, `run_top_tb.sh`, `run_*_vbuddy.sh` | X |  |  | X |
+
+`X` - Main contributor, `*` - Partial contributor
+
+## 2. Extensions and job allocation
+
+| # | Extension | Main modules | Ginger | Bertha | Honglin | Nicky |
+|---|-----------|--------------|:------:|:------:|:-------:|:-----:|
+| E1 | M extension: multiply/divide unit | `rtl/mdu/*` | X |  |  |  |
+| E2 | M extension: connected to the pipeline | `mdu_execute.sv` |  |  |  | X |
+| E3 | F extension: floating point unit (FMA, div/sqrt, conversions, FP register file) | `rtl/fpu/*`, `fp_regfile.sv` | X |  |  |  |
+| E4 | F extension: connected to the pipeline | `fpu_execute.sv`, `fp_decode.sv`, `fp_hazard.sv`, `pipe_fp_*.sv`, `fp_csr.sv` |  |  |  | X |
+| E5 | A extension (atomics) | `rtl/extensiona/*` |  | X |  |  |
+| E6 | Zifencei (`fence.i`) | `hazard_unit.sv`, `control_unit.sv`, `rtl/Cache/icache` |  | X |  |  |
+| E7 | Gshare branch prediction | `rtl/Gshare_predictor/*` |  |  | X | * |
+| E8 | Privilege modes: CSRs, traps, interrupts, CLINT, PLIC | `rtl/privilege_mode/*` |  |  | X | * |
+| E9 | Supervisor mode | `rtl/smode/*` | X |  |  |  |
+| E10 | MMU (Sv32 TLB and page-table walker) | `rtl/mmu/*` | X |  |  | * |
+| E11 | PMP | `pmp_access_check.sv`, `rtl/pmp/*` | * | * | X |  |
+| E12 | SDRAM controller and memory arbiter | `rtl/Memory/sdram_ctrl.sv`, `mem_arbiter.sv`, `sdram_model.sv` |  | X |  | * |
+| E13 | Boot ROM and boot flow | `tests/boot/*` |  | X |  |  |
+| E14 | UART | `rtl/uart/*` | X |  |  | * |
+| E15 | UART program loader | `fpga/uart_loader.s`, `fpga/uart_load.py` |  | X |  |  |
+| E16 | Peripherals: GPIO, 7-segment, SPI | `rtl/gpio`, `rtl/seg7`, `rtl/spi` |  | X |  |  |
+| E17 | Peripherals: PWM, watchdog, board C wiring | `rtl/pwm`, `rtl/watchdog`, `fpga/programs/*` | X |  | * |  |
+| E18 | Board B (second UART link) | `rtl/board_B/*` |  |  | X |  |
+| E19 | FPGA build (DE10-Lite Quartus project and pins) | `fpga/build.sh`, `de10_top.sv`, `*.qsf`, `monitor.s` | * |  |  | X |
+| E20 | Linux boot in simulation (OpenSBI, device tree) and debugging | `fpga/linux`, `fpga/linux_sdram` | X |  |  | X |
+| - | READMEs and dev logs | `README.md`, `dev_log/*` | X | X | * | * |
+
+`X` - Main contributor, `*` - Partial contributor
+
+---
+
+## 3. Feature descriptions
+
+### Core CPU
+
+| Part | Feature | What it does |
+|------|---------|--------------|
+| 1-7 | 5-stage pipeline | Fetch, decode, execute, memory and writeback, with registers between stages. The hazard unit forwards results, stalls on load-use and cache misses, and flushes on taken branches. |
+| 8 | Data cache and LSU | Three write-through caches: direct-mapped, 2-way, and 2-way with 4-word blocks. The LSU handles byte and halfword loads and stores. |
+| 9 | Instruction cache | Read-only direct-mapped cache in front of instruction memory. |
+| 10 | Tests | Assembly programs run on the whole CPU, plus F1 lights and PDF on Vbuddy. |
+
+### Extensions
+
+| # | Extension | What it does |
+|---|-----------|--------------|
+| E1-E2 | M (multiply/divide) | Multiplier and divider for the 8 RV32M instructions. |
+| E3-E4 | F (floating point) | Single-precision FPU (FMA, divide/sqrt, compare, conversions) with its own register file and `fcsr`. |
+| E5 | A (atomics) | `lr.w`/`sc.w` and the AMO read-modify-write instructions. |
+| E6 | Zifencei | `fence.i` clears the instruction cache so newly written code can run. |
+| E7 | Branch prediction | Gshare predictor with a branch target buffer. |
+| E8-E9 | Privilege modes | Machine and supervisor modes: CSRs, traps, interrupts, timer (CLINT) and interrupt controller (PLIC). |
+| E10 | MMU | Sv32 virtual memory: 16-entry TLB and hardware page-table walker. |
+| E11 | PMP | Blocks memory accesses outside the allowed regions. |
+| E12 | SDRAM and arbiter | Controller for the board's 64 MB SDRAM, shared by the two caches and the page-table walker. |
+| E13 | Boot ROM | Copies OpenSBI, the kernel and the device tree into RAM at reset, then jumps to OpenSBI. |
+| E14-E15 | UART and loader | Serial console for Linux, and a loader that sends programs to the board over UART. |
+| E16-E18 | Peripherals | GPIO, 7-segment, SPI (accelerometer), PWM (servo), watchdog, and a second UART linking boards B and C. |
+| E19-E20 | FPGA and Linux | DE10-Lite Quartus build, and a simulation that boots OpenSBI and Linux to find boot bugs. |
+
+---
+
+## 4. Git identities
+
+| Teammate | GitHub account |
+|----------|----------------|
+| Ginger Jiang | `gj-prog2026` |
+| Bertha Sheung | `berthacmsheung` |
+| Honglin Zheng | `Honglin186` |
+| Nicky Wang | `nicky7seven` |
+
+---
+
+## 5. Branches
+
+The branches below together hold all of the project's work. Every other branch is either already contained in one of them (merged or branched off and never changed since) or only repeats their commits.
+
+| Branch | What it holds |
+|--------|---------------|
+| `main` | Core CPU, cache, FPU, MDU, branch prediction, privilege unit, PLIC |
+| `cpu/boot-linux-with-fpu` | Linux-boot CPU with the FPU, the base of `feature/fpga-build`, `cpu/flight-controller` and `feature/linux-boot-debug` |
+| `cpu/boot-linux-without-fpu` | Linux-boot CPU without FPU: SDRAM, UART, MMU, privilege, PMP enable |
+| `cpu/flight-controller` | Board C peripherals (GPIO, 7-seg, SPI, PWM, watchdog) and FPGA builds |
+| `feature/linux-boot-debug` | Linux boot in simulation and debugging |
+| `feature/fpga-build` | FPGA build, SDRAM fixes, UART loader |
+| `feature/smode` | Supervisor mode |
+| `Lab4` | Earlier Lab 4 single-cycle CPU (kept, but not counted in the tables above) |
 
-## Data Cache
-
-Data cache for the MEM stage, built in three versions with the same total size
-(64 words) so their hit rates can be compared:
-
-1. **Direct-mapped, b = 1**: done and tested.
-2. **2-way set associative, b = 1** (one LRU bit per set): done and tested.
-3. **2-way set associative, 4-word blocks**: done and tested.
-
-All three are write-through and no-write-allocate. A load/store unit (LSU) in
-front of the cache handles all byte/halfword work, so the cache only stores and
-returns aligned 32-bit words. When it can't answer in the same cycle it raises
-`stall` to the hazard unit. The LSU and main memory are the same for every
-version.
-
-How it was designed, and the bugs found along the way, are in the
-[dev log](../dev_log/Cache_LSU/README.md).
-
-![Simple overview](../images/Cache_LSU/simple_overview.png)
-
-## Comparison
-
-| | Direct-mapped | 2-way, b = 1 | 2-way, b = 4 |
-|---|---|---|---|
-| Sets × ways × words | 64 × 1 × 1 | 32 × 2 × 1 | 8 × 2 × 4 |
-| Tag | `[31:8]` (24 b) | `[31:7]` (25 b) | `[31:7]` (25 b) |
-| Set | `[7:2]` (6 b) | `[6:2]` (5 b) | `[6:4]` (3 b) |
-| Word in block | none | none | `[3:2]` |
-| Replacement | none | 1 LRU bit per set | 1 LRU bit per set |
-| Read miss | 1 memory access | 1 memory access | 4 memory accesses (one per word) |
-| RTL | `rtl/Cache/directmap/` | `rtl/Cache/twoway/` (`tw_*`) | `rtl/Cache/twoway4/` (`tw4_*`) |
-
-## Direct-mapped cache (b = 1)
-
-![Direct-mapped block diagram](../images/Cache_LSU/dm_cache/direct_mapping_diagram.png)
-
-| Parameter    | Value |
-|--------------|-------|
-| Sets         | 64, one 32-bit word each (256 B of data) |
-| Address      | Tag `[31:8]` (24 b), Set `[7:2]` (6 b), Byte offset `[1:0]` (LSU only) |
-| Arrays       | V (1 b), Tag (24 b), Data (32 b) |
-| Write policy | Write-through, no-write-allocate, no dirty bit |
-| Main memory  | 128 KB, `ram[0:32767]`, word index `MemAddr[16:2]`, `MemReq` / `MemReady` handshake |
-
-```
-hit   = V[set] && (Tag[set] == Addr[31:8])
-fill  = (state == READ_MISS) && MemReady
-Stall = ((state != IDLE) && !MemReady) || (state == IDLE && ((MemRead && !hit) || MemWrite))
-```
-
-- Read hit: no stall.
-- Read miss: stall until `MemReady`, then fill (V, Tag and Data in one cycle). `ReadData` comes from `MemRData` in that cycle.
-- Store (hit or miss): stall until memory has the write. On a hit, only the bytes with `ByteEn = 1` are updated in the cache too.
-
-### FSM
-
-![Direct-mapped FSM](../images/Cache_LSU/dm_cache/fsm_direct_mapping.png)
-
-| From      | Condition         | To        | Action |
-|-----------|-------------------|-----------|--------|
-| IDLE      | `MemRead && !hit` | READ_MISS | `MemReq = 1`, `MemWr = 0` |
-| IDLE      | `MemWrite`        | WRITE     | `MemReq = 1`, `MemWr = 1` |
-| READ_MISS | `MemReady`        | IDLE      | `fill = 1` |
-| WRITE     | `MemReady`        | IDLE      | store done |
-
-The 2-way (b = 1) cache uses the same FSM.
-
-## 2-way set associative (b = 1)
-
-![2-way block diagram](../images/Cache_LSU/tw_cache/two_way_diagram.png)
-
-Two copies of the V / Tag / Data arrays (one per way), 32 sets each. Main
-memory and the LSU are unchanged, and `tw_cache_top` only swaps the module names.
-
-```
-hit0     = V0[set] && (Tag0[set] == Addr[31:7])
-hit1     = V1[set] && (Tag1[set] == Addr[31:7])
-hit      = hit0 | hit1
-hit_way  = hit1                      // which way hit
-ReadData = hit_way ? Data1[set] : Data0[set]
-victim   = lru_q[set]                // way to replace on a miss
-```
-
-### LRU
-
-![LRU diagram](../images/Cache_LSU/lru_diagram_2ways.png)
-
-One bit per set, pointing at the way to replace next:
-
-```
-lru_we = hit | fill_done
-lru_d  = fill_done ? ~victim : ~hit_way
-```
-
-- A fill writes the **victim** way, then marks the other way as LRU.
-- A store hit writes the **hit way**, only while `state == IDLE`, so the store isn't written twice.
-- On a hit, the way that wasn't used becomes LRU.
-
-## 2-way, 4-word blocks
-
-![2-way, 4-word block diagram](../images/Cache_LSU/tw4_cache/two_way_four_block_diagram.png)
-
-8 sets × 2 ways × 4 words (still 64 words). Main memory keeps its 32-bit port,
-so a read miss refills the block one word at a time:
-
-```
-MemAddr   = {Addr[31:4], cnt, 2'b00}   // cnt = 0..3
-fill_done = 4th word written           // V, Tag and LRU set here
-```
-
-`Stall` stays high until `fill_done`, so a read miss stalls 9 cycles. The LRU
-logic is the same as for b = 1.
-
-![2-way, 4-word FSM](../images/Cache_LSU/tw4_cache/fsm_twoway4.png)
-
-## LSU
-
-![LSU diagram](../images/Cache_LSU/lsu_diagram_direct_2way.png)
-
-- **Stores:** `ByteEn` = mask shifted left by `Addr[1:0]` (SB `0001`, SH `0011`, SW `1111`), `StoreData` = `rs2` copied into every lane.
-- **Loads:** `ReadData` shifted right by `Addr[1:0] * 8`, then sign-extended (LB, LH) or zero-extended (LBU, LHU).
-
-## Interface (`cache_top` / `tw_cache_top`)
-
-| Direction | Signal | Notes |
-|-----------|--------|-------|
-| in  | `clk`, `rst` | |
-| in  | `ALUResult[31:0]` | byte address |
-| in  | `WriteData[31:0]` | store data |
-| in  | `funct3[2:0]` | load/store size and sign |
-| in  | `MemRead`, `MemWrite` | high for a load / a store |
-| out | `LoadData[31:0]` | aligned and extended |
-| out | `Stall` | to the PC and pipeline registers (`CacheStall` in `top.sv`) |
-
-## Files
-
-| Path | What it is |
-|------|------------|
-| `rtl/Cache/directmap/data_cache.sv`  | Direct-mapped cache: arrays, hit logic, FSM, `stall` |
-| `rtl/Cache/directmap/main_memory.sv` | 128 KB memory, 32-bit port, `byte_en` writes |
-| `rtl/Cache/directmap/cache_top.sv`   | LSU → cache → memory |
-| `rtl/Cache/directmap/lsu.sv`         | Load/store unit |
-| `rtl/Cache/twoway/tw_data_cache.sv`, `tw_main_memory.sv`, `tw_lsu.sv`, `tw_cache_top.sv` | 2-way (b = 1) versions |
-| `rtl/Cache/twoway4/tw4_data_cache.sv`, `tw4_main_memory.sv`, `tw4_lsu.sv`, `tw4_cache_top.sv` | 2-way, 4-word block versions |
-| `tb/Cache_LSU/directmap/dm_cache_tb.cpp`, `dm_cache_tb_top.sv` | Direct-mapped cache + memory testbench |
-| `tb/Cache_LSU/lsu_tb.cpp`            | LSU testbench |
-| `tb/Cache_LSU/directmap/cache_top_tb.cpp` | Direct-mapped LSU + cache + memory testbench |
-| `tb/Cache_LSU/twoway/tw_cache_tb.cpp`, `tw_cache_tb_top.sv` | 2-way cache + memory testbench |
-| `tb/Cache_LSU/twoway/tw_cache_top_tb.cpp` | 2-way LSU + cache + memory testbench |
-| `tb/Cache_LSU/twoway4/tw4_cache_tb.cpp`, `tw4_cache_tb_top.sv` | 2-way 4-word cache + memory testbench |
-| `tb/Cache_LSU/twoway4/tw4_cache_top_tb.cpp` | 2-way 4-word LSU + cache + memory testbench |
-| `run_*.sh`                           | Build and run each testbench (from the repo root) |
-| `*.pdf`, `make_*.py`                 | Diagrams and the scripts that make them |
-
-## Testing
-
-Run from the repo root.
-
-### Direct-mapped
-
-**Cache + memory** (no LSU):
-
-```
-bash run_dm_cache_tb.sh
-```
-
-Checks data and stall cycles for read miss/hit, write hit/miss (no allocate),
-conflict miss, `sb` / `sh` byte writes, reset, and 10,000 random loads/stores
-against a C++ copy of memory. All 17 pass.
-
-![Cache testbench passing](../images/Cache_LSU/dm_cache/dm_cache_tb_pass.png)
-
-**LSU** (on its own):
-
-```
-bash run_lsu_tb.sh
-```
-
-Directed tests of loads and stores (`lb` / `lh` / `lw` / `lbu` / `lhu` /
-`sb` / `sh` / `sw`), checking `byte_en`, `wr_data` and `load_data`. 0 directed
-fails, 520/520 pass.
-
-![LSU testbench passing](../images/Cache_LSU/lsu_tb_pass.png)
-
-**LSU + cache + memory** (through `cache_top`):
-
-```
-bash run_cache_top_tb.sh
-```
-
-15 directed tests: `sw` / `lw` miss then hit,
-`sb` into each byte then `lw` / `lb` / `lbu`, `sh` into both halves then
-`lw` / `lh` / `lhu`, `sb` to a line that's already cached, and a same-set
-conflict (`0x400` / `0x500`). All 15 pass.
-
-![cache_top testbench passing](../images/Cache_LSU/dm_cache/cache_top_tb_pass.png)
-
-### 2-way (b = 1)
-
-**Cache + memory** (no LSU):
-
-```
-bash run_tw_cache_tb.sh
-```
-
-Checks stall timing, store miss (no write-allocate), cold miss then hit, two
-tags in the same set both staying cached, LRU eviction, store hits with byte
-enables in each way (without touching the other way), a store hit updating LRU,
-a store miss not disturbing the set, and reset. Then a random test against a
-reference model of a 2-way LRU cache: 0 data mismatches and 0 hit/miss
-mismatches. 0 failed.
-
-![2-way cache testbench passing](../images/Cache_LSU/tw_cache/tw_cache_tb_pass.png)
-
-**LSU + cache + memory** (through `tw_cache_top`):
-
-```
-bash run_tw_cache_top_tb.sh
-```
-
-`sw` / `lw` miss then hit, `sb` into every byte then `lb` / `lbu`, `sh` into
-both halves then `lh` / `lhu`, `sb` / `sh` only writing their own bytes,
-sub-word loads and stores on both ways of one set (with an eviction, and the
-write-through data still in memory afterwards), then a random test of every
-load/store type against a byte model. All tests pass.
-
-![2-way cache_top testbench passing](../images/Cache_LSU/tw_cache/tw_cache_top_tb_pass.png)
-
-### 2-way, 4-word blocks
-
-**Cache + memory** (no LSU):
-
-```
-bash run_tw4_cache_tb.sh
-```
-
-| Group | What it checks |
-|-------|----------------|
-| Cold miss, then the rest of the block hits | `lw 0x004` misses, then words 0–3 of that block all hit |
-| Different set | `0x018` misses into set 1, set 0's block is still there |
-| Two tags in set 0 | `0x080` misses into the other way, both blocks still hit |
-| Third tag evicts the LRU way | `0x104` misses, `0x080` kept, `0x000` evicted |
-| A hit changes which way gets evicted | after a hit on `0x028`, `0x124` evicts `0x0A0` instead of `0x020` |
-| Store hit then reload | store hit takes 2 cycles, new value read back as a hit, neighbour words unchanged, `sh` / `sb` into each way, written data still in memory after eviction |
-| Store miss does not allocate | takes 2 cycles, the address is still a miss afterwards, other blocks in the set untouched |
-| Reset | `lw 0x008` misses after reset |
-
-Result: 0 failed.
-
-![2-way 4-word cache testbench passing](../images/Cache_LSU/tw4_cache/tw4_cache_tb_pass.png)
-
-**LSU + cache + memory** (through `tw4_cache_top`):
-
-```
-bash run_tw4_cache_top_tb.sh
-```
-
-| Group | What it checks |
-|-------|----------------|
-| `sw` / `lw` across one block | `lw 0x108` misses and fetches the block, other words of it hit with the right data |
-| Byte load that misses in the middle of a block | `lb 0x20B` miss with sign extension, then `lbu` / `lb` / `lh` / `lhu` on the same block |
-| `sb` into each byte of a cached word | `lw` after 4 `sb`, then `lb` / `lbu` on each byte |
-| `sh` into both halves | `lw` / `lh` / `lhu`, word next to it unchanged |
-| Sub-word stores in both ways of one set | loads from way 0 and way 1, `0x500` miss evicts `0x480` and keeps `0x400`, `sb` went through to memory |
-| Random | random mix of loads and stores against a byte model |
-
-Result: ALL TESTS PASSED.
-
-![2-way 4-word cache_top testbench passing](../images/Cache_LSU/tw4_cache/tw4_cache_top_tb_pass.png)
-
-### macOS build notes
-
-The run scripts use `$PWD/` paths. On macOS (conda Verilator) they also pass
-`-MAKEFLAGS "CXX=/usr/bin/clang++ LINK=/usr/bin/clang++"` and set `SDKROOT`;
-this is inside an `uname` = `Darwin` check, so the same scripts work on Linux.
-If linking fails with `V..._ALL.a not found`, conda's `ar` / `ranlib` is being
-picked up: run `conda deactivate` first, or add `AR` / `RANLIB` pointing at
-`/usr/bin/` to the `MAKEFLAGS`.
-
-## Status
-
-| Part | Status |
-|------|--------|
-| Diagrams (direct-mapped, 2-way, 2-way 4-word, LRU, LSU) | ✅ Done |
-| Direct-mapped RTL + all three testbenches | ✅ Done |
-| LSU RTL + testbench | ✅ Done |
-| 2-way (b = 1) RTL with LRU | ✅ Done |
-| 2-way, 4-word blocks RTL | ✅ Done |
-| 2-way (b = 1) testing (cache + memory, and through `tw_cache_top`) | ✅ Done |
-| 2-way, 4-word blocks testing (cache + memory, and through `tw4_cache_top`) | ✅ Done |
-| Check waveforms for `stall` and the `mem_req` / `mem_ready` handshake | ⬜ To do |
-| Compare hit rates of the three designs | ⬜ To do |
-| Connect to the pipeline MEM stage and hazard unit, run the reference program | ⬜ To do |
- 
