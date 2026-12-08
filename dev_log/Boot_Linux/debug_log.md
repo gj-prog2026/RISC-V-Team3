@@ -22,3 +22,16 @@ Testing (fair) with simulation:
 
 from 2nd_hang_images/boot_linux_second_hang_hardware.png and 2nd_hang_images/boot_linux_second_hang_sim.png,
 it is confirmed the simulation now models the hardware correctly and after the first deadlock is fixed, the boot has progressed further than previously.
+
+1. analysed trace - no obvious deadlock as previously
+2. hypothesised the ticks for RCU may be too expensive (ruled out as ticks do not occur near the failing range)
+3. use python script (AI generated) to help me print out all instr names
+4. from the printed outputs, hypothesis: too many cycles required to fully complete all works within the tick period limit (in CONFIG)
+5. but B (last part of tick period rules that out): if there is really a fixed number of cycles for tick period, B can't run at all but in the end, total cycles in tick period is around 107k which is approx. double of the limit assumed (50k)
+=> this means CPU drops ticks it's too late for 
+=> then the next timer interrupt comes in (hypothesised) 50k - cycles "borrowed". the borrowing concept refers to the cycles used after pushing the deadline for B to complete
+=> decided to change the configuration of kernel
+
+# Run 3
+new issue - stuck earlier than before
+-> ptw stuck
