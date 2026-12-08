@@ -2,7 +2,6 @@
 
 [← Back to cache README](../../Cache_LSU/README.md)
 
-Data cache (direct-mapped, then 2-way) and LSU. This log is about how the design got to where it is: what I decided, what I got wrong, and how I fixed it. For the final design, ports and how to run the tests, see the [cache README](../../Cache_LSU/README.md).
 
 | Stage | Summary |
 |-------|---------|
