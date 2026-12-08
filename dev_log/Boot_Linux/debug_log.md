@@ -48,3 +48,12 @@ combining fixes in Run 3 and Run 4, there is a cllean 400M cycles simulation. bo
 # Run 5 
 the kernel boot was successful but the userspace cannot finish the 5 scripts in order to get to the login prompt,
 hence changing the chosen mode in order to test if userspace program was broken (by skipping the 5 inits)
+
+# Run 6
+added the rdinit=/bin/sh to the bootrag line in the device tree, but did Ctrl + C by accident when copying the content of the load process so had to rerun
+
+# Run 7
+skipped the problematic initialisation so that the shell is immediately run after kernel is booted. Output can be found in a .txt file -> prblem confirmed: the hardware is stuck at sysctl
+
+looked through the file content on program run for sysctl: if no config file -> should skip the process. but there is no config file yet the boot is still stuck there for nearly 2 hours
+=> deduce something wrong with pipeline
