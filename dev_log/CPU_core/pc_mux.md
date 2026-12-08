@@ -1,81 +1,37 @@
-# Result Mux
+# PC Mux Development Log (Bertha)
 
-This section covers the result mux in the RISC-V datapath, which selects the value written back to the register file, and how it was tested.
+The PC mux picks the next PC. It grew from 2 to 3 inputs so the datapath can do `jalr`.
 
-| File | Description |
-|---|---|
-| `rtl/resultmux.sv` | Selects the value written back to the register file |
-| `tb/tb_resultmux.cpp` | Verilator C++ testbench for the result mux |
+| Stage | Summary |
+|-------|---------|
+| [1](#stage-1-adding-jalr) | Widened `PCSrc` to 2 bits and added a `jalr` input with bit 0 cleared inside the mux |
+| [2](#stage-2-testing) | 6 checks, all pass |
 
----
+## Stage 1: Adding `jalr`
 
-## Result Mux
+`jal` and branches jump to `PC + imm`, but `jalr` jumps to `rs1 + imm`, which comes from the ALU. So `PCSrc` went from 1 to 2 bits (`rtl/pc_mux.sv`):
 
-The result mux is a 3-input mux (`ALUResult`, `LoadData`, `PCPlus4`) with a 2-bit `ResultSrc`.
-
-| `ResultSrc` | `result` | Used by |
+| `pcsrc` | `pcnext` | When |
 |---|---|---|
-| `00` | `ALUResult` | R-type, I-type ALU instructions, `lui`, `auipc` |
-| `01` | `LoadData` | loads (already aligned and extended by the LSU) |
-| `10` | `PCPlus4` | `jal`, `jalr` (return address into `rd`) |
-| `11` | `0` | unused |
+| `00` | `pcplus4` | normal |
+| `01` | `pctarget` | `jal`, taken branch |
+| `10` | `{aluresult[31:1], 1'b0}` | `jalr` |
+| `11` | `pcplus4` | unused |
 
-### Design decision: `lui` and `auipc` through the ALU
+- **Bit 0 is cleared in the mux**, as the spec requires for `jalr`, so the ALU result goes in directly.
+- **The unused code falls back to PC+4**, so a bad control value runs the next instruction instead of jumping to 0.
 
-An earlier version used a 5-input mux with a 3-bit `ResultSrc`, where `lui` selected `ImmExt` (`011`) and `auipc` selected `PCTarget` (`100`). This was cut back to 3 inputs, and `lui` / `auipc` now go through the ALU using the `ALUSrcA` mux in Execute:
-
-| Instruction | `ALUSrcA` | ALU computes | `ResultSrc` |
-|---|---|---|---|
-| `lui` | `10` (`0`) | `0 + ImmExt` | `00` |
-| `auipc` | `01` (`PC`) | `PC + ImmExt` | `00` |
-
-In the pipelined core, the 5-input design would need `ImmExt` and `PCTarget` carried through the `E/M` and `M/W` pipeline registers only for these two instructions. Going through the ALU puts the `lui` / `auipc` result in `ALUResult` like any other ALU instruction, so the normal forwarding path already covers it, and `ResultSrc` only needs 2 bits. The cost is one more mux in front of the ALU. See the CPU core dev log (Stage 2: Result mux design choice) for the full comparison.
-
-`lui` writes `0 + ImmExt`, where `ImmExt` is already `{imm[31:12], 12'b0}`.
-
-The `default` case (`11`) outputs `0`, so `result` is assigned on every path (no inferred latch) and an invalid select never writes `X` into the register file in simulation.
-
----
-
-## Testing
-
-The mux is purely combinational, so the testbench sets the inputs, calls `eval()` and checks the output. No clock is needed.
-
-Every input is given a distinct value (e.g. `0xAAAA0001`, `0xBBBB0002`) so that selecting the wrong input is immediately visible.
-
-### Test cases
-- Each select code `00`–`10` routes the correct input to `result`
-- `ALUResult = 0x12345000` corresponds to `lui x5, 0x12345` (ALU computes `0 + ImmExt`)
-- `ALUResult = 0x00002000` corresponds to `auipc` at `PC = 0x1000` with `imm = 1` (ALU computes `PC + ImmExt`)
-- Unused code `11` outputs `0`
-
-### Results
-
-All 4 select codes pass, plus the `lui` / `auipc` cases.
-
-![Result mux testbench output](../../images/pcmux_tb_pass.png)
-
----
-
-## How to Run
-
-From the repo root:
+## Stage 2: Testing
 
 ```bash
-rm -rf obj_dir/resultmux && mkdir -p obj_dir/resultmux
-verilator -Wall -Wno-fatal --cc rtl/resultmux.sv --exe $PWD/tb/tb_resultmux.cpp --Mdir obj_dir/resultmux
-make -C obj_dir/resultmux -f Vresultmux.mk Vresultmux
-./obj_dir/resultmux/Vresultmux
+verilator -Wall -Wno-fatal --cc rtl/pc_mux.sv --prefix VPCmux --exe $PWD/tests/tb/pc_mux_tb.cpp --build --Mdir obj_dir/pcmux -o VPCmux
+./obj_dir/pcmux/VPCmux
 ```
 
-> **macOS with Verilator from conda:** if the build fails with `'std' is not a class, namespace, or enumeration`, add `CXX=/usr/bin/clang++ LINK=/usr/bin/clang++` to the end of the `make` line to use Apple's compiler instead of the conda one.
+![PC mux testbench passing](components/fetch/pcmux_tb_pass.png)
 
----
+**Test summary:**
 
-## Integration Notes
-
-To connect this into the full datapath:
-
-- `ResultSrc` is `[1:0]` everywhere: control unit output, pipeline registers (`D/E` → `E/M` → `M/W`) and the top-level wire.
-- The main decoder drives: R-type / I-type ALU / `lui` / `auipc` → `ResultSrc = 00`, loads → `01`, `jal` / `jalr` → `10`.
-- `lui` and `auipc` also need `ALUSrcA = 10` and `ALUSrcA = 01` respectively, with `ALUSrcB = 1` (`ImmExt`) and `ImmSrc = 100` (U-type).
+- Each `pcsrc` code picks the right next PC: PC+4, the branch / `jal` target, or the `jalr` target.
+- The `jalr` target always has bit 0 cleared (`0x1235` → `0x1234`, `0xFFFFFFFF` → `0xFFFFFFFE`).
+- The unused code falls back to PC+4.
