@@ -91,6 +91,8 @@ Signals in `top.sv` are declared in groups by stage (`//Fetch`, `//Decode`, …,
 
 Inside, `tw4_lsu` makes `ByteEn` and lines up `StoreData` for stores, and shifts and sign/zero-extends the word for loads. The RAM is 128 KB (`Addr[16:2]` picks the word, the same size as `tw4_main_memory`). Reads are combinational and writes happen on the rising edge, so a load or store always finishes in one cycle.
 
+The RAM can be filled at the start of simulation with `+flash=<file>` on the command line (read with `$readmemh`). `run_top_tb.sh` uses this to load the `pdf` data at `0x10000` (see [Results](#results)).
+
 ### Writeback
 
 - `resultmux` has 3 inputs with a 2-bit `ResultSrc_W`: `ALUResult_W` (`00`), `ReadData_W` (`01`) and `PCPlus4_W` (`10`), as chosen in the [result mux design choice](../README.md#stage-2-result-mux-design-choice).
@@ -174,8 +176,26 @@ Each check compares a register with the expected value and, if it's wrong, jumps
 | `li_add` | `0x3E8` (1000) | PASS (7 cycles) | PASS (7 cycles) |
 | `lbu_sub` | `0x12C` (300) | PASS (11 cycles) | PASS (24 cycles) |
 | `jal_ret` | `0x35` (53) | PASS (28 cycles) | PASS (28 cycles) |
+| `pdf` | `0x3C03` | PASS (187447 cycles) | PASS (232338 cycles) |
 
-`pdf.s` is not run yet: it reads its data from memory at `0x10000`, so the data file needs to be loaded into memory first.
+![run_top_tb.sh results before the pdf fix](images/run_top_tb.png)
+
+*Before the pdf fix: the first 5 programs were run, because `pdf.s` had no data in memory.*
+
+#### Fixing `pdf`
+
+`pdf.s` reads its data from memory at `0x10000`, so the data has to be loaded into memory before it runs. At first nothing loaded it, so `pdf` read zeros and failed with `a0 = 0xC8`: every sample went into bin 0, which reached the limit of 200 first, so the sum was 200 = `0xC8`.
+
+The fix:
+
+- `tests/run_top_tb.sh` packs `tests/reference/gaussian.mem` (one byte per entry) into 32-bit little-endian words, with an `@4000` address line (word `0x4000` = byte `0x10000`), and writes it to `tests/build/pdf_data.mem`.
+- For `pdf` only, the script passes `+flash=tests/build/pdf_data.mem` to the simulation.
+- `data_mem.sv` and `tw4_main_memory.sv` read that file with `$readmemh` at start-up, so the samples are in RAM before the CPU starts.
+- The script also uses `sed` instead of `grep -P` to read the cycle count and `a0`, because `grep` on macOS has no `-P`.
+
+![run_top_tb.sh results after the pdf fix](images/run_top_tb_pdf_fixed.png)
+
+*After the pdf fix: all 12 runs pass, and `pdf` gives `a0 = 0x3C03` with and without the cache.*
 
 ### Checking that the test catches bugs
 
@@ -187,8 +207,6 @@ A test that always passes proves nothing, so the hazard unit was broken on purpo
 | Load-use stall turned off (`Stall_F = 0`, `Flush_E = redirect`) | FAIL, `a0 = 13` (the first load-use check) |
 
 Both fail at the test written for that case, so a pass really does mean forwarding and load-use stalls work.
-
-![run_top_tb.sh results](images/run_top_tb.png)
 
 ---
 
@@ -218,7 +236,7 @@ Press `q` in the terminal to quit.
 
 ## 8. Open issues
 
-1. **The instruction ROM is only 512 bytes** (128 instructions). Bigger programs, e.g. a full `pdf.s` run, will need a bigger `instr_mem`.
+1. **The instruction ROM is only 512 bytes** (128 instructions). `pdf.s` fits, but bigger programs will need a bigger `instr_mem`.
 2. **The testbench stops at the first cycle `a0` equals the expected value.** That is fine for programs that only set `a0` at the end (`core_selfcheck`), but a program that passes through the expected value on the way could pass early.
 3. **`fence`, `ecall` and `ebreak`** are still NOPs (see the [control unit](../README.md#control-unit)).
 
