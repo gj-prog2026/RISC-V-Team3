@@ -42,7 +42,7 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 | B3 | CLINT |  |  | X |  |
 | B4 | PLIC |  |  | X |  |
 | B5 | Supervisor mode | X |  |  |  |
-| B6 | MMU | X |  |  | * |
+| B6 | Sv32 MMU | X |  |  | * |
 | B7 | PMP | * | * | X |  |
 | B8 | SDRAM and arbiter | * | X |  | * |
 | B9 | Boot ROM |  | X |  |  |
