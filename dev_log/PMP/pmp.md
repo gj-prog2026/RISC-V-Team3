@@ -13,6 +13,12 @@ PMP (Physical Memory Protection): 16 entries, their CSRs, and a checker that dec
 | [5](#stage-5-34-bit-walker-address) | Widened the walker port to 34 bits so a bad PTE can't wrap onto low memory |
 | [6](#stage-6-testing) | 20 hand-worked checks; broke the checker on purpose three times to check the tests catch it; all pass |
 
+## Block diagram
+
+![PMP unit block diagram](images/pmp_block_diagram.png)
+
+The PMP unit: `pmp_regs` holds the 16 entries written through the CSR file, and three checkers (fetch, data, page-table walker) match the access against them with TOR / NA4 / NAPOT and the selected privilege. A failed check goes to the privilege unit as an access fault.
+
 ## Stage 1: PMP
 
 Privilege modes (M = firmware, S = Linux kernel, U = programs) only say who is running. Needs to enforce them, or any program can write anywhere, for example U-mode add-on code overwriting the flight loop. PMP is that enforcer for memory: M-mode sets up regions once, then every fetch, load and store is checked, and a bad S/U access traps to M-mode. A locked region applies to M-mode too and can't be changed until reset.
