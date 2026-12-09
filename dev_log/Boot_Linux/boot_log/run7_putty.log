@@ -54,4 +54,16 @@ Thu Jan  1 01:02:05 UTC 1970
 /bin/sh: /etc/init.d/S02sysctrl: not found
 ~ # /etc/init.d/S02sysctl start
 Running sysctl: OK
-~ # 
+~ # date
+Thu Jan  1 02:45:17 UTC 1970
+~ # echo hi | cat
+hi
+~ # date [J
+Thu Jan  1 02:49:21 UTC 1970
+~ # echo hi | cat
+hi
+~ # date
+Thu Jan  1 02:50:31 UTC 1970
+~ # date; echo hi | cat | cat | cat [J; date
+Thu Jan  1 02:51:31 UTC 1970
+L

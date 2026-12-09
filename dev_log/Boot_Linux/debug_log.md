@@ -57,3 +57,12 @@ skipped the problematic initialisation so that the shell is immediately run afte
 
 looked through the file content on program run for sysctl: if no config file -> should skip the process. but there is no config file yet the boot is still stuck there for nearly 2 hours
 => deduce something wrong with pipeline
+=> hypothesise after 7th run completes that the pipeline is stuck due to taking the same page fault over and over again until something happens to fush the TLB
+
+# Run 8
+tried running the long pipeline (echo hi | cat | cat | cat &) in background but an error was returned due to not having proper init
+afterwards typing each letter becomes much slower (takes around 20s on average after pressing a key for 1 character to turn up in PuTTY)
+-> potentially something big occupying the CPU (monopolizing it maybe)
+
+# Run 9 
+run simulation and hardware boot overnight to see if there is a page fault when there is a long pipeline
