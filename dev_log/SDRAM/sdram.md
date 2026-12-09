@@ -12,6 +12,12 @@ A controller for the DE10-Lite's 64 MB SDRAM and an arbiter so the D-cache, I-ca
 
 Both modules use the same handshake as `tw4_main_memory`, so the caches didn't change: the master holds `MemReq` and its address / data steady, and memory pulses `MemReady` for one cycle when done.
 
+## Block diagram
+
+![Memory system block diagram](images/memory_system_block_diagram.png)
+
+The memory system: `mem_arbiter` picks between the D-cache, I-cache and page-table walker (D > I > PTW) and passes the request to `sdram_ctrl`, whose init and access state machines drive the 64 MB SDRAM. `tw4_main_memory` (`USE_SDRAM = 0`) is the simulation-only alternative.
+
 ## Stage 1: SDRAM controller
 
 Every access is `ACTIVE` → `READ` / `WRITE` with auto precharge, 2 beats of 16 bits. Refresh runs every 7.4 µs (limit 7.8 µs). The address splits into bank `[25:24]`, row `[23:11]` and column `[10:2]`.
