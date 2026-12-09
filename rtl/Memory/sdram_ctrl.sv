@@ -32,7 +32,8 @@ module sdram_ctrl #(
     parameter DQM_MODE    = 0,      //0 = DQM low except write byte masks (old)
                                     //1 = DQM high except the two beats of each access
                                     //2 = like 0, but DQM high for 6 cycles after a write burst
-    parameter EARLY_DQ    = 1       //1 = drive write beat 0 on DQ already during ACTIVE
+    parameter EARLY_DQ    = 1,       //1 = drive write beat 0 on DQ already during ACTIVE
+    parameter LINE_WORDS  = 4
 )(
     input  logic        clk,
     input  logic        rst,
@@ -42,6 +43,8 @@ module sdram_ctrl #(
     input  logic [31:0] MemAddr,
     input  logic [31:0] MemWData,
     input  logic [3:0]  MemByteEn,
+    input  logic        MemBurst,   // if 1: indicate read request is a LINE_WORDS-line, with LINE_WORDS x 4bytes
+    output logic        MemRValid,  // pulses once per word: inidcate a word is in MemRData
     output logic        MemReady,
     output logic [31:0] MemRData,
     output logic        InitDone,   //high once the init sequence has finished
@@ -77,10 +80,12 @@ module sdram_ctrl #(
     localparam int RD_GAP  = (RD_GAP0 > 1) ? RD_GAP0 : 1;
     localparam int WR_GAP0 = (T_WR + T_RP > T_RC - T_RCD - 1) ? T_WR + T_RP : T_RC - T_RCD - 1;
     localparam int WR_GAP  = (WR_GAP0 > 1) ? WR_GAP0 : 1;
-
+    localparam int WBITS = $clog2(LINE_WORDS);                  // bits to number the words: 4 -> 2, 8 -> 3
+    localparam logic [WBITS-1:0] LAST_W = WBITS'(LINE_WORDS - 1);   // index of the last word: 4 -> 3
+    
     typedef enum logic [3:0] {
         S_INIT_WAIT, S_INIT_PRE, S_INIT_REF, S_INIT_MRS,
-        S_IDLE, S_RW, S_WR1, S_RD0, S_RD1, S_WAIT
+        S_IDLE, S_RW, S_WR1, S_RDB, S_RDDONE, S_WAIT
     } state_t;
 
     state_t      state, ret;        //ret = where S_WAIT goes when it is done
@@ -103,6 +108,16 @@ module sdram_ctrl #(
     logic        wr_q;
     logic [31:0] addr_q, wdata_q;
     logic [3:0]  be_q;
+
+    // burst-realted signals
+    logic           burst_q;
+    // 4 bits with each bit being a flag: 
+    // [0]: READ issued just now; [1]: READ issued a cycle ago
+    // [2]: a READ was issued 2 cycles ago; [3]: READ issued 3 cycles ago
+    logic [CLX+1:0]    rd_pipe;    
+    logic [CLX+1:0]    last_pipe;
+    logic [WBITS-1:0]  rd_cnt;
+    logic              toggle; // if 0: means NOP; if 1: means READ word rd_cnt is in S_RDB
 
     assign {CsN, RasN, CasN, WeN} = cmd;
 
@@ -136,6 +151,9 @@ module sdram_ctrl #(
         DqOe     <= 1'b0;
         Dqm      <= (DQM_MODE == 1 || (DQM_MODE == 2 && wr_mask != 0)) ? 2'b11 : 2'b00;
         MemReady <= 1'b0;
+        MemRValid <= 1'b0;
+        rd_pipe   <= {rd_pipe[CLX:0], 1'b0};    // shift the marker up by 1 bit for every cycle
+        last_pipe <= {last_pipe[CLX:0], 1'b0};
         if (wr_mask != 0) wr_mask <= wr_mask - 1;
 
         if (rst) begin
@@ -148,8 +166,16 @@ module sdram_ctrl #(
             A        <= 13'd0;
             Ba       <= 2'd0;
             Dqm      <= 2'b11;
+            rd_pipe  <= '0;
+            last_pipe <= '0;
         end else begin
             Cke <= 1'b1;
+            if(rd_pipe[CLX]) MemRData[15:0] <= dq_in_q;
+            if(rd_pipe[CLX+1]) begin
+                MemRData[31:16] <= dq_in_q;
+                MemRValid       <= 1'b1;
+                if(last_pipe[CLX+1]) MemReady <= 1'b1;
+            end
             case (state)
                 //power-up: NOPs for 200 us
                 S_INIT_WAIT: begin
@@ -188,14 +214,18 @@ module sdram_ctrl #(
                 //refresh first, then a new request
                 //(!MemReady: a master still shows its old request in its Ready cycle)
                 S_IDLE: begin
+                    // refresh
                     if (ref_due) begin
                         cmd   <= C_REF;
                         state <= S_WAIT;
                         cnt   <= wait_n(T_RC);
                         ret   <= S_IDLE;
-                    end else if (MemReq && !MemReady) begin
+                    end 
+                    // request branch
+                    else if (MemReq && !MemReady) begin
                         wr_q    <= MemWr;
                         addr_q  <= MemAddr;
+                        burst_q <= MemBurst;
                         wdata_q <= MemWData;
                         be_q    <= MemByteEn;
                         cmd     <= C_ACT;
@@ -212,14 +242,17 @@ module sdram_ctrl #(
 
                 //READ or WRITE with auto precharge (A10 = 1)
                 S_RW: begin
-                    A <= {2'b00, 1'b1, addr_q[10:2], 1'b0};  //column, even
+                    // write //
                     if (wr_q) begin
+                        A <= {2'b00, 1'b1, addr_q[10:2], 1'b0};  // SDRAM address pin
                         cmd   <= C_WR;
                         DqOe  <= 1'b1;
                         DqOut <= wdata_q[15:0];             //beat 0 goes with the command (same edge)
                         Dqm   <= ~be_q[1:0];
                         state <= S_WR1;
+                    // read //
                     end else begin
+                        A     <= {2'b00, !burst_q, addr_q[10:2], 1'b0};
                         cmd   <= C_RD;
                         Dqm   <= 2'b00;                     //read DQM latency is 2: unmask beats 0 and 1
                         //the chip sees READ half a cycle from now and drives beat 0 after its
@@ -227,7 +260,16 @@ module sdram_ctrl #(
                         //from now, in the middle of its valid window, and S_RD0 copies it one
                         //edge later (beat 1 follows one edge behind)
                         wr_mask <= 3'd0;
-                        state <= S_WAIT; cnt <= wait_n(CLX + 1); ret <= S_RD0;
+                        rd_pipe[0] <= 1'b1;
+                        last_pipe[0] <= !burst_q;   // if a single word read -> then that READ is the first and last one
+                        if(burst_q) begin
+                            rd_cnt <= WBITS'(1);
+                            toggle <= 1'b0;     // 1st cycle in S_RDB must be NOP so 0
+                            state  <= S_RDB;
+                        end
+                        else begin
+                            state <= S_RDDONE;
+                        end
                     end
                 end
 
@@ -241,21 +283,37 @@ module sdram_ctrl #(
                     if (WR_GAP > 1) begin state <= S_WAIT; cnt <= wait_n(WR_GAP); ret <= S_IDLE; end
                     else state <= S_IDLE;
                 end
-
-                //read beats
-                S_RD0: begin
-                    MemRData[15:0] <= dq_in_q;
-                    state          <= S_RD1;
+                // read burst state
+                S_RDB: begin
+                    if(!toggle) begin
+                        toggle <= 1'b1;
+                        Dqm    <= 2'b00;
+                    end
+                    else begin
+                        A            <= {2'b00, (rd_cnt == LAST_W) , addr_q[10:WBITS+2], rd_cnt, 1'b0};
+                        cmd          <= C_RD; // read command
+                        Dqm          <= 2'b00;
+                        toggle       <= 1'b0;
+                        rd_cnt       <= rd_cnt + 1'b1; // adding 1'b1 should work with any width
+                        rd_pipe[0]   <= 1'b1;
+                        last_pipe[0] <= (rd_cnt == LAST_W);
+                        if (rd_cnt == LAST_W) state <= S_RDDONE;
+                    end
                 end
-                S_RD1: begin
-                    MemRData[31:16] <= dq_in_q;
-                    MemReady        <= 1'b1;
-                    if (RD_GAP > 1) begin state <= S_WAIT; cnt <= wait_n(RD_GAP); ret <= S_IDLE; end
-                    else state <= S_IDLE;
+                // wait until the data side has delivered the last word
+                S_RDDONE: begin
+                    Dqm <= 2'b00;
+                    if(rd_pipe[CLX+1] && last_pipe[CLX+1])begin
+                        if(RD_GAP > 1) begin
+                            state <= S_WAIT;
+                            cnt   <= wait_n(RD_GAP);
+                            ret   <= S_IDLE;
+                        end
+                        else state <= S_IDLE;
+                    end
                 end
 
                 S_WAIT: begin
-                    if (ret == S_RD0) Dqm <= 2'b00;         //still unmasking the read beats
                     if (EARLY_DQ && ret == S_RW && wr_q) DqOe <= 1'b1; //keep beat 0 on DQ until WRITE (T_RCD > 1)
                     if (cnt <= 1) state <= ret;
                     cnt <= cnt - 1;

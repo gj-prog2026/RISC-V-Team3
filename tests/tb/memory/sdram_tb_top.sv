@@ -13,6 +13,8 @@ module sdram_tb_top #(
     input  logic        MemReq, MemWr,
     input  logic [31:0] MemAddr, MemWData,
     input  logic [3:0]  MemByteEn,
+    input  logic        MemBurst,
+    output logic        MemRValid,
     output logic        MemReady,
     output logic [31:0] MemRData,
     output logic        InitDone,

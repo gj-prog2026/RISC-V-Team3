@@ -707,7 +707,10 @@ generate
             //board: 64 MB sdram
             sdram_ctrl #(.REF_CYCLES(90)) sdram (
                 .clk(clk), .rst(rst),
-                .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), .MemWData(MemWData),
+                .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), 
+                .MemBurst  (1'b0), 
+                .MemRValid (),
+                .MemWData(MemWData),
                 .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRDataRaw),
                 .InitDone(),
                 .Cke(DRAM_CKE), .CsN(DRAM_CS_N), .RasN(DRAM_RAS_N), .CasN(DRAM_CAS_N), .WeN(DRAM_WE_N),

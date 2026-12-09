@@ -24,6 +24,8 @@ module mem_system_tb_top (
     logic [1:0]  Ba, Dqm;
     logic [12:0] A;
     logic [15:0] DqOut, DqIn;
+    logic MemBurst, MemRValid;
+    assign MemBurst = 1'b0;     // single reads only (for now)
 
     mem_arbiter u_arb   (.*);
     sdram_ctrl  #(.INIT_CYCLES(5010)) u_ctrl (.*);

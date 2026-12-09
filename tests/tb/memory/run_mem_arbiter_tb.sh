@@ -10,7 +10,7 @@ fi
 R=$PWD/rtl/Memory
 T=$PWD/tests/tb/memory
 rm -rf obj_dir/mem_arbiter && mkdir -p obj_dir/mem_arbiter
-verilator -Wall -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-DECLFILENAME --cc --exe --build -j 0 "${MK[@]}" \
+verilator -Wall -Wno-UNUSED -Wno-DECLFILENAME --cc --exe --build -j "$(nproc)" "${MK[@]}" \
     $R/mem_arbiter.sv $R/sdram_ctrl.sv $T/sdram_model.sv $T/mem_system_tb_top.sv $T/mem_arbiter_tb.cpp \
     --top-module mem_system_tb_top -Mdir $PWD/obj_dir/mem_arbiter -o Vmem_system_tb_top > /dev/null
 ./obj_dir/mem_arbiter/Vmem_system_tb_top
