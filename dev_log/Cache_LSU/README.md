@@ -4,16 +4,16 @@ The data cache for the Memory stage and the load/store unit (LSU) in front of it
 
 | Stage | Summary |
 |-------|---------|
-| [1](#stage-1-main-memory-for-1-word-blocks) | Cut `main_memory.sv` down to a 32-bit port with byte enables |
+| [1](#stage-1-main-memory-for-1-word-blocks) | Cut `main_memory.sv` down to a 32-bit port; fixed a dangling `else` and `mem_ready` stuck high |
 | [2](#stage-2-file-structure-and-first-diagram) | Split into cache, LSU and top; worked out the address split |
 | [3](#stage-3-one-lsu-for-loads-and-stores) | One LSU for both loads and stores |
-| [4](#stage-4-fill-and-fsm) | Fill writes V, Tag and Data; 3-state write-through FSM |
+| [4](#stage-4-fill-and-fsm) | Fill must write V, Tag and Data; 3-state write-through FSM |
 | [5](#stage-5-write-port-muxes) | Write-port muxes for store hit vs fill |
-| [6](#stage-6-rtl-and-cache-testing) | Wrote the RTL; 16/16 pass |
-| [7](#stage-7-lsu-testbench) | LSU tested on its own; 20/20 pass |
+| [6](#stage-6-rtl-and-cache-testing) | Wrote the RTL; fixed `mem_ready` reset and a write hang; 17/17 pass |
+| [7](#stage-7-lsu-testbench) | LSU tested on its own; 120/120 pass |
 | [8](#stage-8-lsu--cache--memory-together) | Everything together through `cache_top`; 15/15 pass |
-| [9](#stage-9-2-way-b--1) | 2-way with one LRU bit per set; 17/17 and 15/15 pass |
-| [10](#stage-10-2-way-with-4-word-blocks) | 2-way with 4-word blocks, refilled word by word; 19/19 and 16/16 pass |
+| [9](#stage-9-2-way-b--1) | 2-way with one LRU bit per set; both testbenches pass |
+| [10](#stage-10-2-way-with-4-word-blocks) | 2-way with 4-word blocks, refilled word by word; both testbenches pass |
 
 ![Simple overview](images/simple_overview.png)
 
@@ -21,7 +21,12 @@ The data cache for the Memory stage and the load/store unit (LSU) in front of it
 
 The `main_memory.sv` I had used a 128-bit port for 4-word blocks. For 1-word blocks I cut it to one 32-bit word per access and added `byte_en`, so stores only write the bytes they need.
 
-The cache FSM owns the handshake: it holds `mem_req`, `mem_addr` and `mem_wdata` steady until memory pulses `mem_ready` for one cycle.
+**Errors**
+
+- **Wrong branch taken on writes.** Missing `begin`/`end` made the `else` attach to the inner `if`. Fixed by adding `begin`/`end`.
+- **`mem_ready` stuck high.** It was set but never cleared. Fixed by defaulting it to 0 every cycle, so it pulses for one cycle.
+
+The cache FSM owns the handshake: it holds `mem_req`, `mem_addr` and `mem_wdata` steady until `mem_ready`.
 
 ## Stage 2: File structure and first diagram
 
@@ -40,7 +45,7 @@ At first I drew separate load and store blocks. One LSU between the CPU and the 
 
 ## Stage 4: Fill and FSM
 
-A fill writes V = 1, Tag and Data together in one cycle.
+**Error: fill only wrote Data.** Then V and Tag never change, so the same address misses forever. Fixed: a fill writes V = 1, Tag and Data together.
 
 Write-through, no-write-allocate means no dirty bit and no write-back on eviction, so the FSM only needs three states:
 
@@ -66,6 +71,11 @@ Wrote `data_cache.sv`, `cache_top.sv` and `lsu.sv` in `rtl/Cache/directmap/`. Tw
 - On a fill, the load data comes straight from memory, so the load finishes in the fill cycle.
 - Stall became `((state != IDLE) && !mem_ready) || (state == IDLE && ((rd_en && !hit) || wr_en))`. The first version stayed high one cycle too long.
 
+**Errors**
+
+- **`mem_ready` was X at the start.** `main_memory.sv` had no reset. Added one.
+- **Writes would hang.** `mem_ready` was only set for reads, so the FSM waited in WRITE forever. Caught in review.
+
 ```bash
 bash tests/tb/Cache_LSU/run_dm_cache_tb.sh
 ```
@@ -75,7 +85,8 @@ bash tests/tb/Cache_LSU/run_dm_cache_tb.sh
 **Test summary:**
 
 - Cache + memory without the LSU, checking both the data and how many cycles each access stalls.
-- Read miss then hit, store hit and miss (no allocate), a conflict miss, byte writes and reset. 16/16 pass.
+- Read miss then hit, store hit and miss (no allocate), a conflict miss, byte writes and reset.
+- 10,000 random loads and stores against a C++ copy of memory. All 17 checks pass.
 
 ## Stage 7: LSU testbench
 
@@ -89,10 +100,12 @@ bash tests/tb/Cache_LSU/run_lsu_tb.sh
 
 **Test summary:**
 
-- 7 stores: `sb` at each byte, `sh` at each half and `sw`, checking `byte_en` and that the data lands in the right byte lanes.
-- 13 loads: `lb` / `lbu` at each byte, `lh` / `lhu` at each half and `lw`, checking sign and zero extension. 20/20 pass.
+- Directed tests of every load and store type (`lb`, `lh`, `lw`, `lbu`, `lhu`, `sb`, `sh`, `sw`).
+- Checks `byte_en`, the store data lanes and the aligned, sign- or zero-extended load data. 120/120 pass.
 
 ## Stage 8: LSU + cache + memory together
+
+Then I tested the LSU, cache and memory together, driving the CPU-side signals.
 
 ```bash
 bash tests/tb/Cache_LSU/run_cache_top_tb.sh
@@ -120,6 +133,8 @@ Made the cache 2-way to cut conflict misses, keeping 64 words: 32 sets × 2 ways
 
 The LRU bit changes on a hit or a finished fill: the way that wasn't just used becomes LRU. Files are in `rtl/Cache/twoway/` with a `tw_` prefix.
 
+**Error: leftovers from the direct-mapped copy.** Old array names, a reset loop to 64 and a 24-bit tag. Fixed each one.
+
 ```bash
 bash tests/tb/Cache_LSU/run_tw_cache_tb.sh
 bash tests/tb/Cache_LSU/run_tw_cache_top_tb.sh
@@ -129,16 +144,16 @@ bash tests/tb/Cache_LSU/run_tw_cache_top_tb.sh
 
 **Test summary:**
 
-- Stall timing, a store miss that doesn't allocate, and a cold miss followed by a hit.
-- Two tags share one set, the LRU way is evicted, and a store hit counts as a use for LRU.
-- Byte and half store hits only change their own bytes and don't touch the other way, and reset clears the cache. 17/17 pass.
+- Two tags in the same set both stay cached (they would evict each other in direct-mapped).
+- LRU eviction picks the right way, and a store hit counts as a use. A store hit in one way doesn't touch the other.
+- A random test against a 2-way LRU model: 0 data and 0 hit/miss mismatches.
 
 ![2-way cache_top testbench passing](images/tw_cache/tw_cache_top_tb_pass.png)
 
 **Test summary:**
 
-- `sw` / `lw` miss then hit; `sb` / `sh` build a word; byte and half loads sign- or zero-extend correctly.
-- Sub-word stores on a hit only change their own bytes, in both ways of one set, and survive eviction in memory. 15/15 pass.
+- Every load and store type on both ways of one set, including an eviction, with the written data still in memory afterwards.
+- A random test of every load and store type against a byte model.
 
 ## Stage 10: 2-way with 4-word blocks
 
@@ -156,7 +171,7 @@ V, Tag and LRU are only set after the 4th word, and `stall` stays high until the
 
 ![2-way, 4-word FSM](images/tw4_cache/fsm_twoway4.png)
 
-Files are in `rtl/Cache/twoway4/` with a `tw4_` prefix.
+Files are in `rtl/Cache/twoway4/` with a `tw4_` prefix. Later, `tw4_cache_top` moved its memory out to the arbiter (see the [SDRAM log](../SDRAM/sdram.md)), so its testbench now adds the memory in a small wrapper.
 
 ```bash
 bash tests/tb/Cache_LSU/run_tw4_cache_tb.sh
@@ -167,17 +182,17 @@ bash tests/tb/Cache_LSU/run_tw4_cache_top_tb.sh
 
 **Test summary:**
 
-- One miss brings in the whole block, so the other words hit.
-- Two tags share one set, the LRU way is evicted, and a hit changes which way is LRU.
-- A store hit updates the cache and memory, `sb` only changes its own byte, a store miss doesn't allocate, and reset clears the cache. 19/19 pass.
+- One miss brings in the whole block, so the other 3 words hit.
+- Two tags in one set, LRU eviction, and a hit changing which way gets evicted.
+- Store hits only change their own word, store misses don't allocate, and reset clears the cache. 0 failed.
 
 ![2-way 4-word cache_top testbench passing](images/tw4_cache/tw4_cache_top_tb_pass.png)
 
 **Test summary:**
 
-- One miss fills the block; byte and half loads sign- or zero-extend correctly.
-- `sb` / `sh` build a word without touching the word next to it, and stores hit in both ways of one set.
-- LRU eviction with stored data still in memory afterwards. 16/16 pass.
+- Loads across a block, and a byte load that misses in the middle of a block.
+- `sb` / `sh` into cached words, and sub-word stores in both ways of one set.
+- A random test against a byte model. All pass.
 
 ## Comparison
 
@@ -190,4 +205,3 @@ bash tests/tb/Cache_LSU/run_tw4_cache_top_tb.sh
 | RTL | `rtl/Cache/directmap/` | `rtl/Cache/twoway/` | `rtl/Cache/twoway4/` |
 
 All three tops have the same ports: `alu_result`, `rs2data`, `funct3`, `rd_en`, `wr_en` in, and `load_data` and `stall` out.
-
