@@ -20,11 +20,11 @@ module two_cache_tb_top (
     output int          Refreshes
 );
     //cache <-> arbiter
-    logic        DReq, DWr, DReady, IReq, IReady, IWr_unused, PReady;
+    logic        DReq, DWr, DReady, IReq, IReady, IWr_unused, PReady, IRValid_unused;
     logic [31:0] DAddr, DWData, IAddr, IWData_unused, RData;
     logic [3:0]  DByteEn, IByteEn_unused;
     //arbiter <-> controller
-    logic        MemReq, MemWr, MemReady;
+    logic        MemReq, MemWr, MemReady, MemBurst, MemRValid;
     logic [31:0] MemAddr, MemWData, MemRData;
     logic [3:0]  MemByteEn;
     //controller <-> SDRAM
@@ -50,11 +50,12 @@ module two_cache_tb_top (
     mem_arbiter u_arb (
         .clk(clk), .rst(rst),
         .DReq(DReq), .DWr(DWr), .DAddr(DAddr), .DWData(DWData), .DByteEn(DByteEn), .DReady(DReady),
-        .IReq(IReq), .IAddr(IAddr), .IReady(IReady),
+        .IReq(IReq), .IAddr(IAddr), .IBurst(1'b0), .IRValid(IRValid_unused), .IReady(IReady),
         .PReq(1'b0), .PAddr(32'd0), .PReady(PReady),
         .RData(RData),
         .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), .MemWData(MemWData),
-        .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRData)
+        .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRData),
+        .MemBurst(MemBurst), .MemRValid(MemRValid)
     );
 
     sdram_ctrl  #(.INIT_CYCLES(5010)) u_ctrl (.*);

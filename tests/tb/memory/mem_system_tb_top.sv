@@ -8,6 +8,8 @@ module mem_system_tb_top (
     output logic        DReady,
     input  logic        IReq,
     input  logic [31:0] IAddr,
+    input  logic        IBurst,
+    output logic        IRValid,
     output logic        IReady,
     input  logic        PReq,
     input  logic [31:0] PAddr,
@@ -25,7 +27,6 @@ module mem_system_tb_top (
     logic [12:0] A;
     logic [15:0] DqOut, DqIn;
     logic MemBurst, MemRValid;
-    assign MemBurst = 1'b0;     // single reads only (for now)
 
     mem_arbiter u_arb   (.*);
     sdram_ctrl  #(.INIT_CYCLES(5010)) u_ctrl (.*);

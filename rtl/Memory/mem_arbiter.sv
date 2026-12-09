@@ -17,6 +17,8 @@ module mem_arbiter (
     //master 1: I-cache (reads only)
     input  logic        IReq,
     input  logic [31:0] IAddr,
+    input  logic        IBurst,
+    output logic        IRValid,
     output logic        IReady,
     //master 2: page-table walker (reads only)
     input  logic        PReq,
@@ -26,11 +28,13 @@ module mem_arbiter (
     output logic [31:0] RData,
     //to the memory (sdram_ctrl)
     output logic        MemReq,
+    output logic        MemBurst,
     output logic        MemWr,
     output logic [31:0] MemAddr,
     output logic [31:0] MemWData,
     output logic [3:0]  MemByteEn,
     input  logic        MemReady,
+    input  logic        MemRValid,
     input  logic [31:0] MemRData
 );
     typedef enum logic [1:0] {M_D = 2'd0, M_I = 2'd1, M_P = 2'd2} master_t;
@@ -64,12 +68,13 @@ module mem_arbiter (
     always_comb begin
         MemReq    = 1'b0;
         MemWr     = 1'b0;
+        MemBurst  = 1'b0;
         MemAddr   = DAddr;
         MemWData  = DWData;
         MemByteEn = 4'b1111;
         case (grant)
             M_D: begin MemReq = DReq; MemWr = DWr; MemAddr = DAddr; MemByteEn = DByteEn; end
-            M_I: begin MemReq = IReq;              MemAddr = IAddr;                     end
+            M_I: begin MemReq = IReq; MemBurst = IBurst; MemAddr = IAddr;               end
             M_P: begin MemReq = PReq;              MemAddr = PAddr;                     end
             default: ;
         endcase
@@ -78,6 +83,7 @@ module mem_arbiter (
     //Ready only goes back to the owner
     assign DReady = MemReady && (grant == M_D);
     assign IReady = MemReady && (grant == M_I);
+    assign IRValid = MemRValid && (grant == M_I);
     assign PReady = MemReady && (grant == M_P);
     assign RData  = MemRData;
 endmodule

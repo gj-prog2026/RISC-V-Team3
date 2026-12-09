@@ -27,6 +27,7 @@ logic [WIDTH-1:0] PC_F, Instr_F, PCPlus4_F;
 //i-cache to memory
 logic             IMemReq, IMemReady;
 logic [WIDTH-1:0] IMemAddr, IMemRData;
+logic             IMemBurst, IMemRValid;   //i-cache burst handshake (line read, one pulse per word)
 logic [WIDTH-1:0] ICInstr_F;    //RAM word after the i-cache
 //branch prediction (Honglin's gshare predictor + branch target buffer)
 logic [WIDTH-1:0] PredNextPc_F, PredNextPc_D, PredNextPc_E, ActualNextPc_E;
@@ -180,6 +181,8 @@ icache icache (
     .PC        (FetchPA_F),     //the i-cache works on physical addresses
     .MemReq    (IMemReq),
     .MemAddr   (IMemAddr),
+    .MemBurst  (IMemBurst),
+    .MemRValid (IMemRValid),
     .MemReady  (IMemReady),
     .MemRData  (IMemRData),
     .Instr     (ICInstr_F),
@@ -666,7 +669,7 @@ pipe_fp_bit reg_fp_EM (
 //Memory
 
 //d-cache -> arbiter -> memory
-logic             DMemReq, DMemWr, DMemReady, MemReq, MemWr, MemReady;
+logic             DMemReq, DMemWr, DMemReady, MemReq, MemWr, MemReady, MemBurst, MemRValid;
 logic [WIDTH-1:0] DMemAddr, DMemWData, MemAddr, MemWData, MemRData, MemRDataRaw;
 logic [3:0]       DMemByteEn, MemByteEn;
 
@@ -696,11 +699,11 @@ generate
             .clk(clk), .rst(rst),
             .DReq(DMemReq), .DWr(DMemWr), .DAddr(DMemAddr), .DWData(DMemWData),
             .DByteEn(DMemByteEn), .DReady(DMemReady),
-            .IReq(IMemReq), .IAddr(IMemAddr), .IReady(IMemReady),
+            .IReq(IMemReq), .IAddr(IMemAddr), .IBurst(IMemBurst), .IRValid(IMemRValid), .IReady(IMemReady),
             .PReq(PtwReq), .PAddr(PtwAddr34[31:0]), .PReady(PtwReadyCache),   //mmu page-table walker
             .RData(MemRData),
-            .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), .MemWData(MemWData),
-            .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRDataRaw)
+            .MemReq(MemReq), .MemBurst(MemBurst), .MemWr(MemWr), .MemAddr(MemAddr), .MemWData(MemWData),
+            .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRValid(MemRValid), .MemRData(MemRDataRaw)
         );
 
         if (USE_SDRAM) begin : g_sdram
@@ -710,8 +713,8 @@ generate
             sdram_ctrl #(.REF_CYCLES(80)) sdram (
                 .clk(clk), .rst(rst),
                 .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), 
-                .MemBurst  (1'b0), 
-                .MemRValid (),
+                .MemBurst  (MemBurst), 
+                .MemRValid (MemRValid),
                 .MemWData(MemWData),
                 .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRDataRaw),
                 .InitDone(),
@@ -719,17 +722,40 @@ generate
                 .Ba(DRAM_BA), .A(DRAM_ADDR), .Dqm(DRAM_DQM),
                 .DqOut(DRAM_DQ_OUT), .DqOe(DRAM_DQ_OE), .DqIn(DRAM_DQ_IN)
             );
-        end else begin : g_sim_mem
-            //sim memory
+                end else begin : g_sim_mem
+            //sim memory only does single words: the adapter turns the i-cache's bursts into 4 reads
+            logic        SMemReq, SMemWr, SMemReady;
+            logic [31:0] SMemAddr, SMemWData, SMemRData;
+            logic [3:0]  SMemByteEn;
+            burst_adapter adapt (
+                .clk(clk), .rst(rst),
+                .MReq(MemReq), .MWr(MemWr), .MBurst(MemBurst), .MAddr(MemAddr),
+                .MWData(MemWData), .MByteEn(MemByteEn),
+                .MReady(MemReady), .MRValid(MemRValid), .MRData(MemRDataRaw),
+                .SReq(SMemReq), .SWr(SMemWr), .SAddr(SMemAddr), .SWData(SMemWData),
+                .SByteEn(SMemByteEn), .SReady(SMemReady), .SRData(SMemRData)
+            );
             tw4_main_memory mem (
-                .clk(clk), .MemReq(MemReq), .MemWr(MemWr), .MemWData(MemWData),
-                .MemByteEn(MemByteEn), .MemAddr(MemAddr), .MemReady(MemReady),
-                .MemRData(MemRDataRaw), .IAddr('0), .IData()
+                .clk(clk), .MemReq(SMemReq), .MemWr(SMemWr), .MemWData(SMemWData),
+                .MemByteEn(SMemByteEn), .MemAddr(SMemAddr), .MemReady(SMemReady),
+                .MemRData(SMemRData), .IAddr('0), .IData()
             );
         end
         assign IMemRData = MemRData;
 
     end else begin : g_no_cache
+        logic        NcIReq, NcIReady;
+        logic [31:0] NcIAddr, NcMRData, NcSWData;
+        logic [3:0]  NcSByteEn;
+        logic        NcSWr;
+        burst_adapter adapt_nc (
+            .clk(clk), .rst(rst),
+            .MReq(IMemReq), .MWr(1'b0), .MBurst(IMemBurst), .MAddr(IMemAddr),
+            .MWData('0), .MByteEn(4'hF),
+            .MReady(IMemReady), .MRValid(IMemRValid), .MRData(NcMRData),   //NcMRData = IMemRData
+            .SReq(NcIReq), .SWr(NcSWr), .SAddr(NcIAddr), .SWData(NcSWData),
+            .SByteEn(NcSByteEn), .SReady(NcIReady), .SRData(IMemRData)
+        );
         data_mem dmem (
             .clk       (clk),
             .rst       (rst),
@@ -740,18 +766,18 @@ generate
             .MemWrite  (CacheWE_M & !IsMmio_M & !MemKill_M),       //extension A (store, AMO write or SC pass)
             .LoadData  (CacheLoad_M),
             .Stall     (CacheStall),
-            .IAddr     (PtwReq ? PtwAddr34[31:0] : IMemAddr),   //the walker borrows the fetch port
+            .IAddr     (PtwReq ? PtwAddr34[31:0] : NcIAddr),   //the walker borrows the fetch port
             .IData     (IMemRData)
         );
 
         //no d-cache: i-cache (or the page-table walker, first) reads data_mem, 1 cycle per word
         always_ff @(posedge clk) begin
             if (rst) begin
-                IMemReady <= 1'b0;
+                NcIReady   <= 1'b0;
                 NcPtwReady <= 1'b0;
             end else begin
                 NcPtwReady <= PtwReq && !NcPtwReady;
-                IMemReady  <= IMemReq && !IMemReady && !PtwReq;
+                NcIReady   <= NcIReq && !NcIReady && !PtwReq;
             end
         end
     end
