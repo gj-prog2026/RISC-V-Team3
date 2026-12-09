@@ -10,7 +10,7 @@ if [ "$(uname)" = "Darwin" ]; then     # Mac: use Apple clang
 fi
 R=$PWD/rtl/Memory
 T=$PWD/tests/tb/memory
-for CLK in 20 10; do
+for CLK in 80 20 10; do
     echo "=== clock period $CLK ns ==="
     rm -rf obj_dir/sdram_$CLK && mkdir -p obj_dir/sdram_$CLK
     verilator -Wall -Wno-UNUSED -Wno-DECLFILENAME --cc --exe --build -j "$(nproc)" "${MK[@]}" \

@@ -705,7 +705,9 @@ generate
 
         if (USE_SDRAM) begin : g_sdram
             //board: 64 MB sdram
-            sdram_ctrl #(.REF_CYCLES(90)) sdram (
+            // REF_CYCLES at 12.5 MHz (80 ns): limit 7.8 us = 97 cycles; worst case = REF_CYCLES + ~14
+            // (a burst of LINE_WORDS=4 can delay a refresh by ~13 cycles) -> 80, with margin
+            sdram_ctrl #(.REF_CYCLES(80)) sdram (
                 .clk(clk), .rst(rst),
                 .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), 
                 .MemBurst  (1'b0), 

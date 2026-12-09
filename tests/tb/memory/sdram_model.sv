@@ -41,7 +41,7 @@ module sdram_model #(
     int     cl, bl;                          //from the mode register
     logic   pre_done, init_ok;               //init order flags
     int     init_refs;
-    longint last_cmd_mrs, last_ref, last_any_act, ref_mark;   //ref_mark = start of the refresh interval
+    longint last_cmd_mrs, last_ref, last_any_act, ref_mark, last_rd;   //ref_mark = start of the refresh interval
 
     logic        open   [0:3];               //row open in bank
     logic [12:0] row    [0:3];
@@ -99,7 +99,7 @@ module sdram_model #(
 
     initial begin
         cyc = 0; Errors = 0; Refreshes = 0; ModeSet = 0;
-        pre_done = 0; init_ok = 0; init_refs = 0;
+        pre_done = 0; init_ok = 0; init_refs = 0; last_rd = -100;
         last_cmd_mrs = -100; last_ref = -100; ref_mark = 0; last_any_act = -100;
         cl = 2; bl = 2; wr_beat1 = 0; driving = 0;
         for (int b = 0; b < 4; b++) begin open[b] = 0; t_act[b] = -100; t_free[b] = 0; end
@@ -180,7 +180,10 @@ module sdram_model #(
                 if (!open[Ba]) err("READ/WRITE to a bank with no open row");
                 if (!later_than(t_act[Ba], T_RCD_NS)) err("READ/WRITE too soon after ACTIVE (tRCD)");
                 if (A[0]) err("column should be even (one 32-bit word = 2 beats)");
-                if (!A[10]) err("expected auto precharge (A10 = 1)");
+                // CHANGED: only WRITEs must auto-precharge; a READ in a burst keeps the row open
+                if (cmd_q == C_WR && !A[10]) err("expected auto precharge on WRITE (A10 = 1)");
+                // NEW: a READ must not cut the previous READ's burst short
+                if (cmd_q == C_RD && cyc - last_rd < bl) err("READ less than BL cycles after the previous READ");
                 if (cmd_q == C_WR) begin
                     if (!DqOe) err("write beat 0: controller not driving DQ");
                     write_half(ad, DqOut, Dqm);
@@ -192,11 +195,15 @@ module sdram_model #(
                     rd_val [4'(cyc + cl - 1)] <= 1;
                     rd_data[4'(cyc + cl)]     <= mem.exists(ad | 25'd1) ? mem[ad | 25'd1] : 16'h0000;
                     rd_val [4'(cyc + cl)]     <= 1;
-                    t_free[Ba] = cyc + bl;
+                    last_rd = cyc;                                  // NEW
+                    if (A[10]) t_free[Ba] = cyc + bl;               // CHANGED: only if this READ closes the row
                 end
-                //tRAS: auto precharge never starts before ACTIVE + tRAS
-                if ((t_free[Ba] - t_act[Ba]) * CLK_NS < T_RAS_NS) t_free[Ba] = t_act[Ba] + (T_RAS_NS + CLK_NS - 1) / CLK_NS;
-                open[Ba] = 0;
+                // CHANGED: the row only closes when A10 = 1 (auto precharge)
+                if (A[10]) begin
+                    //tRAS: auto precharge never starts before ACTIVE + tRAS
+                    if ((t_free[Ba] - t_act[Ba]) * CLK_NS < T_RAS_NS) t_free[Ba] = t_act[Ba] + (T_RAS_NS + CLK_NS - 1) / CLK_NS;
+                    open[Ba] = 0;
+                end
             end
             default: err($sformatf("unknown command %b", cmd_q));
         endcase

@@ -52,6 +52,40 @@ void check(uint32_t a, const char *name) {
     if (got != exp) { printf("FAIL %s: addr %08x got %08x expected %08x\n", name, a, got, exp); fails++; }
 }
 
+// one burst (4-word line) read; returns cycles until MemReady, fills words[0..3]
+int burst(uint32_t addr, uint32_t words[4]) {
+    top->MemReq = 1; top->MemWr = 0; top->MemBurst = 1; top->MemAddr = addr;
+    int n = 0, got = 0;
+    while (true) {
+        tick(); n++;
+        if (top->MemRValid) {
+            if (got >= 4) { printf("FAIL burst %08x: more than 4 MemRValid\n", addr); fails++; }
+            else words[got] = top->MemRData;
+            got++;
+        }
+        if (top->MemReady) {
+            if (!top->MemRValid) { printf("FAIL burst %08x: MemReady without MemRValid\n", addr); fails++; }
+            if (got != 4)        { printf("FAIL burst %08x: %d words before MemReady\n", addr, got); fails++; }
+            break;
+        }
+        if (n > 200) { printf("FAIL: no MemReady for burst %08x\n", addr); exit(1); }
+    }
+    top->MemReq = 0; top->MemBurst = 0;
+    tick();                                   // one idle cycle, like a cache going back to IDLE
+    return n;
+}
+
+// burst-read a line and compare each word with the golden copy
+void check_burst(uint32_t addr, const char *name) {
+    uint32_t w[4];
+    burst(addr, w);
+    for (int i = 0; i < 4; i++) {
+        uint32_t a = addr + 4 * i;
+        uint32_t exp = golden.count(a) ? golden[a] : 0;
+        if (w[i] != exp) { printf("FAIL %s: addr %08x word %d got %08x expected %08x\n", name, addr, i, w[i], exp); fails++; }
+    }
+}
+
 int main(int argc, char **argv) {
     Verilated::commandArgs(argc, argv);
     top = new Vsdram_tb_top;
@@ -101,6 +135,48 @@ int main(int argc, char **argv) {
         uint32_t a = (rand() % 4 == 0) ? (rand() % 64) * 4 : (rand() & 0x03FFFFFC);
         if (rand() % 2) wr(a, rand() ^ (rand() << 16), (rand() % 3 == 0) ? (1 + rand() % 15) : 0xF);
         else            check(a, "random");
+    }
+
+    // 5.5 bursts (4-word line reads)
+    // basic: 4 known words, then one burst
+    for (int i = 0; i < 4; i++) wr(0x00000300 + 4 * i, 0x30303030 + i);
+    for (int i = 0; i < 5; i++) tick();
+    uint32_t w[4];
+    int bcyc = burst(0x00000300, w);
+    printf("burst of 4 words took %d cycles (single read: %d, so 4 singles about %d)\n", bcyc, rcyc, 4 * rcyc);
+    check_burst(0x00000300, "burst basic");
+
+    // row edge and all 4 banks: the last line of a row, and the first/last line of each bank
+    uint32_t burst_lines[] = {
+        0x000007F0,                          // last line of row 0, bank 0
+        0x00000800,                          // first line of row 1
+        0x00FFFFF0,                          // last line of bank 0
+        0x01000000, 0x02000000, 0x03000000, // banks 1, 2, 3
+        0x03FFFFF0                           // very last line of 64 MB
+    };
+    for (uint32_t a : burst_lines)
+        for (int i = 0; i < 4; i++) wr(a + 4 * i, (a + 4 * i) ^ 0x5A5A5A5A);
+    for (uint32_t a : burst_lines) check_burst(a, "burst address map");
+
+    // write then burst: change one word of a line that was just burst-read
+    wr(0x00000308, 0xCAFEF00D);              // word 2 of the basic line
+    check_burst(0x00000300, "write then burst");
+    wr(0x00000300, 0x000000EE, 0x1);         // byte write into word 0
+    check_burst(0x00000300, "byte write then burst");
+
+    // back to back: bursts with no gap, and a burst right after a single read
+    check_burst(0x000007F0, "back to back 1");
+    check_burst(0x00000300, "back to back 2");
+    check(0x00000304, "single after burst");
+    check_burst(0x00000300, "burst after single");
+
+    // random mix: bursts, single reads and writes interleaved
+    for (int i = 0; i < 3000; i++) {
+        uint32_t a = (rand() % 4 == 0) ? (rand() % 64) * 4 : (rand() & 0x03FFFFFC);
+        int op = rand() % 3;
+        if      (op == 0) wr(a, rand() ^ (rand() << 16), (rand() % 3 == 0) ? (1 + rand() % 15) : 0xF);
+        else if (op == 1) check(a, "random single");
+        else              check_burst(a & ~0xFu, "random burst");
     }
 
     // 6. sit idle for 100 us: refresh must keep happening on its own
