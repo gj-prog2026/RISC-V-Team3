@@ -141,8 +141,14 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX5[6]
 set_location_assignment PIN_L19 -to HEX5[7]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX5[7]
 # uart on the Arduino header (D0 = PIN_AB5, D1 = PIN_AB6)
-set_location_assignment PIN_AB6 -to UART_TXD
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART_TXD
-set_location_assignment PIN_AB5 -to UART_RXD
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART_RXD
-set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to UART_RXD
+set_location_assignment PIN_AB6 -to UART0_TXD
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART0_TXD
+set_location_assignment PIN_AB5 -to UART0_RXD
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART0_RXD
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to UART0_RXD
+
+set_location_assignment PIN_AB8 -to UART1_TXD
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART1_TXD
+set_location_assignment PIN_AB7 -to UART1_RXD
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART1_RXD
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to UART1_RXD

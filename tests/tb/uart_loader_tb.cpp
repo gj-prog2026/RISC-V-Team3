@@ -30,11 +30,11 @@ static void host_tick() {
     // transmit: start bit, 8 data bits LSB first, stop bit, back to back
     if (tx_bit < 0 && !txq.empty()) { tx_byte = txq.front(); txq.pop_front(); tx_bit = 0; tx_cnt = 0; }
     if (tx_bit >= 0) {
-        top->uart_rx = tx_bit == 0 ? 0 : tx_bit <= 8 ? (tx_byte >> (tx_bit - 1)) & 1 : 1;
+        top->uart0_rx = tx_bit == 0 ? 0 : tx_bit <= 8 ? (tx_byte >> (tx_bit - 1)) & 1 : 1;
         if (++tx_cnt == bitlen) { tx_cnt = 0; if (++tx_bit == 10) tx_bit = -1; }
-    } else top->uart_rx = 1;
+    } else top->uart0_rx = 1;
     // receive: falling edge starts a frame, sample in the middle of each bit
-    int t = top->uart_tx;
+    int t = top->uart0_tx;
     if (rx_bit < 0) {
         if (last_tx && !t) { rx_bit = 0; rx_cnt = bitlen / 2; rx_byte = 0; }
     } else if (--rx_cnt == 0) {
@@ -110,7 +110,7 @@ int main(int argc, char** argv) {
     size_t n = argc > 4 ? std::atoi(argv[4]) : 3001;
 
     top = new Vtop;
-    top->uart_rx = 1; top->trigger = 0;
+    top->uart0_rx = 1; top->uart1_rx = 1; top->trigger = 0;
     top->rst = 1; tick(); tick(); top->rst = 0;
 
     // 1. banner and ping at 111600 baud

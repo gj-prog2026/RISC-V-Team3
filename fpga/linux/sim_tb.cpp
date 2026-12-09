@@ -12,7 +12,8 @@ int main(int argc, char** argv) {
     long long n = argc > 1 ? atoll(argv[1]) : 60000000;
 
     top->trigger = 0;
-    top->uart_rx = 1;                   // receive line idle
+    top->uart0_rx = 1;                   // receive line idle
+    top->uart1_rx = 1; 
     top->rst = 1;
     for (int i = 0; i < 4; i++) { top->clk = 0; top->eval(); top->clk = 1; top->eval(); }
     top->rst = 0;

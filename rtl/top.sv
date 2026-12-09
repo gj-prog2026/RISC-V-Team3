@@ -10,8 +10,13 @@ import fpu_pkg::*;
     input  logic             trigger,   //starts the F1 light sequence, required by the official testbench
     output logic [WIDTH-1:0] a0,
     //uart pins (16550 at 0x10000000)
-    output logic             uart_tx,
-    input  logic             uart_rx,
+    input  logic             uart0_rx,
+    output logic             uart0_tx,
+
+    // for connection to board C
+    input  logic             uart1_rx,
+    output logic             uart1_tx,
+
     //sdram pins, only used when USE_SDRAM = 1
     output logic             DRAM_CKE, DRAM_CS_N, DRAM_RAS_N, DRAM_CAS_N, DRAM_WE_N,
     output logic [1:0]       DRAM_BA,
@@ -99,7 +104,7 @@ logic [4:0]       funct5_E, funct5_M;
 logic [WIDTH-1:0] OldVal_M, NewVal_M, CacheWD_M, MemResult_M;
 //memory-mapped devices: 0x1xxxxxxx goes to the uart, not the cache
 logic             IsMmio_M;
-logic [WIDTH-1:0] CacheLoad_M, UartRData_M;
+logic [WIDTH-1:0] CacheLoad_M, UartRData0_M, UartRData1_M;
 logic             AmoWE_M, ScPass_M, CacheWE_M, AmoStall, MemStall;
 
 //privilege (Honglin's privilege_unit, rtl/privilege_mode): CSRs, traps, interrupts and PMP
@@ -119,11 +124,11 @@ logic             Ecall_M, Ebreak_M, Mret_M, Sret_M, Wfi_M, Sfence_M, IllegalSys
 logic             LoadReq_M, StoreReq_M, DataMisaligned_M, MemKill_M;
 logic             LoadM_M, AMOM_M, LRM_M, SCM_M;   //memory controls after MemKill_M
 //clint (Honglin's, 0x02000000)
-logic             IsClint_M, IsUart_M, Msip, Mtip;
+logic             IsClint_M, IsUart_M, IsUart0_M, IsUart1_M, Msip, Mtip;
 logic [63:0]      MTime;
 logic [WIDTH-1:0] ClintRData_M;
 //plic (Honglin's, 0x0C000000): the uart's interrupt line to MEIP/SEIP
-logic             IsPlic_M, UartIrq, Meip, Seip;
+logic             IsPlic_M, UartIrq, UartIrq0, UartIrq1, Meip, Seip;
 logic [WIDTH-1:0] PlicRData_M;
 //what pipe_MW gets: a committing csr instruction writes its old csr value to rd
 logic             RegWriteMW;
@@ -799,6 +804,9 @@ endgenerate
 //the access happens on the cycle the instruction leaves Memory, so a stalled store
 //isn't sent twice and a stalled load of RBR doesn't pop the byte early
 assign IsUart_M  = (DataPA_M[31:28] == 4'h1);
+// IsUart*_M signals give info on which device the data comes from
+assign IsUart0_M = IsUart_M && (DataPA_M[12] == 1'b0);
+assign IsUart1_M = IsUart_M && (DataPA_M[12] == 1'b1);
 assign IsClint_M = (DataPA_M[31:16] == 16'h0200);
 assign IsPlic_M  = (DataPA_M[31:26] == 6'b000011);
 assign IsMmio_M  = IsUart_M || IsClint_M || IsPlic_M;
@@ -806,15 +814,30 @@ assign IsMmio_M  = IsUart_M || IsClint_M || IsPlic_M;
 uart_top uart0 (
     .clk_i   (clk),
     .rst_i   (rst),
-    .wr_en_i (IsUart_M && MemWrite_M && !MemKill_M && !Stall_M),
-    .rd_en_i (IsUart_M && LoadM_M && !Stall_M),
+    .wr_en_i (IsUart0_M && MemWrite_M && !MemKill_M && !Stall_M),
+    .rd_en_i (IsUart0_M && LoadM_M && !Stall_M),
     .addr_i  (DataPA_M[4:0]),
     .wdata_i (WriteData_M),
-    .rx_i    (uart_rx),
-    .irq_o   (UartIrq),
-    .tx_o    (uart_tx),
-    .rdata_o (UartRData_M)
+    .rx_i    (uart0_rx),
+    .irq_o   (UartIrq0),
+    .tx_o    (uart0_tx),
+    .rdata_o (UartRData0_M)
 );
+
+uart_top uart1 (
+    .clk_i   (clk),
+    .rst_i   (rst),
+    .wr_en_i (IsUart1_M && MemWrite_M && !MemKill_M && !Stall_M),
+    .rd_en_i (IsUart1_M && LoadM_M && !Stall_M),
+    .addr_i  (DataPA_M[4:0]),   // gives information on which register
+    .wdata_i (WriteData_M),
+    .rx_i    (uart1_rx),
+    .irq_o   (UartIrq1),
+    .tx_o    (uart1_tx),
+    .rdata_o (UartRData1_M)
+);
+
+assign UartIrq = UartIrq0 || UartIrq1;
 
 //clint (Honglin's) at 0x02000000: msip 0x0000, mtimecmp 0x4000/0x4004, mtime 0xBFF8/0xBFFC, lw/sw only
 clint clint0 (
@@ -849,7 +872,7 @@ plic plic0 (
     .seip_o     (Seip)
 );
 
-assign ReadData_M = IsClint_M ? ClintRData_M : IsPlic_M ? PlicRData_M : IsUart_M ? UartRData_M : CacheLoad_M;
+assign ReadData_M = IsClint_M ? ClintRData_M : IsPlic_M ? PlicRData_M : IsUart0_M ? UartRData0_M : IsUart1_M ? UartRData1_M : CacheLoad_M;
 
 //---------------- privilege ----------------
 //the access in Memory, checked for alignment before it starts (AMO, LR and SC are word accesses)

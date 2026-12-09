@@ -12,7 +12,7 @@ for dc in 0 1; do
     verilator -Wall -Wno-fatal --trace --cc $SRCS tests/tb/uart/top_uart_loop.sv --top-module top_uart_loop --prefix Vtop \
         -GDATA_CACHE=$dc --exe "$PWD/tests/tb/top_tb.cpp" --Mdir $obj -CFLAGS "-std=c++17" -LDFLAGS "-lgtest -lpthread" \
         --build -j 4 > tests/build/verilator_uart$dc.log 2>&1 || { echo "build failed, see tests/build/verilator_uart$dc.log"; tail -20 tests/build/verilator_uart$dc.log; exit 1; }
-    for name in uart plic; do
+    for name in uart plic uart1; do
         b=tests/build/$name
         { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32ima_zicsr_zifencei -mabi=ilp32 -o $b.o &&
         ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&

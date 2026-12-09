@@ -13,7 +13,7 @@ module top_sdram (
 
     top #(.DATA_CACHE(1), .USE_SDRAM(1)) cpu (
         .clk(clk), .rst(rst), .trigger(trigger), .a0(a0),
-        .uart_tx(), .uart_rx(1'b1),
+        .uart0_tx(), .uart0_rx(1'b1), .uart1_tx(), .uart1_rx(1'b1),
         .DRAM_CKE(cke), .DRAM_CS_N(cs_n), .DRAM_RAS_N(ras_n), .DRAM_CAS_N(cas_n), .DRAM_WE_N(we_n),
         .DRAM_BA(ba), .DRAM_ADDR(addr), .DRAM_DQM(dqm),
         .DRAM_DQ_OUT(dq_out), .DRAM_DQ_OE(dq_oe), .DRAM_DQ_IN(dq_in)

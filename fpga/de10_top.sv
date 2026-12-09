@@ -17,8 +17,10 @@ module de10_top (
     input  logic [9:0]  SW,              //not used yet
     output logic [9:0]  LEDR,
     output logic [7:0]  HEX0, HEX1, HEX2, HEX3, HEX4, HEX5,  //active low, bit 7 = DP
-    output logic        UART_TXD,        //Arduino D1, to the adapter's RX
-    input  logic        UART_RXD,        //Arduino D0, from the adapter's TX
+    output logic        UART0_TXD,        //Arduino D1, to the adapter's RX
+    input  logic        UART0_RXD,        //Arduino D0, from the adapter's TX
+    output logic        UART1_TXD,
+    input  logic        UART1_RXD,
     //SDRAM
     output logic        DRAM_CLK,
     output logic        DRAM_CKE,
@@ -88,8 +90,10 @@ module de10_top (
         .rst         (rst),
         .trigger     (!key_s2[1]),
         .a0          (a0),
-        .uart_tx     (UART_TXD),
-        .uart_rx     (UART_RXD),
+        .uart0_tx    (UART0_TXD),
+        .uart0_rx    (UART0_RXD),
+        .uart1_tx    (UART1_TXD),
+        .uart1_rx    (UART1_RXD),
         .DRAM_CKE    (DRAM_CKE),
         .DRAM_CS_N   (DRAM_CS_N),
         .DRAM_RAS_N  (DRAM_RAS_N),
