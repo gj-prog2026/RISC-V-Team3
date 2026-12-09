@@ -14,8 +14,6 @@ FILES=$(cd $REPO && R=rtl && eval "S=\"$SRCS\"" && echo $S)
     echo 'set_global_assignment -name TOP_LEVEL_ENTITY de10_top'
     echo 'set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files'
     echo 'set_global_assignment -name SDC_FILE de10_lite_sdram.sdc'
-    echo '# cpu runs at 12.5 MHz (80 ns), so sdram refresh every 90 cycles = 7.2 us (limit 7.8 us)'
-    echo 'set_parameter -name REF_CYCLES 90 -to "top:cpu|sdram_ctrl:g_cache.g_sdram.sdram"'
     echo 'set_global_assignment -name SYSTEMVERILOG_FILE de10_top.sv'
     echo "set_global_assignment -name SYSTEMVERILOG_FILE instr_mem_fpga.sv"
     for f in $(echo $FILES | tr " " "\n" | grep -v "^rtl/instr_mem.sv$") rtl/Memory/sdram_ctrl.sv; do
