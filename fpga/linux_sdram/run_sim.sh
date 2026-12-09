@@ -73,6 +73,7 @@ with open('work/mem.hex', 'w') as f:
     wr(f, 0x00000000, img + '/fw_jump.bin')            # OpenSBI
     if os.environ['MODE'] == 'linux':
         wr(f, 0x00400000, img + '/Image')              # kernel + BusyBox initramfs
+        wr(f, 0x03800000, os.path.expanduser('~/pipetest/pipetest.cpio'))   # test initramfs
     wr(f, 0x03F00000, 'board_sim.dtb')                 # device tree (run within 64MB)
 PY
 cp rom.mem $W/tests/test_instr_bytes.mem               # boot ROM (stub.S)

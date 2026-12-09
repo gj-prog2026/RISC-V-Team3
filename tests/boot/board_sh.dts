@@ -6,7 +6,7 @@
     model = "Team3 RV32 pipelined core";
 
     chosen {
-        bootargs = "console=ttyS0,115200 earlycon=sbi init=/bin/sh";
+        bootargs = "console=ttyS0,115200 earlycon=sbi rdinit=/bin/sh";
         stdout-path = "/soc/serial@10000000:115200n8";
     };
 

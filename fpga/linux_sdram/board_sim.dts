@@ -12,8 +12,10 @@
     model = "Team3 RV32 pipelined core (sim)";
 
     chosen {
-        bootargs = "console=ttyS0 earlycon=sbi";
+        bootargs = "console=ttyS0 earlycon=sbi rdinit=/pipetest";
         stdout-path = "/soc/serial@10000000";
+        linux,initrd-start = <0x83800000>;
+        linux,initrd-end = <0x83801000>;
     };
 
     cpus {
@@ -46,7 +48,7 @@
         compatible = "simple-bus";
         ranges;
         serial@10000000 {
-            compatible = "ns16550a";
+            compatible = "ns16550";
             reg = <0x10000000 0x100>;
             reg-shift = <2>;                 /* registers 4 bytes apart */
             reg-io-width = <4>;              /* lw/sw only */

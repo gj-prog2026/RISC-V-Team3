@@ -1,3 +1,4 @@
+# 1st hang
 Problem: simulation's boot works but booting in hardware gets stuck at IPI line. 
 here's been how i have been debiugging it
 
@@ -66,3 +67,5 @@ afterwards typing each letter becomes much slower (takes around 20s on average a
 
 # Run 9 
 run simulation and hardware boot overnight to see if there is a page fault when there is a long pipeline
+-> looking at the PuTTY terminal log - it took 2 hours to finish the long pipeline 
+-> the simulation (done to imitate the hardware being unable to load the init was completed after 8500 M cycles) yet there is still no lines of PIPETEST printed (despite this process being just an echo)
