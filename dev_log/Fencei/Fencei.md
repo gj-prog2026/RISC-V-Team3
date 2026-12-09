@@ -10,6 +10,12 @@
 | [4](#stage-4-testing) | Unit test 6/6, `fencei.s` and all 19 CPU programs pass, boot test passes |
 | [5](#stage-5-fixing-the-pdf-test) | `pdf` failed because its samples were never loaded; fixed in its own PR |
 
+## Block diagram
+
+![Zifencei block diagram](image/fencei_block_diagram.png)
+
+How `fence.i` moves through the pipeline: decode sets `FenceI_D`, Execute reuses the jump path to redirect to PC+4, the hazard unit holds F/D/E until the i-cache reports `ICacheFlushDone`, and the bottom row shows the cycle-by-cycle sequence.
+
 ## Stage 1: Decode and reuse the jump path
 
 `fence.i` is `0x0000100F` (opcode `0001111`, `funct3 = 001`). The control unit gives a new `FenceI` signal, carried to Execute by `pipe_DE`.

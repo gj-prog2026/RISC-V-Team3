@@ -10,6 +10,12 @@ RV32A: `lr.w`, `sc.w` and the nine `amo*.w`. Four small modules in the Memory st
 | [4](#stage-4-unit-tests) | One testbench per module: 12 + 14 + 6 + 8 checks, all pass |
 | [5](#stage-5-full-cpu-tests) | New `atomics.s`; all CPU programs, the `fence.i` test and the boot test pass |
 
+## Block diagram
+
+![Extension A unit block diagram](images/extensiona_block_diagram.png)
+
+The Extension A unit in the Memory stage: `amo_fsm` runs READ then WRITE for an AMO, `amo_alu` computes the new value, `lrsc` keeps the reservation, and `amo_mux` chooses what goes to `tw4_cache_top` and back to `rd`. `AmoStall` joins `CacheStall` in the hazard unit.
+
 ## Stage 1: The instructions
 
 All atomics use opcode `0101111` and `funct3 = 010`; `funct5 = Instr[31:27]` picks the operation. `aq` / `rl` are ignored, because a single in-order core already does memory accesses in order.
