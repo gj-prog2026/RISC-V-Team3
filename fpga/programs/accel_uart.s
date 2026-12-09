@@ -157,4 +157,11 @@ putc:                           # wait for LSR.THRE, then send a1
     andi    t1, t1, 0x20
     beqz    t1, putc
     sw      a1, 0x00(s0)
+
+    # busy-wait loop is added to prevent bytes from going out back to back -> prevent overruning board B
+    # besides need to account for time taken for board B to receive a byte - if too many bytes sent
+    # at very close consecutive time, board B may not be able to process every byte
+    li      t3, 4160            # chosen such that the total cycles taken by loop is approx 12500 -> around 1ms in time
+2:  addi    t3, t3, -1
+    bne     t3, zero, 2b        # the 2"b" means "the nearest 2: going `b`ackwards"
     ret
