@@ -5,8 +5,10 @@
 #include <cstdint>
 
 int failures = 0;
+int checks = 0;
 
 void check(bool condition, int cycle, const char* signal) {
+    checks++;
     if (!condition) {
         std::cerr << "FAIL: cycle " << cycle
                   << " - " << signal << std::endl;
@@ -130,6 +132,7 @@ int main(int argc, char **argv) {
     delete tfp;
     delete top;
 
+    std::cout << "Checks: " << checks << std::endl;
     if (failures == 0)
         std::cout << "PASS: all ifu tests passed." << std::endl;
     else
