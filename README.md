@@ -24,7 +24,7 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 | 10 | M extension: MDU | X |  |  |  |
 | 11 | M extension: integration |  |  |  | X |
 | 12 | A extension |  | X |  |  |
-| 13 | Zifencei |  | X |  |  |
+| 13 | Zifencei | * | X |  |  |
 | 14 | Gshare predictor |  |  | X | * |
 | 15 | Branch target buffer |  |  | X |  |
 | 16 | FPGA build | * |  |  | X |
@@ -44,12 +44,13 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 | B5 | Supervisor mode | X |  |  |  |
 | B6 | MMU | X |  |  | * |
 | B7 | PMP | * | * | X |  |
-| B8 | SDRAM and arbiter |  | X |  | * |
+| B8 | SDRAM and arbiter | * | X |  | * |
 | B9 | Boot ROM |  | X |  |  |
 | B10 | UART | X |  |  | * |
 | B11 | UART loader |  | X |  |  |
 | B12 | Board B to C link |  |  | X |  |
 | B13 | Linux in simulation | X |  |  | X |
+| B14 | FPGA Linux boot | X | | | * |
 
 `X` - Main contributor, `*` - Partial contributor
 
@@ -60,7 +61,9 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 | C1 | F extension: FPU | X |  |  |  |
 | C2 | F extension: integration |  |  |  | X |
 | C3 | GPIO, 7-segment, SPI |  | X |  |  |
-| C4 | PWM and watchdog | X |  | * |  |
+| C4 | watchdog| * | | X | |
+| C5 | PWM | X |  |  |  |
+| C6 | Integration and FPGA testing| X | | | |
 
 `X` - Main contributor, `*` - Partial contributor
 
