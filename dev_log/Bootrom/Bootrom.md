@@ -9,6 +9,12 @@ The boot ROM is the first code after reset. It copies OpenSBI, the kernel and th
 | [3](#stage-3-flash-and-fake-firmware) | Flash = top 64 KB of RAM, preloaded in simulation; fake OpenSBI and kernel to test the ROM on its own |
 | [4](#stage-4-testing) | Boot test reaches `a0 = 0xB007` with and without the cache; a failure code for each step |
 
+## Block diagram
+
+![Boot ROM block diagram](images/bootrom_block_diagram.png)
+
+The boot flow: after reset the PC starts in the boot ROM, which checks the flash header, copies and verifies OpenSBI, the kernel and the device tree into RAM, runs `fence.i`, then jumps to OpenSBI. `mkflash.py` builds the flash image and the fake OpenSBI and kernel are used to test it.
+
 ## Stage 1: What the ROM does
 
 1. Check the magic word in the flash header. Wrong → `a0 = 0xBAD1`.
