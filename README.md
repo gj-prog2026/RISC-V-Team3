@@ -10,57 +10,57 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 ### 1.1 Core CPU (both boards)
 
-| # | Feature | Main modules | Ginger | Bertha | Honglin | Nicky |
-|---|---------|--------------|:------:|:------:|:-------:|:-----:|
-| 1 | ALU and ALU input muxes | `alu.sv`, `srcAmux.sv`, `srcBmux.sv`, `fwdmux.sv` |  |  |  | X |
-| 2 | Control unit and sign extension | `control_unit.sv`, `sign_extend.sv` | X |  |  |  |
-| 3 | Fetch: PC, IFU and branch logic | `pc_counter.sv`, `ifu.sv`, `branch_logic.sv`, `instr_mem.sv` |  |  | X |  |
-| 4 | PC mux and result mux | `pc_mux.sv`, `resultmux.sv` |  | X | * |  |
-| 5 | Register file and pipeline registers | `regfile.sv`, `pipe_FD.sv`, `pipe_DE.sv`, `pipe_EM.sv`, `pipe_MW.sv` |  |  |  | X |
-| 6 | Hazard unit (forwarding, stalls, flushes) | `hazard_unit.sv` |  |  | X |  |
-| 7 | Pipeline top level and integration | `top.sv` | * | * | * | X |
-| 8 | Data cache and LSU (direct-mapped, 2-way, 2-way 4-word) | `rtl/Cache/directmap`, `twoway`, `twoway4`, `lsu.sv` |  | X |  |  |
-| 9 | Instruction cache | `rtl/Cache/icache` |  | X |  |  |
-| 10 | M extension: multiply/divide unit | `rtl/mdu/*` | X |  |  |  |
-| 11 | M extension: connected to the pipeline | `mdu_execute.sv` |  |  |  | X |
-| 12 | A extension (atomics) | `rtl/extensiona/*` |  | X |  |  |
-| 13 | Zifencei (`fence.i`) | `hazard_unit.sv`, `control_unit.sv`, `rtl/Cache/icache` |  | X |  |  |
-| 14 | Gshare branch prediction: predictor architecture, top-level predictor design | `rtl/Gshare_predictor/*`, `gshare_logic.sv` |  |  | X | * |
-| 15 | Branch Target Buffer (BTB): PC-based lookup, tag matching | `branch_target_buffer.sv` |  |  | X |  |
-| 16 | FPGA build (DE10-Lite Quartus project and pins) | `fpga/build.sh`, `de10_top.sv`, `*.qsf`, `monitor.s` | * |  |  | X |
-| 17 | Core tests and Vbuddy programs (F1, PDF) | `tests/asm/*`, `tests/tb/top_tb.cpp`, `run_top_tb.sh`, `run_*_vbuddy.sh` | X |  |  | X |
-| - | READMEs and dev logs | `README.md`, `dev_log/*` | X | X | * | * |
+| # | Feature | Ginger | Bertha | Honglin | Nicky |
+|---|---------|:------:|:------:|:-------:|:-----:|
+| 1 | ALU and input muxes |  |  |  | X |
+| 2 | Control unit and sign extension | X |  |  |  |
+| 3 | Fetch |  |  | X |  |
+| 4 | PC mux and result mux |  | X | * |  |
+| 5 | Register file and pipeline registers |  |  |  | X |
+| 6 | Hazard unit |  |  | X |  |
+| 7 | Top level and integration | * | * | * | X |
+| 8 | Data cache and LSU |  | X |  |  |
+| 9 | Instruction cache |  | X |  |  |
+| 10 | M extension: MDU | X |  |  |  |
+| 11 | M extension: integration |  |  |  | X |
+| 12 | A extension |  | X |  |  |
+| 13 | Zifencei |  | X |  |  |
+| 14 | Gshare predictor |  |  | X | * |
+| 15 | Branch target buffer |  |  | X |  |
+| 16 | FPGA build | * |  |  | X |
+| 17 | Core tests and Vbuddy | X |  |  | X |
+| - | READMEs and dev logs | X | X | * | * |
 
 `X` - Main contributor, `*` - Partial contributor
 
 ### 1.2 Board B extensions (Linux)
 
-| # | Feature | Main modules | Ginger | Bertha | Honglin | Nicky |
-|---|---------|--------------|:------:|:------:|:-------:|:-----:|
-| B1 | Privilege modes: top-level coordination of CSR, exception, interrupt and trap logic, and CPU pipeline integration | `rtl/privilege_mode/*`, `privilege_unit.sv`, `csr_file.sv`, `csr_alu.sv`, `csr_access_check.sv` |  |  | X | * |
-| B2 | Trap controller: exception unit, interrupt unit, WFI | `exception_unit.sv`, `interrupt_unit.sv`, `trap_controller_unit.sv`, `wfi_unit.sv` |  |  | X |  |
-| B3 | CLINT: local timer and software interrupts | `clint.sv` |  |  | X |  |
-| B4 | PLIC: claim/complete handling and external interrupt notification to the CPU | `plic.sv` |  |  | X |  |
-| B5 | Supervisor mode | `rtl/smode/*` | X |  |  |  |
-| B6 | MMU (Sv32 TLB and page-table walker) | `rtl/mmu/*` | X |  |  | * |
-| B7 | PMP | `pmp_access_check.sv`, `rtl/pmp/*` | * | * | X |  |
-| B8 | SDRAM controller and memory arbiter | `rtl/Memory/sdram_ctrl.sv`, `mem_arbiter.sv`, `sdram_model.sv` |  | X |  | * |
-| B9 | Boot ROM and boot flow | `tests/boot/*` |  | X |  |  |
-| B10 | UART (Linux console) | `rtl/uart/*` | X |  |  | * |
-| B11 | UART program loader | `fpga/uart_loader.s`, `fpga/uart_load.py` |  | X |  |  |
-| B12 | Second UART link to board C | `rtl/board_B/*` |  |  | X |  |
-| B13 | Linux boot in simulation (OpenSBI, device tree) and debugging | `fpga/linux`, `fpga/linux_sdram` | X |  |  | X |
+| # | Feature | Ginger | Bertha | Honglin | Nicky |
+|---|---------|:------:|:------:|:-------:|:-----:|
+| B1 | Privilege unit |  |  | X | * |
+| B2 | Trap controller |  |  | X |  |
+| B3 | CLINT |  |  | X |  |
+| B4 | PLIC |  |  | X |  |
+| B5 | Supervisor mode | X |  |  |  |
+| B6 | MMU | X |  |  | * |
+| B7 | PMP | * | * | X |  |
+| B8 | SDRAM and arbiter |  | X |  | * |
+| B9 | Boot ROM |  | X |  |  |
+| B10 | UART | X |  |  | * |
+| B11 | UART loader |  | X |  |  |
+| B12 | Board B to C link |  |  | X |  |
+| B13 | Linux in simulation | X |  |  | X |
 
 `X` - Main contributor, `*` - Partial contributor
 
 ### 1.3 Board C extensions (flight controller)
 
-| # | Feature | Main modules | Ginger | Bertha | Honglin | Nicky |
-|---|---------|--------------|:------:|:------:|:-------:|:-----:|
-| C1 | F extension: floating point unit (FMA, div/sqrt, conversions, FP register file) | `rtl/fpu/*`, `fp_regfile.sv` | X |  |  |  |
-| C2 | F extension: connected to the pipeline | `fpu_execute.sv`, `fp_decode.sv`, `fp_hazard.sv`, `pipe_fp_*.sv`, `fp_csr.sv` |  |  |  | X |
-| C3 | Peripherals: GPIO, 7-segment, SPI | `rtl/gpio`, `rtl/seg7`, `rtl/spi` |  | X |  |  |
-| C4 | Peripherals: PWM, watchdog, board C wiring | `rtl/pwm`, `rtl/watchdog`, `fpga/programs/*` | X |  | * |  |
+| # | Feature | Ginger | Bertha | Honglin | Nicky |
+|---|---------|:------:|:------:|:-------:|:-----:|
+| C1 | F extension: FPU | X |  |  |  |
+| C2 | F extension: integration |  |  |  | X |
+| C3 | GPIO, 7-segment, SPI |  | X |  |  |
+| C4 | PWM and watchdog | X |  | * |  |
 
 `X` - Main contributor, `*` - Partial contributor
 
@@ -70,39 +70,53 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 ### 2.1 Core CPU
 
-| # | Feature | What it does |
-|---|---------|--------------|
-| 1-7 | 5-stage pipeline | Fetch, decode, execute, memory and writeback, with registers between stages. The hazard unit forwards results, stalls on load-use and cache misses, and flushes on taken branches. |
-| 8 | Data cache and LSU | Three write-through caches: direct-mapped, 2-way, and 2-way with 4-word blocks. The LSU handles byte and halfword loads and stores. |
-| 9 | Instruction cache | Read-only direct-mapped cache in front of instruction memory. |
-| 10-11 | M (multiply/divide) | Multiplier and divider for the 8 RV32M instructions. |
-| 12 | A (atomics) | `lr.w`/`sc.w` and the AMO read-modify-write instructions. |
-| 13 | Zifencei | `fence.i` clears the instruction cache so newly written code can run. |
-| 14-15 | Branch prediction | Gshare predictor with a branch target buffer. |
-| 16 | FPGA build | DE10-Lite Quartus project, pin assignments and build script. |
-| 17 | Tests | Assembly programs run on the whole CPU, plus F1 lights and PDF on Vbuddy. |
+| # | Feature | What it does | Main modules |
+|---|---------|--------------|--------------|
+| 1 | ALU and input muxes | Computes results and Z/N/C/V branch flags; muxes pick the ALU inputs. | `alu.sv`, `srcAmux.sv`, `srcBmux.sv`, `fwdmux.sv` |
+| 2 | Control unit and sign extension | Decodes instructions into control signals and extends immediates. | `control_unit.sv`, `sign_extend.sv` |
+| 3 | Fetch | PC, instruction fetch and branch decision. | `pc_counter.sv`, `ifu.sv`, `branch_logic.sv`, `instr_mem.sv` |
+| 4 | PC mux and result mux | Choose the next PC and the value written back. | `pc_mux.sv`, `resultmux.sv` |
+| 5 | Register file and pipeline registers | 32 registers and the registers between the 5 stages. | `regfile.sv`, `pipe_*.sv` |
+| 6 | Hazard unit | Forwarding, load-use and cache-miss stalls, and flushes on taken branches. | `hazard_unit.sv` |
+| 7 | Top level and integration | Connects the stages and every extension. | `top.sv` |
+| 8 | Data cache and LSU | Write-through caches: direct-mapped, 2-way, and 2-way with 4-word blocks. The LSU handles byte and halfword access. | `rtl/Cache/*`, `lsu.sv` |
+| 9 | Instruction cache | Read-only direct-mapped cache in front of instruction memory. | `rtl/Cache/icache` |
+| 10 | M extension: MDU | Multiplier and divider for the 8 RV32M instructions. | `rtl/mdu/*` |
+| 11 | M extension: integration | Connects the MDU to the pipeline. | `mdu_execute.sv` |
+| 12 | A extension | `lr.w`/`sc.w` and the AMO read-modify-write instructions. | `rtl/extensiona/*` |
+| 13 | Zifencei | `fence.i` clears the instruction cache so newly written code can run. | `rtl/Cache/icache`, `hazard_unit.sv` |
+| 14 | Gshare predictor | Predictor architecture and top-level predictor design, using global history. | `rtl/Gshare_predictor/*` |
+| 15 | Branch target buffer | PC-based lookup and tag matching for predicted targets. | `branch_target_buffer.sv` |
+| 16 | FPGA build | DE10-Lite Quartus project, pin assignments and build script. | `fpga/build.sh`, `de10_top.sv` |
+| 17 | Core tests and Vbuddy | Assembly programs run on the whole CPU, plus F1 lights and PDF on Vbuddy. | `tests/asm/*`, `run_top_tb.sh` |
+| - | READMEs and dev logs | Project README and each feature's dev log. | `README.md`, `dev_log/*` |
 
 ### 2.2 Board B extensions
 
-| # | Feature | What it does |
-|---|---------|--------------|
-| B1-B4 | Privilege modes | Machine and supervisor mode CSRs, traps, interrupts, `wfi`, timer (CLINT) and interrupt controller (PLIC). |
-| B5 | Supervisor mode | S-mode CSR views, trap delegation, `sret` and `sfence.vma`. |
-| B6 | MMU | Sv32 virtual memory: 16-entry TLB and hardware page-table walker. |
-| B7 | PMP | Blocks memory accesses outside the allowed regions. |
-| B8 | SDRAM and arbiter | Controller for the board's 64 MB SDRAM, shared by the two caches and the page-table walker. |
-| B9 | Boot ROM | Copies OpenSBI, the kernel and the device tree into RAM at reset, then jumps to OpenSBI. |
-| B10-B11 | UART and loader | Serial console for Linux, and a loader that sends programs to the board over UART. |
-| B12 | Board link | A second UART that connects board B to board C. |
-| B13 | Linux in simulation | A Verilator simulation that boots OpenSBI and Linux, used to find boot bugs. |
+| # | Feature | What it does | Main modules |
+|---|---------|--------------|--------------|
+| B1 | Privilege unit | Top-level coordination of CSR, exception, interrupt and trap logic, and pipeline integration. | `privilege_unit.sv`, `csr_*.sv` |
+| B2 | Trap controller | Exception unit, interrupt unit and `wfi`. | `trap_controller_unit.sv`, `wfi_unit.sv` |
+| B3 | CLINT | Local timer and software interrupts. | `clint.sv` |
+| B4 | PLIC | Claim/complete handling and external interrupts to the CPU. | `plic.sv` |
+| B5 | Supervisor mode | S-mode CSR views, trap delegation, `sret` and `sfence.vma`. | `rtl/smode/*` |
+| B6 | MMU | Sv32 virtual memory: 16-entry TLB and page-table walker. | `rtl/mmu/*` |
+| B7 | PMP | Blocks memory accesses outside the allowed regions. | `pmp_access_check.sv`, `rtl/pmp/*` |
+| B8 | SDRAM and arbiter | Controller for the 64 MB SDRAM, shared by both caches and the page-table walker. | `rtl/Memory/*` |
+| B9 | Boot ROM | Copies OpenSBI, the kernel and the device tree into RAM, then jumps to OpenSBI. | `tests/boot/*` |
+| B10 | UART | Serial console for Linux. | `rtl/uart/*` |
+| B11 | UART loader | Sends programs to the board over UART. | `fpga/uart_loader.s`, `uart_load.py` |
+| B12 | Board B to C link | A second UART that connects board B to board C. | `rtl/board_B/*` |
+| B13 | Linux in simulation | Verilator simulation that boots OpenSBI and Linux, used to find boot bugs. | `fpga/linux*` |
 
 ### 2.3 Board C extensions
 
-| # | Feature | What it does |
-|---|---------|--------------|
-| C1-C2 | F (floating point) | Single-precision FPU (FMA, divide/sqrt, compare, conversions) with its own register file and `fcsr`. |
-| C3 | GPIO, 7-segment, SPI | Board I/O, the display, and SPI for the accelerometer. |
-| C4 | PWM, watchdog | PWM output for the servo, and a watchdog that resets the CPU if software stops responding. |
+| # | Feature | What it does | Main modules |
+|---|---------|--------------|--------------|
+| C1 | F extension: FPU | Single-precision FMA, divide/sqrt, compare and conversions, with its own register file. | `rtl/fpu/*`, `fp_regfile.sv` |
+| C2 | F extension: integration | Connects the FPU to the pipeline, with FP hazards and `fcsr`. | `fpu_execute.sv`, `fp_*.sv` |
+| C3 | GPIO, 7-segment, SPI | Board I/O, the display, and SPI for the accelerometer. | `rtl/gpio`, `rtl/seg7`, `rtl/spi` |
+| C4 | PWM and watchdog | PWM for the servo, and a watchdog that resets the CPU if software hangs. | `rtl/pwm`, `rtl/watchdog` |
 
 ---
 
