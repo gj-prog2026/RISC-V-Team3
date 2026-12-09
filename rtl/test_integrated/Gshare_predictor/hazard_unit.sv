@@ -1,0 +1,60 @@
+// NOT USED: old copy kept for reference. The CPU uses rtl/hazard_unit.sv instead (see README.md in this folder).
+module hazard_unit (
+    input logic [6:0] opcode_d, //the opcode from 32bit instruction
+    input logic [4:0] rs1_d, rs2_d,
+    input logic [4:0] rs1_e, rs2_e, rd_e,
+    input logic [4:0] rd_m, rd_w,
+    input logic RegWrite_M, RegWrite_W,
+    input logic [1:0] ResultSrc_E,
+    input logic Redirect_E,
+    input logic CacheStall,
+    output logic [1:0] ForwardA_E, ForwardB_E,
+    output logic Stall_F, Stall_D, Stall_E, Stall_M, Stall_W,
+    output logic Flush_D, Flush_E
+);
+    logic memory_writes, writeback_writes;
+    logic uses_rs1, uses_rs2;
+    logic load_use;
+
+    assign memory_writes = RegWrite_M && (rd_m != 5'd0);
+    assign writeback_writes = RegWrite_W && (rd_w != 5'd0);
+
+    always_comb begin
+        ForwardA_E = 2'b00;
+        if (memory_writes && (rd_m == rs1_e))
+            ForwardA_E = 2'b10;
+        else if (writeback_writes && (rd_w == rs1_e))
+            ForwardA_E = 2'b01;
+
+        ForwardB_E = 2'b00;
+        if (memory_writes && (rd_m == rs2_e))
+            ForwardB_E = 2'b10;
+        else if (writeback_writes && (rd_w == rs2_e))
+            ForwardB_E = 2'b01;
+    end
+
+    always_comb begin
+        uses_rs1 = 1'b0;
+        uses_rs2 = 1'b0;
+        case (opcode_d)
+            7'b0110011, 7'b0100011, 7'b1100011: begin
+                uses_rs1 = 1'b1;
+                uses_rs2 = 1'b1;
+            end
+            7'b0010011, 7'b0000011, 7'b1100111:
+                uses_rs1 = 1'b1;
+            default: ;
+        endcase
+    end
+
+    assign load_use = (ResultSrc_E == 2'b01) && (rd_e != 5'd0) && ((uses_rs1 && (rs1_d == rd_e)) || (uses_rs2 && (rs2_d == rd_e)));
+
+    assign Stall_F = CacheStall || (load_use && !Redirect_E); //PC stops update
+    assign Stall_D = Stall_F; //F/D pipeline register keeps the original value
+    assign Stall_E = CacheStall; //hold the execute stage
+    assign Stall_M = CacheStall; //hold the memory stage
+    assign Stall_W = CacheStall; //hold the writeback stage
+
+    assign Flush_D = !CacheStall && Redirect_E; //clean the F/D register value
+    assign Flush_E = !CacheStall && (load_use || Redirect_E); //insert a bubble into Execute
+endmodule
