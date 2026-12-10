@@ -1,4 +1,4 @@
-# SDRAM diagnostic for the DE10-Lite (build: ./build.sh programs/sdram_diag.s --program)
+# SDRAM diagnostic for the DE10-Lite (build: ./build.sh programs/debug/sdram_diag.s --program)
 #
 # Writes 16 words to SDRAM, word n = 0xB00n_A0nn (top half B00n, bottom half A0nn),
 # then reads them back. The d-cache is write-through and doesn't allocate on a store,
