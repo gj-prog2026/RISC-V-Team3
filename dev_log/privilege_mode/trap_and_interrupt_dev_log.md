@@ -4,11 +4,15 @@
 
 We divided trap handling into four main units: `exception_unit`, `interrupt_unit`, `trap_controller_unit` and `wfi_unit`.
 
-The exception unit handles synchronous exceptions, including illegal instructions, ECALL, EBREAK, misaligned branch or jump targets and access faults from the PMP checks. It collects the exception information and passes the cause, faulting PC and trap value to the trap controller. This version does not report page faults or misaligned data accesses.
+The exception unit handles illegal instructions, ECALL, EBREAK and taken branches or jumps with a misaligned target. It also receives fetch and data faults from `rtl/top.sv`. For instruction fetches, loads and stores/AMOs, Sv32 page faults have causes 12, 13 and 15 respectively. Access faults have causes 1, 5 and 7 for the same three access types. If PMP denies a page-table read, the MMU reports an access fault using the original request's access type and virtual address.
 
-The interrupt unit reads `mie`, `mip`, `mstatus` and `mideleg` from the CSR file. It checks which interrupts are pending, enabled and allowed under the current privilege mode, then selects an eligible interrupt according to priority. The hardware interrupt inputs are tied to zero in `top.sv`, but software can still set the supervisor interrupt pending bits in `mip`.
+We check data alignment in Memory before requesting translation. A misaligned load or LR raises cause 4. A misaligned store, SC or read-modify-write AMO raises cause 6. The trap controller receives the faulting instruction's PC and the effective address for these faults.
 
-The trap controller uses the current privilege mode and `medeleg` to decide whether an exception should enter M-mode or S-mode. For interrupts, it uses `InterruptToS` from the interrupt unit. It calculates the handler address using `mtvec` or `stvec` and generates the CSR update and pipeline redirect signals.
+The interrupt unit reads `mie`, `mip`, `mstatus` and `mideleg` from the CSR file. It checks which interrupts are pending, enabled and allowed under the current privilege mode, then selects an eligible interrupt according to priority.
+
+In `rtl/top.sv`, CLINT supplies `MSIP`, `MTIP` and the 64-bit `mtime` counter. The UART interrupt drives PLIC source 1, and the PLIC drives `MEIP` and `SEIP` for its machine and supervisor contexts. Software can also set the supervisor pending bits in `mip`. The SEIP bit reads as set when either the software bit or the PLIC input is high.
+
+The trap controller uses the current privilege mode and `medeleg` to decide whether an exception should enter M-mode or S-mode. For interrupts, it uses `InterruptToS` from the interrupt unit. It takes the handler base from `mtvec` or `stvec`. In vectored mode it adds four times the cause number for an interrupt. Synchronous exceptions enter at the base.
 
 During trap entry, the CSR file saves the PC, cause, trap value, previous privilege mode and interrupt-enable state. The privilege unit updates the current mode on the same clock edge.
 
@@ -18,21 +22,31 @@ We also implemented WFI in a separate sequential module to keep the waiting stat
 
 ## Interfaces
 
+The fault inputs enter `privilege_unit` from the pipeline. Inside it, the exception and interrupt units pass their results to the trap controller, which drives the CSR file and the redirect logic.
+
 | Interface | Purpose |
 |---|---|
+| `Valid`, `PC`, `Instr`, `Current_mode` | Identify the instruction at the head of the pipeline and its privilege mode. Its validity gates synchronous exception detection |
+| `IllegalInstruction`, `IllegalSystem`, `CSRIllegal`, `IllegalPrivileged` | Collect failures from instruction decoding, CSR access checks and privileged instruction checks |
+| `ECALL`, `EBREAK`, `InstrAddrMisaligned`, `TargetAddress` | Identify environment calls, breakpoints and misaligned control-flow targets |
+| `FetchFaultValid`, `FetchFaultCause`, `FetchFaultTval` | Carry the fetch fault, cause and virtual address from Fetch to the instruction in Memory |
+| `DataFaultValid`, `DataFaultCause`, `DataFaultTval` | Carry the Memory-stage fault and virtual address. Sources include alignment, the MMU, PMP, invalid CLINT accesses and atomic accesses to peripherals |
 | `ExceptionValid`, `ExceptionCause` | Indicate a synchronous exception and its cause |
 | `ExceptionPC`, `ExceptionTval` | Identify the faulting instruction and additional fault information |
-| `InterruptValid`, `InterruptCause` | Identify an eligible interrupt |
+| `MSIP`, `MTIP`, `mtime`, `MEIP`, `SEIP` | `Msip`, `Mtip` and `MTime` come from CLINT. `Meip` and `Seip` come from the PLIC |
+| `mie`, `mip`, `mstatus` | Supply the per-source enables, pending bits and global interrupt-enable state |
+| `InterruptValid`, `InterruptCause` | The interrupt unit identifies an eligible interrupt and its cause. Its `InterruptValid` goes directly to WFI. The trap controller receives `interrupt_accept_valid` after the boundary check |
 | `InterruptToS` | Indicate a delegated supervisor interrupt |
-| `InterruptBoundary`, `InterruptPC` | Provide a safe interrupt boundary and resume address |
+| `InterruptRequest`, `InterruptBoundary`, `InterruptPC` | Stop fetching, identify when Decode, Execute and Memory are empty, and supply `PC_F` as the normal interrupt resume address |
+| `TrapReady`, `ReturnValid`, `MRET`, `SRET` | The pipeline supplies `!Stall_M` as the grant. The controller uses `ReturnValid` with the decoded return instruction |
 | `medeleg`, `mideleg` | Control trap delegation |
 | `mtvec`, `stvec` | Provide trap handler addresses |
 | `mepc`, `sepc` | Provide trap return addresses |
 | `TrapEnter`, `TrapToS` | Trigger trap entry and select the target mode |
 | `TrapPC`, `TrapCause`, `TrapTval` | Update the trap-related CSRs |
 | `MRETCommit`, `SRETCommit` | Trigger a legal trap return |
-| `RedirectValid`, `RedirectPC`, `TrapFlush` | Redirect the frontend and flush the pipeline |
-| `WFICommit`, `WFIStall`, `WFIResumePC` | Manage waiting and resuming execution |
+| `RedirectValid`, `RedirectPC`, `TrapFlush`, `PrivilegeFlush` | The controller produces a redirect and `TrapFlush` on trap entry or return. The pipeline consumes the combined `PrivilegeFlush` from `privilege_unit` |
+| `clk`, `rst`, `WFICommit`, `WFIStall`, `WFIResumePC` | The clock and reset control the WFI state. A committed WFI saves its successor PC and stalls fetch |
 
 ## Problems and Fixes
 
@@ -46,14 +60,14 @@ Checking only the global interrupt-enable bit is not enough because interrupt el
 
 **3. Interrupts arriving during instruction execution**
 
-Immediately accepting an interrupt could leave the pipeline in an inconsistent state. We separated the interrupt request from interrupt acceptance. The pipeline must reach a safe boundary before the trap controller accepts the interrupt.
+Immediately accepting an interrupt could leave the pipeline in an inconsistent state. We use `InterruptRequest` to stop fetching and let older instructions drain. Once there is no valid head instruction, either `InterruptBoundary` or a waiting WFI allows the request through to the trap controller. The controller accepts it when `TrapReady` is high. Outstanding FPU results can delay that grant.
 
 **4. Saving the wrong return address**
 
-Exceptions and interrupts require different return addresses. An exception normally saves the faulting instruction's PC, while an interrupt saves the next architectural PC. We added separate exception and interrupt PC paths to avoid returning to the wrong instruction.
+Exceptions and interrupts require different return addresses. An exception saves `ExceptionPC`, the faulting instruction's PC. After the pipeline drains, an interrupt saves `PC_F`, the next architectural PC. During WFI, `WFIResumePC` supplies the saved address.
 
 **5. WFI wake-up and interrupt handling**
 
 When WFI commits, `wfi_unit` saves `PC + 4` and stalls instruction fetching. A pending interrupt can wake the CPU if its individual enable bit in `mie` is set.
 
-We also separated waking the CPU from taking a trap, since an interrupt may wake WFI without being eligible for immediate trap entry.
+We kept wake-up separate from trap entry. If the interrupt is eligible, WFI holds the saved PC while it waits for `TrapEnter`. If only the individual enable is set and the global enable prevents trap entry, the CPU resumes at the saved successor PC.
