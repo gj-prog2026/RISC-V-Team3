@@ -29,6 +29,7 @@ PROGRAMS=(
     "fpu_csr_mem:600D"
     "fpu_nonblock:600D"
     "fpu_older_write:600D"
+    "fpu_pid:600D"
     "branch_pred:600D"
     "priv_csr:600D"
     "priv_trap:600D"
