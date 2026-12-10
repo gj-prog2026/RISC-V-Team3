@@ -33,9 +33,13 @@ module data_mem #(
     assign ReadData = ram[Addr[ADDR_BITS-1:2]];
     assign Stall = 1'b0;
 
-     //+flash=<file> preloads RAM with $readmemh (used for pdf.s data at 0x10000)
-    string flash_file;
-    initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
+     //data.hex: one byte per entry (the brief's format), placed at byte address 0x10000
+    logic [7:0] data_bytes [0:2**ADDR_BITS-1];
+    initial begin
+        $readmemh("data.hex", data_bytes, 'h10000);
+        for (int i = 0; i < 2**(ADDR_BITS-2); i++)
+            ram[i] = {data_bytes[4*i+3], data_bytes[4*i+2], data_bytes[4*i+1], data_bytes[4*i]};
+    end
 
     always_ff @(posedge clk)
         if (MemWrite) begin

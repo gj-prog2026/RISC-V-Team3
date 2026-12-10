@@ -24,15 +24,12 @@ cd tests/build
 ${PREFIX}as -R -march=rv32im -mabi=ilp32 -o pdf.out ../reference/pdf.s || exit 1
 ${PREFIX}ld -melf32lriscv -e 0xBFC00000 -Ttext 0xBFC00000 -o pdf.out.reloc pdf.out
 ${PREFIX}objcopy -O binary -j .text pdf.out.reloc pdf.bin
-od -v -An -t x1 pdf.bin | tr -s '\n' | awk '{$1=$1};1' > ../test_instr_bytes.mem
+od -v -An -t x1 pdf.bin | tr -s '\n' | awk '{$1=$1};1' > ../../program.hex
 rm pdf.out pdf.out.reloc pdf.bin
 cd ../..
 
-# samples: bytes -> little-endian words, loaded at word 0x4000 (byte 0x10000), same as run_top_tb.sh
-tr -s ' \n' '\n' < tests/reference/$data.mem | sed '/^$/d' |
-    awk 'function pad(x){return length(x)<2?"0"x:x} BEGIN{print "@4000"} {b[n++]=$1}
-         END{for(i=0;i<n;i+=4) printf "%s%s%s%s\n", pad(b[i+3]),pad(b[i+2]),pad(b[i+1]),pad(b[i])}' \
-    > tests/build/pdf_$data.mem
+# samples: data memory loads data.hex (one byte per entry) at 0x10000, same format as the brief
+cp tests/reference/$data.mem data.hex
 
 obj=obj_dir/pdf_cache$dc
 rm -rf $obj && mkdir -p $obj
@@ -41,4 +38,4 @@ verilator -Wall -Wno-fatal --cc $SRCS --top-module top -GDATA_CACHE=$dc -O3 --pu
     || { echo "Build failed (see tests/build/verilator_pdf.log)"; tail -20 tests/build/verilator_pdf.log; exit 1; }
 
 echo "Plotting $data. Press q here to quit."
-./$obj/Vtop "$data" +flash=tests/build/pdf_$data.mem
+./$obj/Vtop "$data"
