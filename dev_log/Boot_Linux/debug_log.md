@@ -54,7 +54,7 @@ hence changing the chosen mode in order to test if userspace program was broken 
 added the rdinit=/bin/sh to the bootrag line in the device tree, but did Ctrl + C by accident when copying the content of the load process so had to rerun
 
 # Run 7
-skipped the problematic initialisation so that the shell is immediately run after kernel is booted. Output can be found in a .txt file -> prblem confirmed: the hardware is stuck at sysctl
+skipped the problematic initialisation so that the shell is immediately run after kernel is booted. Output can be found in a .txt file -> problem confirmed: the hardware is stuck at sysctl
 
 looked through the file content on program run for sysctl: if no config file -> should skip the process. but there is no config file yet the boot is still stuck there for nearly 2 hours
 => deduce something wrong with pipeline
@@ -69,3 +69,9 @@ afterwards typing each letter becomes much slower (takes around 20s on average a
 run simulation and hardware boot overnight to see if there is a page fault when there is a long pipeline
 -> looking at the PuTTY terminal log - it took 2 hours to finish the long pipeline 
 -> the simulation (done to imitate the hardware being unable to load the init was completed after 8500 M cycles) yet there is still no lines of PIPETEST printed (despite this process being just an echo)
+-> decided to change the memory system as hypothesis the instruction fetch is too slow due to using too many cycles (as with the 2nd hang issue)
+-> changed the icache (Bertha) and SDRAM (Ginger so that each instruction fetach from icache can be 4-word per line)
+
+# Run 10
+typing is much more responsive and got to "buildroot login"
+the linux boot is successful after the SDRAM and icache design improvements
