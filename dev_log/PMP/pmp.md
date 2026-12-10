@@ -31,10 +31,16 @@ The core had no CSR file, privilege mode or trap logic yet, so I built the PMP s
 
 Each entry has a config byte in `pmpcfg` and an address in `pmpaddr` (bits 33:2 of the physical address, so the checker works in words).
 
-```
-pmpcfg byte: [ L | 0 0 |  A  | X | W | R ]
-               7   6 5   4 3   2   1   0
-```
+Layout of one `pmpcfg` byte:
+
+| Bit | Field | Meaning |
+|-----|-------|---------|
+| 7 | `L` | Lock. Makes the entry read-only and applies it to M-mode too |
+| 6:5 | (reserved) | Always 0 |
+| 4:3 | `A` | Address mode: 0 = OFF, 1 = TOR, 2 = NA4, 3 = NAPOT |
+| 2 | `X` | Execute allowed |
+| 1 | `W` | Write allowed |
+| 0 | `R` | Read allowed |
 
 `A` picks the region type: TOR (`pmpaddr[i-1] <= addr < pmpaddr[i]`), NA4 (one word) or NAPOT (`k` trailing ones give a `2^(k+3)`-byte region). For NAPOT, `mask = pmpaddr ^ (pmpaddr + 1)` covers the trailing ones and the zero above them.
 
