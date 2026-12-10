@@ -21,7 +21,7 @@ The direction predictor consists of:
 - A 2-bit saturating counter in each PHT entry.
 - XOR logic for calculating the PHT index.
 
-The index is calculated by XORing `Pc_F[6:2]` with the GHR. The most significant bit of the selected counter determines whether the branch is predicted taken.
+The index is calculated by XORing `Pc_F[6:2]` with the GHR. The most significant bit of the selected counter determines whether the branch is predicted taken. On reset, the GHR is cleared and each counter starts at `01` (weakly not taken).
 
 Instead of predicting a branch based only on its previous behaviour, Gshare also considers the outcomes of recent branches. This allows the predictor to learn correlations between different branches.
 
@@ -38,17 +38,17 @@ The BTB contains 32 direct-mapped entries. Each entry stores:
 | Target | 32 bits | Stores the branch or jump target. |
 | Conditional | 1 bit | Distinguishes conditional branches from unconditional jumps. |
 
-Conditional branches use the Gshare direction prediction, while JAL and JALR are predicted taken whenever a matching BTB entry is available.
+On a BTB hit, `BTBConditional_F` tells `gshare_unit` whether the entry is a conditional branch. Conditional branches use the Gshare direction prediction, while JAL and JALR are predicted taken whenever a matching BTB entry is available.
 
-If the BTB misses, the CPU continues fetching from PC + 4.
+On a BTB miss, the predictor selects `Pc_F + 4`. Reset clears all 32 valid bits. When a conditional branch resolves, we store its PC-relative target even if the branch falls through. JAL stores its PC-relative target, and JALR stores the register-based target with bit 0 cleared.
 
 ### 1.3 Pipeline Datapath
 
-The predictor communicates mainly with the Fetch, Decode and Execute stages.
+In the final `complete_cpu` source tree, `rtl/top.sv` instantiates the predictor as `gshare_unit bp`. The CPU uses the shared IFU, PC counter, pipeline registers and hazard unit in `rtl/`.
 
 **Fetch (F)**
 
-The current PC is sent to both the Gshare logic and the BTB. Their outputs are combined to generate `PredNextPc_F`, which is returned to the IFU for the next fetch.
+The IFU sends the fetch PC (`PC_F`) to both the Gshare logic and the BTB. We use this virtual address to look up the prediction. The MMU supplies the physical address for the instruction read. With the PC enabled, the IFU takes `PredNextPc_F` when its `Redirect_E` input is low.
 
 **Decode (D)**
 
@@ -56,15 +56,13 @@ The prediction information is carried through the F/D and D/E pipeline registers
 
 **Execute (E)**
 
-The existing branch logic determines the actual branch outcome. The predictor calculates the actual next PC and compares it with the prediction made in Fetch.
+The existing branch logic determines the actual branch outcome. The predictor selects `Target_E` for a taken branch or jump and `Pc_E + 4` for fall-through. When `ResolveValid_E` is high and reset is clear, it compares the saved `PredNextPc_E` with `ActualNextPc_E`. A mismatch raises the predictor's `Redirect_E` output, which connects to `BpRedirect_E` in the CPU.
 
-If the prediction is correct, the pipeline continues normally. Otherwise, the predictor generates `Redirect_E`, and the hazard unit flushes the younger instructions.
-
-The actual branch result is also used to update the GHR, PHT and BTB as appropriate.
+Training has its own enables. A resolved conditional branch asserts `UpdateValid_E` for the GHR and PHT. A resolved conditional branch, JAL or JALR asserts `BTBUpdateValid_E` for the BTB. A correctly predicted branch still trains both tables.
 
 **Memory and Writeback (M/W)**
 
-No additional predictor logic is required in these stages, as branch resolution and predictor training take place in Execute.
+Branch resolution and training take place in Execute. An older instruction with `RedirectPending_M` set in Memory blocks a younger instruction from resolving. When Memory raises `PrivilegeRedirect` for a trap, return or serialising instruction, the IFU takes `PrivilegePC` with priority over the Execute redirect.
 
 ### 1.4 Design Decisions
 
@@ -74,53 +72,65 @@ This avoids the need for history checkpoints and rollback mechanisms.
 
 ## 2. Interfaces and Communication
 
-The `gshare_unit` acts as the main interface between the branch predictor and the rest of the CPU.
+The tables show the ports of `gshare_unit` and their connections on the `bp` instance in `rtl/top.sv`.
 
 ### 2.1 Input Signals
 
-| Signal | Width | Description |
-|---|---:|---|
-| `clk` | 1 | System clock. |
-| `rst` | 1 | Resets the predictor state. |
-| `Pc_F` | 32 | Current instruction address in Fetch. |
-| `ResolveValid_E` | 1 | Indicates that a valid Execute instruction can be resolved. |
-| `Branch_E` | 1 | Identifies a conditional branch. |
-| `Jump_E` | 1 | Identifies a JAL instruction. |
-| `Jalr_E` | 1 | Identifies a JALR instruction. |
-| `PcSrc_E` | 2 | Actual branch or jump decision from the branch logic. |
-| `Pc_E` | 32 | Address of the instruction in Execute. |
-| `PcTarget_E` | 32 | Actual PC-relative branch or jump target. |
-| `AluResult_E` | 32 | ALU result used to calculate the JALR target. |
-| `PHT_Index_E` | 5 | Original PHT index calculated in Fetch. |
-| `PredNextPc_E` | 32 | Original predicted next PC calculated in Fetch. |
+| Signal | Width | CPU connection | Description |
+|---|---:|---|---|
+| `clk` | 1 | `clk` | System clock. Training takes place on the rising edge. |
+| `rst` | 1 | `rst` | Active-high synchronous reset for the GHR, PHT and BTB. |
+| `Pc_F` | 32 | `PC_F` | Current instruction address in Fetch. |
+| `ResolveValid_E` | 1 | `ResolveValid_E` | Enables the next-PC check and allows training for the instruction in Execute. |
+| `Branch_E` | 1 | `Branch_E` | Identifies a conditional branch. |
+| `Jump_E` | 1 | `Jump_E` | Identifies a JAL instruction. |
+| `Jalr_E` | 1 | `Jalr_E` | Identifies a JALR instruction. |
+| `PcSrc_E` | 2 | `PCSrc_E` | Branch logic decision. For a branch or jump, `00` selects fall-through, `01` the PC-relative target and `10` the JALR target. |
+| `Pc_E` | 32 | `PC_E` | Instruction PC used to update the BTB and calculate fall-through. |
+| `PcTarget_E` | 32 | `PCTarget_E` | `PC_E + ImmExt_E` for branches and JAL. The top level selects `PCPlus4_E` during FENCE.I. |
+| `AluResult_E` | 32 | `ALUResult_E` | Register plus immediate for JALR. The predictor clears bit 0 to form the target. |
+| `PHT_Index_E` | 5 | `PHT_Index_E` | Original PHT index carried from Fetch through the F/D and D/E registers. |
+| `PredNextPc_E` | 32 | `PredNextPc_E` | Predicted next PC carried through the same registers with the instruction. |
 
 ### 2.2 Output Signals
 
-| Signal | Width | Description |
-|---|---:|---|
-| `PHT_Index_F` | 5 | PHT index used for the current prediction. |
-| `GshareTaken_F` | 1 | Raw direction prediction from the Gshare logic. |
-| `BTBHit_F` | 1 | Indicates a valid BTB hit. |
-| `BTBTarget_F` | 32 | Predicted target address from the BTB. |
-| `PredTaken_F` | 1 | Final prediction after combining Gshare and BTB results. |
-| `PredNextPc_F` | 32 | Predicted next instruction address. |
-| `ActualTaken_E` | 1 | Actual branch or jump outcome. |
-| `ActualNextPc_E` | 32 | Actual next instruction address. |
-| `Redirect_E` | 1 | Indicates that the predicted instruction path is incorrect. |
+| Signal | Width | CPU connection | Description |
+|---|---:|---|---|
+| `PHT_Index_F` | 5 | `PHT_Index_F` | PHT index captured by the F/D register. |
+| `GshareTaken_F` | 1 | Open | Raw direction prediction from the Gshare logic. |
+| `BTBHit_F` | 1 | Open | Indicates a valid BTB tag match. |
+| `BTBTarget_F` | 32 | Open | Target address returned on a BTB hit. |
+| `PredTaken_F` | 1 | Open | High on a BTB hit if the entry is unconditional or Gshare predicts taken. |
+| `PredNextPc_F` | 32 | `PredNextPc_F` | Predicted next PC sent to the IFU and saved in the F/D register. |
+| `ActualTaken_E` | 1 | `Taken_E` | Actual branch or jump outcome, also used by the target alignment check. |
+| `ActualNextPc_E` | 32 | `ActualNextPc_E` | Resolved next PC used for Execute redirects and target alignment. |
+| `Redirect_E` | 1 | `BpRedirect_E` | Indicates a mismatch between the predicted and actual next PC on a valid resolution. |
+
+The four outputs marked open are used inside `gshare_unit` to form `PredNextPc_F`. The predictor testbench also reads them individually.
 
 ### 2.3 Integration with Existing Modules
 
 | Module | Integration |
 |---|---|
-| Top Module | Connects the predictor to the Fetch, Execute and hazard units. Generates `ResolveValid_E` and `Stall_F`. |
-| IFU | Selects between `PredNextPc_F` and `ActualNextPc_E` according to `Redirect_E`. |
-| PC Counter | Updates or holds the PC according to the enable signal. |
-| F/D Register | Stores `PHT_Index_F`, `PredNextPc_F` and the instruction valid bit. |
-| D/E Register | Passes the saved prediction information to Execute. |
-| Branch Logic | Provides the actual branch decision through `PcSrc_E`. |
-| Hazard Unit | Uses `Redirect_E` to control pipeline flushing while maintaining existing stall and forwarding functionality. |
+| Top Module | Generates `ResolveValid_E` and combines the predictor's correction with the FENCE.I refetch request to form the CPU's `Redirect_E`. |
+| IFU | Selects the predicted PC or the redirect address supplied by the top level. For the instruction read, `InstrRead`, `FetchPA` and `RamInstr` connect to `InstrRead_F`, `FetchPA_F` and `ICInstr_F`. |
+| PC Counter | The IFU drives `Enable` with `~StallF`. The counter takes the selected next PC when enabled and holds it during a stall. |
+| F/D Register | Captures `PHT_Index_F`, `PredNextPc_F` and `Valid_F` under `~Stall_D`. A flush clears them together, as does `StopFetch` when `Stall_D` is low. |
+| D/E Register | Carries `PHT_Index_D`, `PredNextPc_D` and `Valid_D` into Execute under `~Stall_E`. Either `Flush_E` or `PrivilegeFlush` clears the register. |
+| Branch Logic | Drives `PCSrc_E`. Its jump input includes `FenceI_E`, while the predictor's `Jump_E` input receives only the JAL decode. |
+| Hazard Unit | Drives `Stall_F` when Decode stalls or when its `ICacheMiss` input is high without an Execute redirect. An Execute redirect flushes younger instructions through `Flush_D` and `Flush_E`. FENCE.I waits in Execute for `ICacheFlushDone`. |
+| Privilege Unit | Supplies `RedirectPending_M`, `PrivilegeRedirect`, `PrivilegePC` and `PrivilegeFlush`. Either `WFIStall` or `InterruptRequest` asserts `StopFetch`. |
 
-The prediction information must follow the same stall and flush behaviour as its corresponding instruction.
+The top level uses `Redirect_E = BpRedirect_E || (ResolveValid_E && FenceI_E)`. A completed FENCE.I always refetches `PC + 4`, even when Fetch predicted that address correctly. Both predictor training enables are low for FENCE.I.
+
+The IFU instance receives these four connections. An accepted redirect lets the PC advance even when `Stall_F` or `StopFetch` is high.
+
+```systemverilog
+.StallF         ((Stall_F || StopFetch) && !PrivilegeRedirect && !Redirect_E),
+.Redirect_E     (PrivilegeRedirect || Redirect_E),
+.PredNextPc_F   (PredNextPc_F),
+.ActualNextPc_E (PrivilegeRedirect ? PrivilegePC : ActualNextPc_E)
+```
 
 ## 3. Problems Encountered and Solutions
 
@@ -154,9 +164,9 @@ The original hazard unit flushed the pipeline whenever a branch or jump was take
 
 With branch prediction, this behaviour would also flush correctly predicted instructions, removing the performance benefit of the predictor.
 
-**Solution:** Replaced the original redirect condition with `Redirect_E`, which is generated by comparing `PredNextPc_E` and `ActualNextPc_E`.
+**Solution:** We compare `PredNextPc_E` and `ActualNextPc_E` on a valid resolution. A difference raises `BpRedirect_E` in the top level. A correctly predicted taken branch can therefore advance without flushing younger instructions.
 
-Comparing the complete addresses also allows the predictor to detect incorrect target predictions, particularly for JALR.
+Comparing the complete addresses also catches a JALR with the right direction but the wrong target. A sequential instruction with a stale BTB prediction can use the same check to return to `Pc_E + 4`.
 
 ### 3.5 Repeated Predictor Updates During Stalls
 
@@ -164,18 +174,27 @@ When a cache stall occurs, an instruction may remain in Execute for several cloc
 
 Without an update enable, the same branch could repeatedly update the GHR and PHT, resulting in incorrect branch history and counter values.
 
-**Solution:** Added `ResolveValid_E` so that the top module can enable predictor training only when a valid Execute instruction advances.
+**Solution:** We qualify `ResolveValid_E` in `rtl/top.sv` with the Execute valid bit, the Execute stall, older redirects and the fault checks.
 
-The resolving branch can still train the predictor when it causes younger instructions to be flushed.
+```systemverilog
+assign ResolveValid_E = Valid_E && !Stall_E && !RedirectPending_M &&
+                        !FetchFault_E && !Illegal_E && !Misaligned_E;
+```
+
+We use `Taken_E` to check target alignment. If a taken target has either low address bit set, `Misaligned_E` blocks training and the normal prediction redirect. The target and fault travel to Memory for trap handling. A legal branch that causes a misprediction still trains once on the edge that flushes the younger instructions.
 
 ## 4. Testing and Current Status
 
-Separate testbenches were prepared using Verilator for:
+During development we prepared five standalone Verilator testbenches in `RISC-V-Team3/tests/tb/Gshare_predictor/`. We checked them against the final CPU RTL.
 
-- `gshare_unit`
-- `gshare_logic`
-- `branch_target_buffer`
-- `ifu`
-- `hazard_unit`
+| Development testbench | Result with the final RTL |
+|---|---|
+| `gshare_unit` | Passed 549 checks covering direction and target prediction, saved-index training and redirects. |
+| `gshare_logic` | Passed 310 checks covering reset, GHR updates and counter saturation. |
+| `branch_target_buffer` | Passed 477 checks covering tag matches, collisions, target updates and reset. |
+| `hazard_unit` | Passed 171 checks covering forwarding, stalls and redirect control. |
+| `ifu` | The development bench fails to compile against the final IFU. It drives the old `PcEnable_F` input. The final IFU accepts `StallF` and drives the PC counter's enable internally. |
 
-The testbenches cover predictor initialisation, counter saturation, GHR updates, BTB collisions, target prediction, pipeline stalls and redirect control. VCD waveform output is also available for debugging with GTKWave.
+The standalone predictor benches produce VCD waveforms for GTKWave. The final package also includes its own hazard testbench in `tests/tb/privilege_mode/hazard_unit/`, which passed 740 checks.
+
+For the integrated CPU we ran `bash tests/run_top_tb.sh` in `complete_cpu`. The branch self-check in `tests/asm/branch_pred.s` exercises loops, changing branch directions, indirect jumps and wrong-path instructions. It reached the expected `a0 = 0x600D` after 547 cycles with `DATA_CACHE=0` and 566 cycles with `DATA_CACHE=1`. All 23 programs passed in both configurations, including the FENCE.I and precise-trap tests (46 runs in total).
