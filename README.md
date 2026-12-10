@@ -40,7 +40,7 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 | B1 | Privilege modes |  |  | X | * |
 | B2 | Supervisor mode | X |  |  |  |
 | B3 | Sv32 MMU | X |  |  | * |
-| B4 | PMP | * | * | X |  |
+| B4 | PMP | * | X | X |  |
 | B5 | SDRAM and arbiter | * | X |  | * |
 | B6 | Boot ROM |  | X |  |  |
 | B7 | UART | X |  |  | * |
@@ -58,7 +58,7 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 | C1 | F extension: FPU | X |  |  |  |
 | C2 | F extension: integration |  |  |  | X |
 | C3 | GPIO, 7-segment, SPI |  | X |  |  |
-| C4 | watchdog| * | | X | |
+| C4 | Watchdog| * | | X | |
 | C5 | PWM | X |  |  |  |
 | C6 | Integration and FPGA testing| X | | | |
 
