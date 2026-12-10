@@ -123,7 +123,45 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 ---
 
-## 3. Git identities
+## 3. Dev logs
+
+### 3.1 Core CPU
+
+| # | Feature | Dev log |
+|---|---------|---------|
+| 1-7 | Pipeline | [Design stage](dev_log/CPU_core/pipelined_cpu/pipelined_cpu_design_stage.md), [Pipelined CPU](dev_log/CPU_core/pipelined_cpu/pipelined_cpu.md), [Pipelined CPU with cache](dev_log/CPU_core/pipelined_cpu_with_cache/pipelined_cpu_with_cache.md) |
+| 4 | PC mux and result mux | [PC mux](dev_log/CPU_core/pc_mux.md), [Result mux](dev_log/CPU_core/result_mux.md) |
+| 6 | Hazard unit | [Hazard unit](dev_log/Hazard_unit/Hazard_Unit_Log.md) |
+| 8 | Data cache and LSU | [Cache and LSU](dev_log/Cache_LSU/README.md) |
+| 9 | Instruction cache | [I-cache](dev_log/ICache/icache.md) |
+| 10 | M extension: MDU | [Divider](dev_log/MDU/stage1_divider/stage1_divider.md), [Multiplier](dev_log/MDU/stage2_multiplier/stage2_multiplier.md), [MDU top](dev_log/MDU/stage3_top/stage3_top.md) |
+| 11 | M extension: integration | [MDU integration](dev_log/CPU_core/mdu_integration/mdu_integration.md) |
+| 12 | A extension | [Extension A](dev_log/Extensiona/extensiona.md) |
+| 13 | Zifencei | [Zifencei](dev_log/Fencei/Fencei.md) |
+| 14-15 | Gshare predictor and BTB | [Gshare predictor](dev_log/Gshare_predictor/gshare_predictor_%20dev_log.md) |
+
+### 3.2 Board B extensions
+
+| # | Feature | Dev log |
+|---|---------|---------|
+| B1-B4 | Privilege unit, traps, CLINT, PLIC | [Privilege top](dev_log/privilege_mode/privilege_mode_top_dev_log.md), [CSR unit](dev_log/privilege_mode/csr_unit_dev_log.md), [Traps and interrupts](dev_log/privilege_mode/trap_and_interrupt_dev_log.md) |
+| B6 | MMU | [Page-table walker](dev_log/MMU/stage1_ptw/stage1_ptw.md), [TLB and translation](dev_log/MMU/stage2_TLB+translate/stage2_TLB+translate.md) |
+| B7 | PMP | [PMP checker](dev_log/PMP/pmp.md), [PMP enable](dev_log/PMP/pmp_enable.md) |
+| B8 | SDRAM and arbiter | [SDRAM](dev_log/SDRAM/sdram.md) |
+| B9 | Boot ROM | [Boot ROM](dev_log/Bootrom/Bootrom.md) |
+| B10 | UART | [UART](dev_log/UART/uart.md) |
+| B11 | UART loader | [UART loader](dev_log/UART_loader/uart_loader.md) |
+
+### 3.3 Board C extensions
+
+| # | Feature | Dev log |
+|---|---------|---------|
+| C1 | F extension: FPU | [Planning](dev_log/FPU/stage1_planning/stage1.md), [FMA](dev_log/FPU/stage2_fma/stage2_fma.md), [Div/sqrt](dev_log/FPU/stage3_divsqrt/stage3_divsqrt.md), [Non-computational](dev_log/FPU/stage4_noncomp/stage4_noncomp.md), [Conversions](dev_log/FPU/stage5_conv/stage5_conv.md), [Arbiter and top](dev_log/FPU/stage6_arbiter+top/stage6_arbiter+top.md), [Quartus analysis](dev_log/FPU/stage7_quartus_analysis/stage7_quartus_analysis.md) |
+| C2 | F extension: integration | [FPU integration](dev_log/CPU_core/fpu_integration/fpu_integration.md) |
+
+---
+
+## 4. Git identities
 
 | Teammate | GitHub account |
 |----------|----------------|
@@ -134,7 +172,7 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 ---
 
-## 4. Branches
+## 5. Branches
 
 The branches below together hold all of the project's work. Every other branch is either already contained in one of them (merged or branched off and never changed since) or only repeats their commits.
 
