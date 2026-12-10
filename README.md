@@ -37,20 +37,17 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 | # | Feature | Ginger | Bertha | Honglin | Nicky |
 |---|---------|:------:|:------:|:-------:|:-----:|
-| B1 | Privilege unit |  |  | X | * |
-| B2 | Trap controller |  |  | X |  |
-| B3 | CLINT |  |  | X |  |
-| B4 | PLIC |  |  | X |  |
-| B5 | Supervisor mode | X |  |  |  |
-| B6 | Sv32 MMU | X |  |  | * |
-| B7 | PMP | * | * | X |  |
-| B8 | SDRAM and arbiter | * | X |  | * |
-| B9 | Boot ROM |  | X |  |  |
-| B10 | UART | X |  |  | * |
-| B11 | UART loader |  | X |  |  |
-| B12 | Board B to C link |  |  | X |  |
-| B13 | Linux in simulation | X |  |  | X |
-| B14 | FPGA Linux boot | X | | | * |
+| B1 | Privilege modes |  |  | X | * |
+| B2 | Supervisor mode | X |  |  |  |
+| B3 | Sv32 MMU | X |  |  | * |
+| B4 | PMP | * | * | X |  |
+| B5 | SDRAM and arbiter | * | X |  | * |
+| B6 | Boot ROM |  | X |  |  |
+| B7 | UART | X |  |  | * |
+| B8 | UART loader |  | X |  |  |
+| B9 | Board B to C link |  |  | X |  |
+| B10 | Linux in simulation | X |  |  | X |
+| B11 | FPGA Linux boot | X | | | * |
 
 `X` - Main contributor, `*` - Partial contributor
 
@@ -98,19 +95,17 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 | # | Feature | What it does | Main modules |
 |---|---------|--------------|--------------|
-| B1 | Privilege unit | Top-level coordination of CSR, exception, interrupt and trap logic, and pipeline integration. | `privilege_unit.sv`, `csr_*.sv` |
-| B2 | Trap controller | Exception unit, interrupt unit and `wfi`. | `trap_controller_unit.sv`, `wfi_unit.sv` |
-| B3 | CLINT | Local timer and software interrupts. | `clint.sv` |
-| B4 | PLIC | Claim/complete handling and external interrupts to the CPU. | `plic.sv` |
-| B5 | Supervisor mode | S-mode CSR views, trap delegation, `sret` and `sfence.vma`. | `rtl/smode/*` |
-| B6 | MMU | Sv32 virtual memory: 16-entry TLB and page-table walker. | `rtl/mmu/*` |
-| B7 | PMP | Blocks memory accesses outside the allowed regions. | `pmp_access_check.sv`, `rtl/pmp/*` |
-| B8 | SDRAM and arbiter | Controller for the 64 MB SDRAM, shared by both caches and the page-table walker. | `rtl/Memory/*` |
-| B9 | Boot ROM | Copies OpenSBI, the kernel and the device tree into RAM, then jumps to OpenSBI. | `tests/boot/*` |
-| B10 | UART | Serial console for Linux. | `rtl/uart/*` |
-| B11 | UART loader | Sends programs to the board over UART. | `fpga/uart_loader.s`, `uart_load.py` |
-| B12 | Board B to C link | A second UART that connects board B to board C. | `rtl/board_B/*` |
-| B13 | Linux in simulation | Verilator simulation that boots OpenSBI and Linux, used to find boot bugs. | `fpga/linux*` |
+| B1 | Privilege modes | CSRs, traps, interrupts, CLINT timer and PLIC. | `rtl/privilege_mode/*` |
+| B2 | Supervisor mode | S-mode CSR views, trap delegation, `sret` and `sfence.vma`. | `rtl/smode/*` |
+| B3 | MMU | Sv32 virtual memory: 16-entry TLB and page-table walker. | `rtl/mmu/*` |
+| B4 | PMP | Blocks memory accesses outside the allowed regions. | `pmp_access_check.sv`, `rtl/pmp/*` |
+| B5 | SDRAM and arbiter | Controller for the 64 MB SDRAM, shared by both caches and the page-table walker. | `rtl/Memory/*` |
+| B6 | Boot ROM | Copies OpenSBI, the kernel and the device tree into RAM, then jumps to OpenSBI. | `tests/boot/*` |
+| B7 | UART | Serial console for Linux. | `rtl/uart/*` |
+| B8 | UART loader | Sends programs to the board over UART. | `fpga/uart_loader.s`, `uart_load.py` |
+| B9 | Board B to C link | A second UART that connects board B to board C. | `rtl/board_B/*` |
+| B10 | Linux in simulation | Verilator simulation that boots OpenSBI and Linux, used to find boot bugs. | `fpga/linux*` |
+| B11 | FPGA Linux boot | Booting OpenSBI and Linux on the DE10-Lite board. | `fpga/linux*` |
 
 ### 2.3 Board C extensions
 
@@ -144,13 +139,13 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 | # | Feature | Dev log |
 |---|---------|---------|
-| B1-B4 | Privilege unit, traps, CLINT, PLIC | [Privilege top](dev_log/privilege_mode/privilege_mode_top_dev_log.md), [CSR unit](dev_log/privilege_mode/csr_unit_dev_log.md), [Traps and interrupts](dev_log/privilege_mode/trap_and_interrupt_dev_log.md) |
-| B6 | MMU | [Page-table walker](dev_log/MMU/stage1_ptw/stage1_ptw.md), [TLB and translation](dev_log/MMU/stage2_TLB+translate/stage2_TLB+translate.md) |
-| B7 | PMP | [PMP checker](dev_log/PMP/pmp.md), [PMP enable](dev_log/PMP/pmp_enable.md) |
-| B8 | SDRAM and arbiter | [SDRAM](dev_log/SDRAM/sdram.md) |
-| B9 | Boot ROM | [Boot ROM](dev_log/Bootrom/Bootrom.md) |
-| B10 | UART | [UART](dev_log/UART/uart.md) |
-| B11 | UART loader | [UART loader](dev_log/UART_loader/uart_loader.md) |
+| B1 | Privilege modes | [Privilege top](dev_log/privilege_mode/privilege_mode_top_dev_log.md), [CSR unit](dev_log/privilege_mode/csr_unit_dev_log.md), [Traps and interrupts](dev_log/privilege_mode/trap_and_interrupt_dev_log.md) |
+| B3 | MMU | [Page-table walker](dev_log/MMU/stage1_ptw/stage1_ptw.md), [TLB and translation](dev_log/MMU/stage2_TLB+translate/stage2_TLB+translate.md) |
+| B4 | PMP | [PMP checker](dev_log/PMP/pmp.md), [PMP enable](dev_log/PMP/pmp_enable.md) |
+| B5 | SDRAM and arbiter | [SDRAM](dev_log/SDRAM/sdram.md) |
+| B6 | Boot ROM | [Boot ROM](dev_log/Bootrom/Bootrom.md) |
+| B7 | UART | [UART](dev_log/UART/uart.md) |
+| B8 | UART loader | [UART loader](dev_log/UART_loader/uart_loader.md) |
 
 ### 3.3 Board C extensions
 
