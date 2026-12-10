@@ -1,3 +1,40 @@
+# Booting Linux
+
+## What the boot requires
+To boot Linux in DE10-Lite, we need to have the following: 
+software: OpenSBI
+additional hardware: uart_loader.sv 
+FPGA configuration: device tree, FPGA wrapper for pin configuration
+
+OpenSBI (Open Source Supervisor Binary Interface): a firmware which is loacted at machine level. Its task is to handle machine-level work and set up the OS (Linux). It is the `fw_jump.bin` and it is loaded in 0x80000000 (which as we will see with the pmp enabled, this address is not accessible)
+
+`uart_loader.sv`: it is the hardware which allows communication between my laptop and the FPGA, from the set up, each time Linux is booted, a TX/RX wire must be connected to the Arduino header IO0 (RX) and IO1(TX) respectively. The configuration table of both the FTDI cable (TTL-234X-3V3) and the Arduino header pins are found from their respective datasheet.
+
+device tree (`board.dts`): 
+choosing the model:
+```
+chosen {
+        bootargs = "console=ttyS0,115200 earlycon=sbi";
+        stdout-path = "/soc/serial@10000000:115200n8";
+    };
+```
+
+initialising the uart:
+```
+serial@10000000 {
+            compatible = "ns16550";
+            reg = <0x10000000 0x20>;
+            reg-shift = <2>;
+            reg-io-width = <4>;
+            clock-frequency = <12500000>;   /* divisor 7 -> 111600 baud */
+            current-speed = <115200>;
+            interrupt-parent = <&plic>;
+            interrupts = <1>;
+        };
+```
+The device tree's main task is to allow OpenSBI know, what memroy address to configure for the boot. For instance, the serial@10000000 is the memory address for UART0 and the `compatible = "ns16550"` is the model for UART - in the debug log it will mention the version "ns16550a" which is UART with FIFO - a feature not implemented due to time constraints
+
+## Debugging
 # 1st hang
 Problem: simulation's boot works but booting in hardware gets stuck at IPI line. 
 here's been how i have been debiugging it
@@ -75,3 +112,25 @@ run simulation and hardware boot overnight to see if there is a page fault when 
 # Run 10
 typing is much more responsive and got to "buildroot login"
 the linux boot is successful after the SDRAM and icache design improvements
+
+#### Run 11
+This is a run which i timed the total time required from starting the command to finishing the boot with the login prompt seen - it was around 26 minutes. Many features can be improved to make it faster - for instance, I can enlarde the UART to handle more than 1 byte at a time (which will also allow copy and pasting commands or using arrows to navigate commands history - not available at the moment as they exceed 1 byte)
+
+### Final run (with PMP)
+This run was to test Linux can be booted with PMP enabled and used. Tested memory address that hold OpenSBI - confirmed access to them blocked
+
+## Linking two FPGAs
+This is an extension out of my own curiosity: it evolved from an idea of having to split oour design into several boards in case our design used up the logical elements to considering applications where two devices need to connect to one another for communication purposes. This has several runs:
+
+1. first time the UART's delay of 1ms was too short and CPU handling the request too slow so before a byte acan be interpreted, another came in causing garbled messages. Fixed by increasing the dealy to 10ms:
+```
+    li      t3, 41600            # chosen such that the total cycles taken by loop is approx 12500 -> around 1ms in time
+2:  addi    t3, t3, -1
+    bne     t3, zero, 2b        # the 2"b" means "the nearest 2: going `b`ackwards"
+    ret
+```
+I just had to times the original value by 10 to get `41600` in the code `li   t3, 41600`
+
+2. successful but pmp not enabled
+
+3. same output at 2. but good to show it works with PMP enabled
