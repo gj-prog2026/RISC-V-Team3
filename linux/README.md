@@ -68,7 +68,7 @@ Python with `pyserial` on Windows.
 Use `board.dtb` instead of `board_sh.dtb` for the normal boot through the init scripts. The kernel
 boots fully, but userspace start-up is very slow at 12.5 MHz (see the debug log).
 
-## Rebuilding the images (optional)
+## Rebuilding the images in the future if needed
 
 Buildroot settings are in [`sim/README.md`](sim/README.md#building-the-images-buildroot);
 the kernel config is `config/linux-6.12.27-board.config`.
