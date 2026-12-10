@@ -11,7 +11,7 @@ fi
 R=$PWD/rtl/Cache/twoway4
 T=$PWD/tests/tb/Cache_LSU/twoway4
 rm -rf obj_dir/tw4_cache_top && mkdir -p obj_dir/tw4_cache_top   # always a clean build
-verilator -Wall -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-DECLFILENAME --cc --exe --build -j 0 "${MK[@]}" \
+verilator -Wall -Wno-UNUSED -Wno-DECLFILENAME --cc --exe --build -j "$(nproc)" "${MK[@]}" \
     $R/tw4_lsu.sv $R/tw4_data_cache.sv $R/tw4_main_memory.sv $R/tw4_cache_top.sv \
     $T/tw4_cache_top_tb_top.sv $T/tw4_cache_top_tb.cpp \
     --top-module tw4_cache_top_tb_top --prefix Vtw4_cache_top -Mdir $PWD/obj_dir/tw4_cache_top -o Vtw4_cache_top > /dev/null

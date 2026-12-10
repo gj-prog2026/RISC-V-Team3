@@ -1,6 +1,6 @@
-# boot memory map, used by bootrom.S, fpga/uart_loader.s and the test programs
+# boot memory map, used by bootrom.S, fpga/programs/uart_loader.s and the test programs
 # The 64 MB SDRAM only decodes address bits 25:0, so 0x80000000 - 0x83FFFFFF reaches all of it
-# (same layout as the OpenSBI / Linux images in fpga/linux). The low copy, 0x00000000 - 0x03FFFFFF,
+# (same layout as the OpenSBI / Linux images in linux/images). The low copy, 0x00000000 - 0x03FFFFFF,
 # has the CLINT at 0x02000000 in the middle, so Linux uses the high one.
     .equ RAM_BASE,     0x80000000
     .equ RAM_SIZE,     0x04000000   # 64 MB

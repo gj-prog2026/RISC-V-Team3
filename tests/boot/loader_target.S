@@ -1,4 +1,4 @@
-# test program for fpga/uart_loader.s, sent by tests/tb/uart_loader_tb.cpp to KERNEL_LOAD
+# test program for fpga/programs/uart_loader.s, sent by tests/tb/uart_loader_tb.cpp to KERNEL_LOAD
 # checks a0 = 0, a1 = DTB_LOAD with a dtb there, and the byte sum of the block
 # loaded at SBI_LOAD (length and sum at PARAMS, also sent by the testbench), then a0 = 0x600D
 

@@ -1,0 +1,45 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/fma/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/fma/obj_dir'
+[==========] Running 17 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 17 tests from TestNormaliser
+[ RUN      ] TestNormaliser.ZeroResult
+[       OK ] TestNormaliser.ZeroResult (0 ms)
+[ RUN      ] TestNormaliser.CarryBitAlreadyAtTop
+[       OK ] TestNormaliser.CarryBitAlreadyAtTop (0 ms)
+[ RUN      ] TestNormaliser.GuardRoundStickyPositions
+[       OK ] TestNormaliser.GuardRoundStickyPositions (0 ms)
+[ RUN      ] TestNormaliser.MantissaLsb
+[       OK ] TestNormaliser.MantissaLsb (0 ms)
+[ RUN      ] TestNormaliser.LeftShiftOne
+[       OK ] TestNormaliser.LeftShiftOne (0 ms)
+[ RUN      ] TestNormaliser.LeftShiftBringsStickyBitsUp
+[       OK ] TestNormaliser.LeftShiftBringsStickyBitsUp (0 ms)
+[ RUN      ] TestNormaliser.LeftShiftMax
+[       OK ] TestNormaliser.LeftShiftMax (0 ms)
+[ RUN      ] TestNormaliser.HeavyCancellationPattern
+[       OK ] TestNormaliser.HeavyCancellationPattern (0 ms)
+[ RUN      ] TestNormaliser.RightShiftOne
+[       OK ] TestNormaliser.RightShiftOne (0 ms)
+[ RUN      ] TestNormaliser.RightShiftIntoCatchZone
+[       OK ] TestNormaliser.RightShiftIntoCatchZone (0 ms)
+[ RUN      ] TestNormaliser.RightShiftMaxNoClamp
+[       OK ] TestNormaliser.RightShiftMaxNoClamp (0 ms)
+[ RUN      ] TestNormaliser.RightShift24GoesToG
+[       OK ] TestNormaliser.RightShift24GoesToG (0 ms)
+[ RUN      ] TestNormaliser.RightShift23GoesToMantLsb
+[       OK ] TestNormaliser.RightShift23GoesToMantLsb (0 ms)
+[ RUN      ] TestNormaliser.ClampAtExactlyClamp
+[       OK ] TestNormaliser.ClampAtExactlyClamp (0 ms)
+[ RUN      ] TestNormaliser.ClampZeroStaysZero
+[       OK ] TestNormaliser.ClampZeroStaysZero (0 ms)
+[ RUN      ] TestNormaliser.ClampFarRight
+[       OK ] TestNormaliser.ClampFarRight (0 ms)
+[ RUN      ] TestNormaliser.RandomAgainstModel
+[       OK ] TestNormaliser.RandomAgainstModel (3 ms)
+[----------] 17 tests from TestNormaliser (3 ms total)
+
+[----------] Global test environment tear-down
+[==========] 17 tests from 1 test suite ran. (3 ms total)
+[  PASSED  ] 17 tests.

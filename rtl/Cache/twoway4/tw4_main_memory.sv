@@ -19,10 +19,25 @@ module tw4_main_memory #(
     assign IData = ram[IAddr[24:2]];
     // synthesis translate_on
 
-    //+flash=<file> preloads the flash window for the boot rom
+    //memory preload, simulation only (hidden from Quartus), one initial block so the order is fixed:
+    //  1. data.hex (official IAC testbench), if the file exists: one byte per entry, at byte address 0x10000
+    //  2. +flash=<file> (our scripts, built with +define+FLASH_PRELOAD): word $readmemh, overwrites 1
     // synthesis translate_off
-    string flash_file;
-    initial if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
+    string      flash_file;
+    logic [7:0] data_bytes [0:'h1FFFF];
+    integer     data_fd;
+    initial begin
+        data_fd = $fopen("data.hex", "r");
+        if (data_fd != 0) begin
+            $fclose(data_fd);
+            $readmemh("data.hex", data_bytes, 'h10000);
+            for (int i = 'h4000; i < 'h8000; i++)
+                ram[i] = {data_bytes[4*i+3], data_bytes[4*i+2], data_bytes[4*i+1], data_bytes[4*i]};
+        end
+`ifdef FLASH_PRELOAD
+        if ($value$plusargs("flash=%s", flash_file)) $readmemh(flash_file, ram);
+`endif
+    end
     // synthesis translate_on
 
     // hold MemReq, MemAddr and MemWData steady until MemReady

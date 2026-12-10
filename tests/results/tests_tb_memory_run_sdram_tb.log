@@ -1,0 +1,21 @@
+=== clock period 80 ns ===
+init done after 1279 cycles, 8 refreshes
+write took 3 cycles, read took 6 cycles
+burst of 4 words took 12 cycles (single read: 6, so 4 singles about 24)
+refreshes while idle: 122
+SDRAM rule errors: 0
+SDRAM TB: ALL PASSED
+=== clock period 20 ns ===
+init done after 5045 cycles, 8 refreshes
+write took 3 cycles, read took 6 cycles
+burst of 4 words took 12 cycles (single read: 6, so 4 singles about 24)
+refreshes while idle: 27
+SDRAM rule errors: 0
+SDRAM TB: ALL PASSED
+=== clock period 10 ns ===
+init done after 10070 cycles, 8 refreshes
+write took 4 cycles, read took 7 cycles
+burst of 4 words took 13 cycles (single read: 7, so 4 singles about 28)
+refreshes while idle: 13
+SDRAM rule errors: 0
+SDRAM TB: ALL PASSED

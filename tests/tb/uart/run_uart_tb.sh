@@ -17,7 +17,7 @@ for dc in 0 1; do
         { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32ima_zicsr_zifencei -mabi=ilp32 -o $b.o &&
         ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
         ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || exit 1
-        od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
+        od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > program.hex; : > data.hex
         log=tests/build/${name}_cache$dc.log
         if ./$obj/Vtop 600D 40000 > $log 2>&1; then
             echo "$name DATA_CACHE=$dc: PASS ($(sed -n 's/.*after \([0-9]*\).*/\1/p' $log | head -1) cycles)"; ((pass++))

@@ -141,6 +141,15 @@ logic [33:0]      FetchPA34_F, DataPA34_M;
 logic [WIDTH-1:0] FetchPA_F, DataPA_M;
 logic             MmuFetchFault, MmuFetchStall, MmuDataFault, MmuDataStall;
 logic [4:0]       MmuFetchCause, MmuDataCause;
+
+// signals carrying outputs of PMP checker (i.e. whether the mem access is allowed or blocked -> raise access-fault trap)
+// privilege_unit holds CSR (pmpcfg, pmpaddr, mseccfg) and 3 pmp_access_checker (fetches, load/store, page-table walks)
+// the checker checks 16 entries at the same time. 1st entry whose range contains the target addr wins
+// if no matches -> M-mode is allowed (if L bit clear) and S/U-mode denied
+logic             FetchPMPFault_F;  // F stage: 1: PMP denies executing instr at the fetch addr
+logic             DataPMPRaw_M;     // M stage: data checker's output (fault or ok) for load/store addr (can be wrong if mid travel in mmu)
+logic             DataPMPFault_M;  // M stage: real data fault -> can block access this cycle or raise a trap
+
 logic             FetchFault_D, FetchFault_E, FetchFault_M;   //a fetch page/access fault travels with its instruction
 logic [4:0]       FetchCause_D, FetchCause_E, FetchCause_M;
 logic             PtwReq, PtwReady, PtwRValid;
@@ -201,7 +210,7 @@ pipe_FD reg_FD (
     .rst       (rst),
     .en        (~Stall_D),
     .clr       (PrivilegeFlush || Flush_D || (StopFetch && !Stall_D)),
-    .Instr_F   (MmuFetchFault ? 32'h00000013 : Instr_F),   //a faulting fetch becomes a nop that carries the fault
+    .Instr_F   ((MmuFetchFault || FetchPMPFault_F) ? 32'h00000013 : Instr_F),   //a faulting fetch becomes a nop that carries the fault
     .PC_F      (PC_F),
     .PCPlus4_F (PCPlus4_F),
     .PredNextPc_F (PredNextPc_F),
@@ -231,7 +240,7 @@ control_unit cu (
     .ALUSrcB   (ALUSrcB_D),
     .ImmSrc    (ImmSrc_D),
     .FenceI    (FenceI_D),
-  
+
     // extension A (atomic)
     .funct5    (Instr_D[31:27]),
     .lr        (LR_D),
@@ -319,9 +328,11 @@ end
 //mmu: a fetch fault rides with its instruction (same enables and clears as pipe_FD / pipe_DE / Memory)
 always_ff @(posedge clk) begin
     if (rst || PrivilegeFlush || Flush_D || (StopFetch && !Stall_D)) begin
-        FetchFault_D <= 1'b0;  FetchCause_D <= '0;
+        FetchFault_D <= 1'b0;
+        FetchCause_D <= '0;
     end else if (!Stall_D) begin
-        FetchFault_D <= MmuFetchFault;  FetchCause_D <= MmuFetchCause;
+        FetchFault_D <= MmuFetchFault || FetchPMPFault_F;
+        FetchCause_D <= MmuFetchFault ? MmuFetchCause : 5'd1;   //check MMU fault first, else output is 1 which means instruction access fault
     end
 end
 always_ff @(posedge clk) begin
@@ -382,7 +393,7 @@ pipe_DE reg_DE (
     .ALUSrcA_E   (ALUSrcA_E),
     .ALUSrcB_E   (ALUSrcB_E),
     .FenceI_E    (FenceI_E),
-  
+
     //extension A (atomic)
     .funct5_D    (Instr_D[31:27]),
     .LR_D        (LR_D),
@@ -717,8 +728,8 @@ generate
             // (a burst of LINE_WORDS=4 can delay a refresh by ~13 cycles) -> 80, with margin
             sdram_ctrl #(.REF_CYCLES(80)) sdram (
                 .clk(clk), .rst(rst),
-                .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr), 
-                .MemBurst  (MemBurst), 
+                .MemReq(MemReq), .MemWr(MemWr), .MemAddr(MemAddr),
+                .MemBurst  (MemBurst),
                 .MemRValid (MemRValid),
                 .MemWData(MemWData),
                 .MemByteEn(MemByteEn), .MemReady(MemReady), .MemRData(MemRDataRaw),
@@ -882,11 +893,13 @@ assign DataMisaligned_M = (LoadReq_M || StoreReq_M) &&
                           ((funct3_M[1:0] == 2'b10 || AMO_M || LR_M || SC_M) ? (ALUResult_M[1:0] != 2'b00) :
                            (funct3_M[1:0] == 2'b01)                          ? ALUResult_M[0] : 1'b0);
 //an older redirect (trap, return, csr) or a fault means the access must not happen
-assign MemKill_M = RedirectPending_M || MmuDataStall;    //no access with an untranslated address
+assign MemKill_M = RedirectPending_M || MmuDataStall || DataPMPFault_M;
 assign LoadM_M   = (ResultSrc_M == 2'b01) && !MemKill_M;
 assign AMOM_M    = AMO_M && !MemKill_M;
 assign LRM_M     = LR_M && !MemKill_M;
 assign SCM_M     = SC_M && !MemKill_M;
+
+assign DataPMPFault_M = DataPMPRaw_M && !MmuDataStall;   // only once the address is real
 
 system_decoder sysdec_M (
     .instr(Instr_M), .IsSystem(), .CSRValid(CsrValid_M), .CSRAddr(CsrAddr_M), .CSROp(CsrOp_M), .CSRImm(CsrImm_M),
@@ -946,19 +959,20 @@ privilege_unit #(.HAS_M(1'b1), .HAS_F(1'b1), .HAS_A(1'b1)) privilege_inst (
     .FetchFaultValid     (FetchFault_M),
     .FetchFaultCause     (FetchCause_M),
     .FetchFaultTval      (PC_M),
-    .FetchRequest        (1'b0),
-    .FetchPA             ({2'b00, PC_F}),
-    .FetchPMPFault       (),
+    .FetchRequest  (1'b1),
+    .FetchPA       (FetchPA34_F),        // physical address after the MMU, not PC_F
+    .FetchPMPFault (FetchPMPFault_F),
     //misaligned (4 load, 6 store/AMO) comes before an mmu fault (13/15 page fault, 5/7 access fault)
-    .DataFaultValid      (DataMisaligned_M || MmuDataFault),
-    .DataFaultCause      (DataMisaligned_M ? (StoreReq_M ? 5'd6 : 5'd4) : MmuDataCause),
+    .DataFaultValid (DataMisaligned_M || MmuDataFault || DataPMPFault_M),
+    .DataFaultCause (DataMisaligned_M ? (StoreReq_M ? 5'd6 : 5'd4) :
+                    MmuDataFault ? MmuDataCause : (StoreReq_M ? 5'd7 : 5'd5)),   // 5 load / 7 store access fault
     .DataFaultTval       (ALUResult_M),
-    //no PMP checks yet (nothing sets PMP regions before OpenSBI)
-    .DataRead            (1'b0),
-    .DataWrite           (1'b0),
-    .DataPA              (34'b0),
-    .DataSize            (2'd0),
-    .DataPMPFault        (),
+    //added the PMP checks
+    .DataRead     (LoadReq_M),
+    .DataWrite    (StoreReq_M),
+    .DataPA       (DataPA34_M),
+    .DataSize     (funct3_M[1:0]),
+    .DataPMPFault (DataPMPRaw_M),
     //clint and plic interrupts
     .MSIP(Msip), .MTIP(Mtip), .MEIP(Meip), .SEIP(Seip), .mtime(MTime),
     .WalkRead(1'b0), .WalkWrite(1'b0), .WalkPA(34'b0), .WalkPMPFault(),
@@ -1087,8 +1101,8 @@ hazard_unit hu (
     .FpDecodeStall (FpDecodeStall),
     .FenceI_E    (FenceI_E),
     .ICacheFlushDone(ICacheFlushDone),
-    .ICacheMiss  ((ICacheMiss && !MmuFetchFault) || MmuFetchStall ||          //a fetch page walk waits like an i-cache miss
-                  (MmuKill && SatpMode && CurrentMode != 2'b11)),             //one bubble after a redirect, only when fetches are translated
+    .ICacheMiss  ((ICacheMiss && !MmuFetchFault && !FetchPMPFault_F) || MmuFetchStall ||   //a fetch page walk waits like an i-cache miss: a denied fetch never goes to memory
+                  (MmuKill && SatpMode && CurrentMode != 2'b11)),                          //one bubble after a redirect, only when fetches are translated
     .ForwardA_E  (ForwardA_E),
     .ForwardB_E  (ForwardB_E),
     .Stall_F     (Stall_F),

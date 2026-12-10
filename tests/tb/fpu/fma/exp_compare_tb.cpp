@@ -1,9 +1,9 @@
-#include "Vexp_compare.h"
+#include "Vfma_exp_compare.h"
 #include "gtest/gtest.h"
 #include "verilated.h"
 #include <random>
 
-Vexp_compare* top;
+Vfma_exp_compare* top;
 
 
 // exp inputs are the unpacked exponents (subnormal already turned into 1)
@@ -139,7 +139,7 @@ TEST_F(TestExpCompare, RandomAgainstModel) {
 }
 
 int main(int argc, char **argv) {
-    top = new Vexp_compare;
+    top = new Vfma_exp_compare;
     testing::InitGoogleTest(&argc, argv);
     int res = RUN_ALL_TESTS();
     top->final();

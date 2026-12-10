@@ -1,0 +1,47 @@
+uart DATA_CACHE=0: PASS (758 cycles)
+    [uart] 0x48 H
+    [uart] 0x69 i
+    [uart] 0x0a 
+    [uart] 0xa5 
+    [uart] 0x48 H
+    [uart] 0x69 i
+    [uart] 0x0a 
+    [uart] 0xa5 
+plic DATA_CACHE=0: PASS (489 cycles)
+    [uart] 0x5a Z
+    [uart] 0x42 B
+    [uart] 0x5a Z
+    [uart] 0x42 B
+uart1 DATA_CACHE=0: PASS (771 cycles)
+    [uart] 0x48 H
+    [uart] 0x69 i
+    [uart] 0x0a 
+    [uart] 0xa5 
+    [uart] 0x48 H
+    [uart] 0x69 i
+    [uart] 0x0a 
+    [uart] 0xa5 
+uart DATA_CACHE=1: PASS (758 cycles)
+    [uart] 0x48 H
+    [uart] 0x69 i
+    [uart] 0x0a 
+    [uart] 0xa5 
+    [uart] 0x48 H
+    [uart] 0x69 i
+    [uart] 0x0a 
+    [uart] 0xa5 
+plic DATA_CACHE=1: PASS (489 cycles)
+    [uart] 0x5a Z
+    [uart] 0x42 B
+    [uart] 0x5a Z
+    [uart] 0x42 B
+uart1 DATA_CACHE=1: PASS (771 cycles)
+    [uart] 0x48 H
+    [uart] 0x69 i
+    [uart] 0x0a 
+    [uart] 0xa5 
+    [uart] 0x48 H
+    [uart] 0x69 i
+    [uart] 0x0a 
+    [uart] 0xa5 
+6 passed, 0 failed

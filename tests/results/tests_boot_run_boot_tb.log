@@ -1,0 +1,5 @@
+linux/dts/board.dts:25.45-29.15: Warning (interrupt_provider): /cpus/cpu@0/interrupt-controller: Missing #address-cells in interrupt provider
+tests/boot/build/flash.mem: sbi 52 B, kernel 92 B, dtb 1676 B, total 1836 B
+boot ROM: 180 bytes (instr_mem holds 512)
+DATA_CACHE=0: PASS (after 7958 cycles)
+DATA_CACHE=1: PASS (after 11920 cycles)

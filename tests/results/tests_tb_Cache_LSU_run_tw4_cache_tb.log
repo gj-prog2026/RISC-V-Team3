@@ -1,0 +1,47 @@
+-- cold miss, then the rest of the block hits --
+PASS: lw 0x004 cold miss
+PASS: lw 0x000 hit (word 0)
+PASS: lw 0x004 hit (word 1)
+PASS: lw 0x008 hit (word 2)
+PASS: lw 0x00C hit (word 3)
+-- different set --
+PASS: lw 0x018 misses (set 1)
+PASS: lw 0x01C hits
+PASS: set 0 block still there
+-- two tags in set 0 --
+PASS: lw 0x080 misses (2nd tag)
+PASS: lw 0x08C hits
+PASS: 0x000 block still hits
+PASS: 0x084 block still hits
+-- third tag evicts the LRU way --
+PASS: lw 0x104 misses (3rd tag)
+PASS: 0x080 block kept
+PASS: 0x100 block now cached
+PASS: 0x000 block was evicted
+-- hit changes which way gets evicted --
+PASS: lw 0x028 hit
+PASS: lw 0x124 misses
+PASS: 0x020 kept because of the hit
+PASS: 0x0A0 got evicted instead
+-- store hit then reload --
+PASS: 0x000 block cached
+PASS: store hit takes 2 cycles (write-through)
+PASS: lw 0x008 sees new value, still a hit
+PASS: neighbour word 0x004 unchanged
+PASS: neighbour word 0x00C unchanged
+PASS: sh into way holding 0x100
+PASS: sb byte 1 of 0x000
+PASS: 0x008 from memory after eviction
+PASS: 0x000 from memory after eviction
+PASS: 0x10C from memory after eviction
+-- store miss does not allocate --
+PASS: store miss takes 2 cycles
+PASS: lw 0x064 is still a miss
+PASS: lw 0x064 now hits
+PASS: 0x000 still hits after store miss
+PASS: 0x100 still hits after store miss
+PASS: 0x184 still misses
+-- reset clears valid bits --
+PASS: lw 0x008 misses after reset
+
+0 failed

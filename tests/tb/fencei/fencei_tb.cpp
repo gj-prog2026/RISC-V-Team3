@@ -118,7 +118,7 @@ static void waitsForOlderStoreToo() {
 static void backToBackFenceIWaitsAgain() {
     top->FenceI_E = 1; top->eval();
     tick(); tick(); expectLeaving();
-    top->FenceI_E = 0; tick();          // bubble after the flush
+    top->FenceI_E = 0; top->eval(); tick();          // bubble after the flush
     CHECK(ICacheFlushDone, 0);
     top->FenceI_E = 1; top->eval();     // next fence.i
     expectWaiting();

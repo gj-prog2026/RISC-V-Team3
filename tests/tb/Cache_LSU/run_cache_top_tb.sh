@@ -12,7 +12,7 @@ if [ "$(uname)" == "Darwin" ]; then
 fi
 
 mkdir -p obj_dir
-verilator -Wall -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM --cc --exe --build -j 0 \
+verilator -Wall -Wno-UNUSED --cc --exe --build -j "$(nproc)" \
     "$RTL/lsu.sv" "$RTL/data_cache.sv" "$RTL/main_memory.sv" "$RTL/cache_top.sv" \
     "$TB/cache_top_tb.cpp" \
     --top-module cache_top -Mdir "$PWD/obj_dir/cache_top" -o Vcache_top \

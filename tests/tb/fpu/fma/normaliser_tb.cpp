@@ -1,9 +1,9 @@
-#include "Vnormaliser.h"
+#include "Vfma_normaliser.h"
 #include "gtest/gtest.h"
 #include "verilated.h"
 #include <random>
 
-Vnormaliser* top;
+Vfma_normaliser* top;
 
 // sizes (match fpu_pkg.sv / normaliser.sv)
 constexpr int SUM_WIDTH = 76;   // adder output
@@ -163,7 +163,7 @@ TEST_F(TestNormaliser, RandomAgainstModel) {
 }
 
 int main(int argc, char **argv) {
-    top = new Vnormaliser;
+    top = new Vfma_normaliser;
     testing::InitGoogleTest(&argc, argv);
     int res = RUN_ALL_TESTS();
     top->final();

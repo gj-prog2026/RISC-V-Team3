@@ -1,0 +1,36 @@
+[==========] Running 14 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 14 tests from ICacheTest
+[ RUN      ] ICacheTest.ColdMissReadsMemory
+[       OK ] ICacheTest.ColdMissReadsMemory (0 ms)
+[ RUN      ] ICacheTest.SecondFetchHits
+[       OK ] ICacheTest.SecondFetchHits (0 ms)
+[ RUN      ] ICacheTest.SequentialFetchesShareALine
+[       OK ] ICacheTest.SequentialFetchesShareALine (0 ms)
+[ RUN      ] ICacheTest.SameSetEvicts
+[       OK ] ICacheTest.SameSetEvicts (0 ms)
+[ RUN      ] ICacheTest.BootRomIsNotCached
+[       OK ] ICacheTest.BootRomIsNotCached (0 ms)
+[ RUN      ] ICacheTest.CorrectDataForAnyLatency
+[       OK ] ICacheTest.CorrectDataForAnyLatency (0 ms)
+[ RUN      ] ICacheTest.PcRedirectDuringFillKeepsAddress
+[       OK ] ICacheTest.PcRedirectDuringFillKeepsAddress (0 ms)
+[ RUN      ] ICacheTest.AllWordsOfLineHitAfterFill
+[       OK ] ICacheTest.AllWordsOfLineHitAfterFill (0 ms)
+[ RUN      ] ICacheTest.MissOnLaterWordRequestsAlignedLine
+[       OK ] ICacheTest.MissOnLaterWordRequestsAlignedLine (0 ms)
+[ RUN      ] ICacheTest.GapsBetweenBeatsKeepDataCorrect
+[       OK ] ICacheTest.GapsBetweenBeatsKeepDataCorrect (0 ms)
+[ RUN      ] ICacheTest.NoHitOnHalfFilledLine
+[       OK ] ICacheTest.NoHitOnHalfFilledLine (0 ms)
+[ RUN      ] ICacheTest.FlushWhenIdleInvalidates
+[       OK ] ICacheTest.FlushWhenIdleInvalidates (0 ms)
+[ RUN      ] ICacheTest.FlushDuringFillDoesNotAbandonRequest
+[       OK ] ICacheTest.FlushDuringFillDoesNotAbandonRequest (0 ms)
+[ RUN      ] ICacheTest.BackToBackFlushes
+[       OK ] ICacheTest.BackToBackFlushes (0 ms)
+[----------] 14 tests from ICacheTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 14 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 14 tests.

@@ -1,4 +1,4 @@
-// Testbench for fpga/uart_loader.s (run by tests/boot/run_uart_loader_tb.sh).
+// Testbench for fpga/programs/uart_loader.s (run by tests/boot/run_uart_loader_tb.sh).
 // Plays the PC: bit-bangs records into uart_rx, decodes the answers on uart_tx, and checks
 //   banner 'L', ping, a record with a bad crc (expects 'N'), a baud change,
 //   a data block in several records, the dtb, the test program, then 'G'.

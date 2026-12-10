@@ -4,12 +4,12 @@
 #include "Vdivsqrt_special_case.h"
 #include "verilated.h"
 
-// fp_class_t = {is_zero, is_inf, is_nan, is_qnan, is_snan}, first field = MSB
-constexpr uint8_t CLS_NORMAL = 0x00;
-constexpr uint8_t CLS_ZERO   = 0x10;
-constexpr uint8_t CLS_INF    = 0x08;
-constexpr uint8_t CLS_QNAN   = 0x04 | 0x02;   // is_nan | is_qnan
-constexpr uint8_t CLS_SNAN   = 0x04 | 0x01;   // is_nan | is_snan
+// fp_class_t = {is_zero, is_inf, is_nan, is_qnan, is_snan, is_subnormal, is_normal}, first field = MSB
+constexpr uint8_t CLS_NORMAL = 0x01;
+constexpr uint8_t CLS_ZERO   = 0x40;
+constexpr uint8_t CLS_INF    = 0x20;
+constexpr uint8_t CLS_QNAN   = 0x10 | 0x08;   // is_nan | is_qnan
+constexpr uint8_t CLS_SNAN   = 0x10 | 0x04;   // is_nan | is_snan
 
 constexpr uint32_t F_POS_ZERO  = 0x00000000;
 constexpr uint32_t F_NEG_ZERO  = 0x80000000;

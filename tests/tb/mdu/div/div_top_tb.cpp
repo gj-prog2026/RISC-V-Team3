@@ -78,9 +78,9 @@ protected:
     void TearDown() override { dut->final(); }
 
     void tick() {
-        dut->clk = 0; dut->eval();
-        dut->clk = 1; dut->eval();
-        dut->clk = 0; dut->eval();
+        dut->clk_i = 0; dut->eval();
+        dut->clk_i = 1; dut->eval();
+        dut->clk_i = 0; dut->eval();
     }
 
     void idle_inputs() {

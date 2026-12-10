@@ -1,0 +1,19 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/obj_dir'
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o amo_mux_tb.o ../tests/extensiona/amo_mux_tb.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated_vcd_c.o /usr/local/share/verilator/include/verilated_vcd_c.cpp
+/usr/bin/perl /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vamo_mux.cpp Vamo_mux___024root__DepSet_h5a09fe60__0.cpp Vamo_mux__Trace__0.cpp Vamo_mux___024root__Slow.cpp Vamo_mux___024root__DepSet_h5a09fe60__0__Slow.cpp Vamo_mux__Syms.cpp Vamo_mux__Trace__0__Slow.cpp > Vamo_mux__ALL.cpp
+echo "" > Vamo_mux__ALL.verilator_deplist.tmp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vamo_mux__ALL.o Vamo_mux__ALL.cpp
+Archive ar -rcs Vamo_mux__ALL.a Vamo_mux__ALL.o
+g++    amo_mux_tb.o verilated.o verilated_vcd_c.o Vamo_mux__ALL.a      -o Vamo_mux
+rm Vamo_mux__ALL.verilator_deplist.tmp
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/obj_dir'
+load           we=0 wdata=11111111 result=44444444 PASS
+store          we=1 wdata=11111111 result=44444444 PASS
+amo read       we=0 wdata=11111111 result=33333333 PASS
+amo write      we=1 wdata=22222222 result=33333333 PASS
+sc pass        we=1 wdata=11111111 result=00000000 PASS
+sc fail        we=0 wdata=11111111 result=00000001 PASS
+
+ALL PASSED: 0 failed

@@ -1,0 +1,65 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/divsqrt/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/divsqrt/obj_dir'
+[==========] Running 27 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 27 tests from SpecialCaseTest
+[ RUN      ] SpecialCaseTest.SqrtPositiveNormalNotSpecial
+[       OK ] SpecialCaseTest.SqrtPositiveNormalNotSpecial (0 ms)
+[ RUN      ] SpecialCaseTest.SqrtNegativeNormalInvalid
+[       OK ] SpecialCaseTest.SqrtNegativeNormalInvalid (0 ms)
+[ RUN      ] SpecialCaseTest.SqrtPosZero
+[       OK ] SpecialCaseTest.SqrtPosZero (0 ms)
+[ RUN      ] SpecialCaseTest.SqrtNegZeroGivesNegZero
+[       OK ] SpecialCaseTest.SqrtNegZeroGivesNegZero (0 ms)
+[ RUN      ] SpecialCaseTest.SqrtPosInf
+[       OK ] SpecialCaseTest.SqrtPosInf (0 ms)
+[ RUN      ] SpecialCaseTest.SqrtNegInfInvalid
+[       OK ] SpecialCaseTest.SqrtNegInfInvalid (0 ms)
+[ RUN      ] SpecialCaseTest.SqrtQnanNoNv
+[       OK ] SpecialCaseTest.SqrtQnanNoNv (0 ms)
+[ RUN      ] SpecialCaseTest.SqrtNegQnanNoNv
+[       OK ] SpecialCaseTest.SqrtNegQnanNoNv (0 ms)
+[ RUN      ] SpecialCaseTest.SqrtSnanRaisesNv
+[       OK ] SpecialCaseTest.SqrtSnanRaisesNv (0 ms)
+[ RUN      ] SpecialCaseTest.SqrtIgnoresJunkB
+[       OK ] SpecialCaseTest.SqrtIgnoresJunkB (0 ms)
+[ RUN      ] SpecialCaseTest.DivNormalNotSpecial
+[       OK ] SpecialCaseTest.DivNormalNotSpecial (0 ms)
+[ RUN      ] SpecialCaseTest.DivFiniteByZeroPos
+[       OK ] SpecialCaseTest.DivFiniteByZeroPos (0 ms)
+[ RUN      ] SpecialCaseTest.DivFiniteByZeroNeg
+[       OK ] SpecialCaseTest.DivFiniteByZeroNeg (0 ms)
+[ RUN      ] SpecialCaseTest.DivInfByZeroNoDz
+[       OK ] SpecialCaseTest.DivInfByZeroNoDz (0 ms)
+[ RUN      ] SpecialCaseTest.DivZeroByZeroInvalid
+[       OK ] SpecialCaseTest.DivZeroByZeroInvalid (0 ms)
+[ RUN      ] SpecialCaseTest.DivInfByInfInvalid
+[       OK ] SpecialCaseTest.DivInfByInfInvalid (0 ms)
+[ RUN      ] SpecialCaseTest.DivFiniteByInfPos
+[       OK ] SpecialCaseTest.DivFiniteByInfPos (0 ms)
+[ RUN      ] SpecialCaseTest.DivFiniteByInfNeg
+[       OK ] SpecialCaseTest.DivFiniteByInfNeg (0 ms)
+[ RUN      ] SpecialCaseTest.DivZeroByInf
+[       OK ] SpecialCaseTest.DivZeroByInf (0 ms)
+[ RUN      ] SpecialCaseTest.DivZeroByFinitePos
+[       OK ] SpecialCaseTest.DivZeroByFinitePos (0 ms)
+[ RUN      ] SpecialCaseTest.DivZeroByFiniteNeg
+[       OK ] SpecialCaseTest.DivZeroByFiniteNeg (0 ms)
+[ RUN      ] SpecialCaseTest.DivInfByFinitePos
+[       OK ] SpecialCaseTest.DivInfByFinitePos (0 ms)
+[ RUN      ] SpecialCaseTest.DivInfByFiniteNeg
+[       OK ] SpecialCaseTest.DivInfByFiniteNeg (0 ms)
+[ RUN      ] SpecialCaseTest.DivQnanOnlyNoNv
+[       OK ] SpecialCaseTest.DivQnanOnlyNoNv (0 ms)
+[ RUN      ] SpecialCaseTest.DivSnanRaisesNv
+[       OK ] SpecialCaseTest.DivSnanRaisesNv (0 ms)
+[ RUN      ] SpecialCaseTest.DivQnanAndSnanRaisesNv
+[       OK ] SpecialCaseTest.DivQnanAndSnanRaisesNv (0 ms)
+[ RUN      ] SpecialCaseTest.DivNanBeatsZeroAndInf
+[       OK ] SpecialCaseTest.DivNanBeatsZeroAndInf (0 ms)
+[----------] 27 tests from SpecialCaseTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 27 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 27 tests.

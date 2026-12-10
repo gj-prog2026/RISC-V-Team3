@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds the DE10-Lite bitstream for a RISC-V program, in one command (run in WSL).
 #
-#   ./build.sh                          f1_board.s (default)
+#   ./build.sh                          programs/f1_board.s (default)
 #   ./build.sh path/to/program.s        any program that fits in the 512-byte boot rom
 #   ./build.sh program.s --no-compile   only regenerate the rom and the file list
 #   ./build.sh program.s --program      compile, then program the board over USB-Blaster
@@ -19,7 +19,7 @@
 set -e
 cd "$(dirname "$(realpath "$0")")"
 
-PROG=f1_board.s
+PROG=programs/f1_board.s
 COMPILE=1; PROGRAM=0
 for a in "$@"; do
     case "$a" in

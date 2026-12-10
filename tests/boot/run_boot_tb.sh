@@ -24,13 +24,13 @@ set -e
 build bootrom     0xBFC00000
 build fake_sbi    0x80000000
 build fake_kernel 0x80400000
-dtc -I dts -O dtb -o $B/board.dtb tests/boot/board.dts
+dtc -I dts -O dtb -o $B/board.dtb linux/dts/board.dts
 python3 tests/boot/mkflash.py $B/fake_sbi.bin $B/fake_kernel.bin $B/board.dtb $B/flash.mem 0x01000000   # FLASH_BASE 0x81000000, as the sim memory sees it
 
 rom_size=$(wc -c < $B/bootrom.bin)
 echo "boot ROM: $rom_size bytes (instr_mem holds 512)"
 [[ $rom_size -le 512 ]] || { echo "boot ROM too big"; exit 1; }
-od -An -tx1 -v $B/bootrom.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
+od -An -tx1 -v $B/bootrom.bin | tr -s ' ' '\n' | sed '/^$/d' > program.hex; : > data.hex
 set +e
 
 R=rtl
@@ -55,7 +55,7 @@ fails=0
 for dc in "${VERSIONS[@]}"; do
     obj=obj_dir/boot_cache$dc
     rm -rf $obj && mkdir -p $obj
-    verilator -Wall -Wno-fatal --trace --cc $SRCS --top-module top -GDATA_CACHE=$dc \
+    verilator +define+FLASH_PRELOAD -Wall -Wno-fatal --trace --cc $SRCS --top-module top -GDATA_CACHE=$dc \
         --exe "$PWD/tests/tb/top_tb.cpp" --Mdir $obj \
         -CFLAGS "-std=c++17" -LDFLAGS "-lgtest -lpthread" \
         --build -j 4 > $B/verilator_cache$dc.log 2>&1 || { echo "build failed, see $B/verilator_cache$dc.log"; exit 1; }

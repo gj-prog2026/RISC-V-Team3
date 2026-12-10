@@ -8,6 +8,13 @@ main:
     csrw    mtvec, t0
     li      s6, 0
 
+    # PMP entry 0: whole address space, RWX for S/U (same as OpenSBI)
+    # allow S/U-modes to read/write/execute anywhere (since PMP by default blocks it)
+    li      t0, -1
+    csrw    pmpaddr0, t0
+    li      t0, 0x1F       # A = NAPOT, X W R = 111
+    csrw    pmpcfg0, t0
+
     # 1: ecall from M: cause 11, mepc = the ecall, the next instruction is not run before the trap
     li      s5, 0
 e1: ecall
@@ -96,4 +103,4 @@ trap:
     bne     s2, t6, 1f
     li      t6, 0x1800
     csrs    mstatus, t6
-1:  mret
+1:  mret        # return to mepc, in the mode held in MPP

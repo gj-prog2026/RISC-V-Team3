@@ -4,8 +4,6 @@ set_global_assignment -name DEVICE 10M50DAF484C7G
 set_global_assignment -name TOP_LEVEL_ENTITY de10_top
 set_global_assignment -name PROJECT_OUTPUT_DIRECTORY output_files
 set_global_assignment -name SDC_FILE de10_lite_sdram.sdc
-# cpu runs at 12.5 MHz (80 ns), so sdram refresh every 90 cycles = 7.2 us (limit 7.8 us)
-set_parameter -name REF_CYCLES 90 -to "top:cpu|sdram_ctrl:g_cache.g_sdram.sdram"
 set_global_assignment -name SYSTEMVERILOG_FILE de10_top.sv
 set_global_assignment -name SYSTEMVERILOG_FILE instr_mem_fpga.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/fpu/common/fpu_pkg.sv
@@ -37,6 +35,8 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/Cache/twoway4/tw4_data_cac
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/Cache/twoway4/tw4_main_memory.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/Cache/directmap/data_cache.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/Cache/icache/icache.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/Cache/icache/icache_lines.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/Memory/burst_adapter.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/Memory/mem_arbiter.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/uart/uart_top.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/uart/uart_reg.sv
@@ -297,12 +297,17 @@ set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX5[6]
 set_location_assignment PIN_L19 -to HEX5[7]
 set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to HEX5[7]
 # uart on the Arduino header (D0 = PIN_AB5, D1 = PIN_AB6)
-set_location_assignment PIN_AB6 -to UART_TXD
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART_TXD
-set_location_assignment PIN_AB5 -to UART_RXD
-set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART_RXD
-set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to UART_RXD
+set_location_assignment PIN_AB6 -to UART0_TXD
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART0_TXD
+set_location_assignment PIN_AB5 -to UART0_RXD
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART0_RXD
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to UART0_RXD
 
+set_location_assignment PIN_AB8 -to UART1_TXD
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART1_TXD
+set_location_assignment PIN_AB7 -to UART1_RXD
+set_instance_assignment -name IO_STANDARD "3.3-V LVTTL" -to UART1_RXD
+set_instance_assignment -name WEAK_PULL_UP_RESISTOR ON -to UART1_RXD
 # SDRAM (IS42S16320), pins checked against the DE10-Lite User Manual SDRAM pin table
 set_location_assignment PIN_L14 -to DRAM_CLK
 set_location_assignment PIN_N22 -to DRAM_CKE

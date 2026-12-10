@@ -1,5 +1,5 @@
 #!/bin/bash
-# Runs fpga/uart_loader.s in the boot rom (with the data cache, as on the board) and
+# Runs fpga/programs/uart_loader.s in the boot rom (with the data cache, as on the board) and
 # tests/tb/uart_loader_tb.cpp plays the PC on the uart: ping, bad crc, baud change,
 # several records, then 'G' to tests/boot/loader_target.S, which checks what was loaded.
 #
@@ -17,14 +17,14 @@ build() {   # build <source> <name> <link address>
     ${PREFIX}ld -m elf32lriscv -Ttext=$3 -e main -o $B/$2.elf $B/$2.o
     ${PREFIX}objcopy -O binary -j .text $B/$2.elf $B/$2.bin
 }
-build fpga/uart_loader.s         uart_loader   0xBFC00000
+build fpga/programs/uart_loader.s         uart_loader   0xBFC00000
 build tests/boot/loader_target.S loader_target 0x80400000
-dtc -I dts -O dtb -o $B/board.dtb tests/boot/board.dts
+dtc -I dts -O dtb -o $B/board.dtb linux/dts/board.dts
 
 rom_size=$(wc -c < $B/uart_loader.bin)
 echo "uart loader: $rom_size bytes (the boot rom holds 512)"
 [[ $rom_size -le 512 ]] || { echo "loader too big"; exit 1; }
-od -An -tx1 -v $B/uart_loader.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
+od -An -tx1 -v $B/uart_loader.bin | tr -s ' ' '\n' | sed '/^$/d' > program.hex; : > data.hex
 
 # same file list as tests/run_top_tb.sh
 R=rtl

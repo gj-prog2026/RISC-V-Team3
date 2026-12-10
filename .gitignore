@@ -12,3 +12,10 @@ fpga/incremental_db/
 fpga/output_files/
 fpga/images/
 fpga/logs/
+fpga/*/work/
+program.hex
+data.hex
+tb/test_out/
+fpga/*/*_output.txt
+linux/*/work/
+linux/*/*_output.txt

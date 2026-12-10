@@ -1,0 +1,77 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/fma/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/fma/obj_dir'
+[==========] Running 33 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 33 tests from TestRounder
+[ RUN      ] TestRounder.ExactOne
+[       OK ] TestRounder.ExactOne (0 ms)
+[ RUN      ] TestRounder.RNE_TieEvenKeeps
+[       OK ] TestRounder.RNE_TieEvenKeeps (0 ms)
+[ RUN      ] TestRounder.RNE_TieOddRoundsUp
+[       OK ] TestRounder.RNE_TieOddRoundsUp (0 ms)
+[ RUN      ] TestRounder.RNE_MoreThanHalf
+[       OK ] TestRounder.RNE_MoreThanHalf (0 ms)
+[ RUN      ] TestRounder.RNE_LessThanHalf
+[       OK ] TestRounder.RNE_LessThanHalf (0 ms)
+[ RUN      ] TestRounder.RNE_NegativeMoreThanHalf
+[       OK ] TestRounder.RNE_NegativeMoreThanHalf (0 ms)
+[ RUN      ] TestRounder.RTZ_MoreThanHalfTruncates
+[       OK ] TestRounder.RTZ_MoreThanHalfTruncates (0 ms)
+[ RUN      ] TestRounder.RTZ_NegativeTruncates
+[       OK ] TestRounder.RTZ_NegativeTruncates (0 ms)
+[ RUN      ] TestRounder.RDN_PositiveKeeps
+[       OK ] TestRounder.RDN_PositiveKeeps (0 ms)
+[ RUN      ] TestRounder.RDN_NegativeRoundsAway
+[       OK ] TestRounder.RDN_NegativeRoundsAway (0 ms)
+[ RUN      ] TestRounder.RUP_PositiveRoundsUp
+[       OK ] TestRounder.RUP_PositiveRoundsUp (0 ms)
+[ RUN      ] TestRounder.RUP_NegativeKeeps
+[       OK ] TestRounder.RUP_NegativeKeeps (0 ms)
+[ RUN      ] TestRounder.RMM_TieRoundsAway
+[       OK ] TestRounder.RMM_TieRoundsAway (0 ms)
+[ RUN      ] TestRounder.RMM_LessThanHalfKeeps
+[       OK ] TestRounder.RMM_LessThanHalfKeeps (0 ms)
+[ RUN      ] TestRounder.CarryToNextPower
+[       OK ] TestRounder.CarryToNextPower (0 ms)
+[ RUN      ] TestRounder.LargestFiniteExactStays
+[       OK ] TestRounder.LargestFiniteExactStays (0 ms)
+[ RUN      ] TestRounder.RNE_OverflowByCarry
+[       OK ] TestRounder.RNE_OverflowByCarry (0 ms)
+[ RUN      ] TestRounder.RNE_OverflowNegative
+[       OK ] TestRounder.RNE_OverflowNegative (0 ms)
+[ RUN      ] TestRounder.RTZ_OverflowGivesMax
+[       OK ] TestRounder.RTZ_OverflowGivesMax (0 ms)
+[ RUN      ] TestRounder.RTZ_OverflowNegativeGivesMax
+[       OK ] TestRounder.RTZ_OverflowNegativeGivesMax (0 ms)
+[ RUN      ] TestRounder.RDN_OverflowPositiveGivesMax
+[       OK ] TestRounder.RDN_OverflowPositiveGivesMax (0 ms)
+[ RUN      ] TestRounder.RDN_OverflowNegativeGivesInf
+[       OK ] TestRounder.RDN_OverflowNegativeGivesInf (0 ms)
+[ RUN      ] TestRounder.RUP_OverflowPositiveGivesInf
+[       OK ] TestRounder.RUP_OverflowPositiveGivesInf (0 ms)
+[ RUN      ] TestRounder.RUP_OverflowNegativeGivesMax
+[       OK ] TestRounder.RUP_OverflowNegativeGivesMax (0 ms)
+[ RUN      ] TestRounder.RMM_OverflowGivesInf
+[       OK ] TestRounder.RMM_OverflowGivesInf (0 ms)
+[ RUN      ] TestRounder.ZeroRNEIsPositive
+[       OK ] TestRounder.ZeroRNEIsPositive (0 ms)
+[ RUN      ] TestRounder.ZeroRDNIsNegative
+[       OK ] TestRounder.ZeroRDNIsNegative (0 ms)
+[ RUN      ] TestRounder.SubnormalExact
+[       OK ] TestRounder.SubnormalExact (0 ms)
+[ RUN      ] TestRounder.SubnormalInexactUnderflows
+[       OK ] TestRounder.SubnormalInexactUnderflows (0 ms)
+[ RUN      ] TestRounder.SubnormalRoundsToSmallestNormal
+[       OK ] TestRounder.SubnormalRoundsToSmallestNormal (0 ms)
+[ RUN      ] TestRounder.NegativeSubnormalRDN
+[       OK ] TestRounder.NegativeSubnormalRDN (0 ms)
+[ RUN      ] TestRounder.TinyAfterRoundingStillUF
+[       OK ] TestRounder.TinyAfterRoundingStillUF (0 ms)
+[ RUN      ] TestRounder.CarryToNormalNotTiny
+[       OK ] TestRounder.CarryToNormalNotTiny (0 ms)
+[----------] 33 tests from TestRounder (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 33 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 33 tests.

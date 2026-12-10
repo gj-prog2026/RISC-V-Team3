@@ -28,7 +28,7 @@ UART clock-frequency in the device tree).
 ## UART boot loader
 
     ./build.sh uart_loader.s --program
-    python uart_load.py COM5 --sbi fw_jump.bin --kernel Image --dtb ../tests/boot/board.dts --console
+    python fpga/tools/uart_load.py COM5 --sbi linux/images/fw_jump.bin --kernel linux/images/Image --dtb linux/images/board.dtb --console
 
 uart_loader.s (boot rom) takes CRC-checked records over the UART and writes them to SDRAM,
 answering K / N for each, then jumps to 0x80000000 with a0 = hartid, a1 = 0x83F00000 (the DTB).
@@ -59,15 +59,15 @@ Simulation: tests/boot/run_uart_loader_tb.sh.
 The transfer works (every record is CRC-checked), OpenSBI boots and Linux starts, then stops after
 `riscv: providing IPIs using SBI IPI extension`, about 100 lines into the kernel log.
 
-The same OpenSBI and kernel reach `buildroot login:` in QEMU and in the Verilator sim (fpga/linux),
-but neither uses the board device tree: the sim uses fpga/linux/board_sim.dts (no PLIC, no UART
-interrupt) and QEMU uses its own. tests/boot/board.dts (PLIC at 0x0C000000, UART on PLIC irq 1)
+The same OpenSBI and kernel reach `buildroot login:` in QEMU and in the Verilator sim (linux/sim),
+but neither uses the board device tree: the sim uses linux/sim/board_sim.dts (no PLIC, no UART
+interrupt) and QEMU uses its own. linux/dts/board.dts (PLIC at 0x0C000000, UART on PLIC irq 1)
 has only ever run on the board.
 
 Next test: same bitstream and images, only the device tree swapped for the old one without the PLIC:
 
-    git show 97b9a8c:fpga/linux/board.dts > board_noplic.dts
-    python uart_load.py COM5 --sbi fw_jump.bin --kernel Image --dtb board_noplic.dts --console
+    (board_noplic.dts is committed in linux/dts/)
+    python uart_load.py COM5 --sbi fw_jump.bin --kernel Image --dtb linux/dts/board_noplic.dts --console
 
 - Gets past the IPI line: look at the PLIC / UART interrupt path (S-mode access through the MMU).
 - Same hang: look at the CPU/cache-to-SDRAM path.

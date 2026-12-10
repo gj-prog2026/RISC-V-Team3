@@ -1,0 +1,43 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/divsqrt/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/divsqrt/obj_dir'
+[==========] Running 16 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 16 tests from DivSqrtTopTest
+[ RUN      ] DivSqrtTopTest.LatencyNormal
+[       OK ] DivSqrtTopTest.LatencyNormal (0 ms)
+[ RUN      ] DivSqrtTopTest.LatencySpecialIsOneCycle
+[       OK ] DivSqrtTopTest.LatencySpecialIsOneCycle (0 ms)
+[ RUN      ] DivSqrtTopTest.BusyAndNotReadyWhileWorking
+[       OK ] DivSqrtTopTest.BusyAndNotReadyWhileWorking (0 ms)
+[ RUN      ] DivSqrtTopTest.HoldsResultUntilOutReady
+[       OK ] DivSqrtTopTest.HoldsResultUntilOutReady (0 ms)
+[ RUN      ] DivSqrtTopTest.FlushDuringIter
+[       OK ] DivSqrtTopTest.FlushDuringIter (0 ms)
+[ RUN      ] DivSqrtTopTest.DivBasic
+[       OK ] DivSqrtTopTest.DivBasic (0 ms)
+[ RUN      ] DivSqrtTopTest.DivSpecials
+[       OK ] DivSqrtTopTest.DivSpecials (0 ms)
+[ RUN      ] DivSqrtTopTest.DivOverflowAllModes
+[       OK ] DivSqrtTopTest.DivOverflowAllModes (0 ms)
+[ RUN      ] DivSqrtTopTest.DivSubnormalResults
+[       OK ] DivSqrtTopTest.DivSubnormalResults (0 ms)
+[ RUN      ] DivSqrtTopTest.DivSubnormalInputs
+[       OK ] DivSqrtTopTest.DivSubnormalInputs (0 ms)
+[ RUN      ] DivSqrtTopTest.SqrtBasic
+[       OK ] DivSqrtTopTest.SqrtBasic (0 ms)
+[ RUN      ] DivSqrtTopTest.SqrtSpecials
+[       OK ] DivSqrtTopTest.SqrtSpecials (0 ms)
+[ RUN      ] DivSqrtTopTest.SqrtSubnormalInputs
+[       OK ] DivSqrtTopTest.SqrtSubnormalInputs (0 ms)
+[ RUN      ] DivSqrtTopTest.DivRandom
+[       OK ] DivSqrtTopTest.DivRandom (64 ms)
+[ RUN      ] DivSqrtTopTest.DivRandomNearOne
+[       OK ] DivSqrtTopTest.DivRandomNearOne (46 ms)
+[ RUN      ] DivSqrtTopTest.SqrtRandom
+[       OK ] DivSqrtTopTest.SqrtRandom (45 ms)
+[----------] 16 tests from DivSqrtTopTest (156 ms total)
+
+[----------] Global test environment tear-down
+[==========] 16 tests from 1 test suite ran. (156 ms total)
+[  PASSED  ] 16 tests.

@@ -1,9 +1,9 @@
-#include "Vlzc.h"
+#include "Vfpu_lzc.h"
 #include "gtest/gtest.h"
 #include "verilated.h"
 #include <random>
 
-Vlzc* top;
+Vfpu_lzc* top;
 
 // NOTE: ports assumed: result[75:0] -> lead_zero[6:0]
 
@@ -88,7 +88,7 @@ TEST_F(TestLzc, RandomAgainstModel) {
 }
 
 int main(int argc, char **argv) {
-    top = new Vlzc;
+    top = new Vfpu_lzc;
     testing::InitGoogleTest(&argc, argv);
     int res = RUN_ALL_TESTS();
     top->final();

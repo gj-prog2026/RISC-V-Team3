@@ -11,7 +11,7 @@
 #   sudo apt install binutils-riscv64-unknown-elf
 # For a different toolchain prefix:  RISCV_PREFIX=riscv32-unknown-elf- ./tests/run_top_tb.sh
 
-cd "$(dirname "$(realpath "$0")")/.."      # repo root (instr_mem loads tests/test_instr_bytes.mem from here)
+cd "$(dirname "$(realpath "$0")")/.."      # repo root (instr_mem loads program.hex, the memories load data.hex, from here)
 
 # program name : expected a0 in hex [: max cycles, default 100000]
 PROGRAMS=(
@@ -34,6 +34,7 @@ PROGRAMS=(
     "priv_trap:600D"
     "priv_irq:600D:200000"
     "mmu:600D"
+    "pmp:600D"
 )
 
 PREFIX=${RISCV_PREFIX:-riscv64-unknown-elf-}
@@ -81,7 +82,7 @@ for dc in "${VERSIONS[@]}"; do
     # 1. build the CPU for this version
     obj=obj_dir/top_cache$dc
     rm -rf $obj && mkdir -p $obj
-    if ! verilator -Wall -Wno-fatal --trace --cc $SRCS --top-module top -GDATA_CACHE=$dc \
+    if ! verilator +define+FLASH_PRELOAD -Wall -Wno-fatal --trace --cc $SRCS --top-module top -GDATA_CACHE=$dc \
             --exe "$PWD/tests/tb/top_tb.cpp" --Mdir $obj \
             -CFLAGS "-std=c++17" -LDFLAGS "-lgtest -lpthread" \
             --build -j 4 > tests/build/verilator_cache$dc.log 2>&1; then
@@ -100,7 +101,7 @@ for dc in "${VERSIONS[@]}"; do
         ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
         ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || {
             echo "${RED}$name: assembly failed${RESET}"; ((total_fail++)); continue; }
-        od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
+        od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > program.hex; : > data.hex
 
         # 3. run it from the repo root, then move its waveforms into tests/waves/
         log=tests/build/${name}_cache$dc.log

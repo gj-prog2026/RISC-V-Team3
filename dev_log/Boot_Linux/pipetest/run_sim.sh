@@ -75,12 +75,13 @@ with open('work/mem.hex', 'w') as f:
         wr(f, 0x00400000, img + '/Image')              # kernel + BusyBox initramfs
     wr(f, 0x03F00000, 'board_sim.dtb')                 # device tree (run within 64MB)
 PY
-cp rom.mem $W/tests/test_instr_bytes.mem               # boot ROM (stub.S)
+cp rom.mem $W/program.hex                              # boot ROM (stub.S)
+: > $W/data.hex                                        # empty: the memories load data.hex, Linux images come from +flash
 
 echo "== 4. building with verilator (a few minutes)"
 cd $W
 eval "$(awk '/^R=rtl$/{p=1} p{print} p&&/"$/{exit}' tests/run_top_tb.sh)"
-verilator --trace -Wno-fatal -Wno-lint -Wno-style --cc $SRCS rtl/Memory/sdram_ctrl.sv tb/sdram_model.sv tb/top_sdram.sv --top-module top_sdram --prefix Vtop \
+verilator +define+FLASH_PRELOAD +define+FLASH_PRELOAD --trace -Wno-fatal -Wno-lint -Wno-style --cc $SRCS rtl/Memory/sdram_ctrl.sv tb/sdram_model.sv tb/top_sdram.sv --top-module top_sdram --prefix Vtop \
     --exe "$PWD/../sim_tb.cpp" --Mdir obj_dir -CFLAGS "-std=c++17 -O1" \
     --build -j "$(nproc)" > verilator.log 2>&1 \
     || { echo "build failed, see $(pwd)/verilator.log"; tail -20 verilator.log; exit 1; }

@@ -1,8 +1,8 @@
-#include "Vrounder.h"
+#include "Vfpu_rounder.h"
 #include "gtest/gtest.h"
 #include "verilated.h"
 
-Vrounder* top;
+Vfpu_rounder* top;
 
 // rnd_mode encodings (match rnd_mode_e in fpu_pkg.sv)
 constexpr uint8_t RNE = 0b000;
@@ -241,7 +241,7 @@ TEST_F(TestRounder, CarryToNormalNotTiny) {       // would carry even with 24 bi
 }
 
 int main(int argc, char **argv) {
-    top = new Vrounder;
+    top = new Vfpu_rounder;
     testing::InitGoogleTest(&argc, argv);
     int res = RUN_ALL_TESTS();
     top->final();

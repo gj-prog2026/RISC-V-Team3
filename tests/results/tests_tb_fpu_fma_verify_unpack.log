@@ -1,0 +1,45 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/fma/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/fma/obj_dir'
+[==========] Running 17 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 17 tests from TestUnpack
+[ RUN      ] TestUnpack.PosZero
+[       OK ] TestUnpack.PosZero (0 ms)
+[ RUN      ] TestUnpack.NegZero
+[       OK ] TestUnpack.NegZero (0 ms)
+[ RUN      ] TestUnpack.One
+[       OK ] TestUnpack.One (0 ms)
+[ RUN      ] TestUnpack.OnePointFive
+[       OK ] TestUnpack.OnePointFive (0 ms)
+[ RUN      ] TestUnpack.NegTwo
+[       OK ] TestUnpack.NegTwo (0 ms)
+[ RUN      ] TestUnpack.SmallestNormal
+[       OK ] TestUnpack.SmallestNormal (0 ms)
+[ RUN      ] TestUnpack.LargestFinite
+[       OK ] TestUnpack.LargestFinite (0 ms)
+[ RUN      ] TestUnpack.SmallestSubnormal
+[       OK ] TestUnpack.SmallestSubnormal (0 ms)
+[ RUN      ] TestUnpack.LargestSubnormal
+[       OK ] TestUnpack.LargestSubnormal (0 ms)
+[ RUN      ] TestUnpack.NegSubnormal
+[       OK ] TestUnpack.NegSubnormal (0 ms)
+[ RUN      ] TestUnpack.MidSubnormal
+[       OK ] TestUnpack.MidSubnormal (0 ms)
+[ RUN      ] TestUnpack.PosInf
+[       OK ] TestUnpack.PosInf (0 ms)
+[ RUN      ] TestUnpack.NegInf
+[       OK ] TestUnpack.NegInf (0 ms)
+[ RUN      ] TestUnpack.CanonicalQNaN
+[       OK ] TestUnpack.CanonicalQNaN (0 ms)
+[ RUN      ] TestUnpack.NegQNaNWithPayload
+[       OK ] TestUnpack.NegQNaNWithPayload (0 ms)
+[ RUN      ] TestUnpack.SNaNSmallestPayload
+[       OK ] TestUnpack.SNaNSmallestPayload (0 ms)
+[ RUN      ] TestUnpack.SNaNAllButBit22
+[       OK ] TestUnpack.SNaNAllButBit22 (0 ms)
+[----------] 17 tests from TestUnpack (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 17 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 17 tests.

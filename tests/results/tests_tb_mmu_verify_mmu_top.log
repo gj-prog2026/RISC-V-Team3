@@ -1,0 +1,54 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/mmu/obj_dir'
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow     -std=c++17  -std=gnu++17 -Os -c -o mmu_top_tb.o ../mmu_top_tb.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow     -std=c++17  -std=gnu++17 -Os -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+/usr/bin/perl /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vmmu_top.cpp Vmmu_top___024root__DepSet_hda515f4b__0.cpp Vmmu_top__ConstPool_0.cpp Vmmu_top___024root__Slow.cpp Vmmu_top___024root__DepSet_hda515f4b__0__Slow.cpp Vmmu_top__Syms.cpp > Vmmu_top__ALL.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow     -std=c++17  -std=gnu++17 -Os -c -o Vmmu_top__ALL.o Vmmu_top__ALL.cpp
+echo "" > Vmmu_top__ALL.verilator_deplist.tmp
+Archive ar -rcs Vmmu_top__ALL.a Vmmu_top__ALL.o
+g++    mmu_top_tb.o verilated.o Vmmu_top__ALL.a   -lgtest -lpthread    -o Vmmu_top
+rm Vmmu_top__ALL.verilator_deplist.tmp
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/mmu/obj_dir'
+[==========] Running 18 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 18 tests from MmuTopTest
+[ RUN      ] MmuTopTest.BareModeBypass
+[       OK ] MmuTopTest.BareModeBypass (0 ms)
+[ RUN      ] MmuTopTest.MModeBypass
+[       OK ] MmuTopTest.MModeBypass (0 ms)
+[ RUN      ] MmuTopTest.LoadWalksThenHits
+[       OK ] MmuTopTest.LoadWalksThenHits (0 ms)
+[ RUN      ] MmuTopTest.MegapageLoad
+[       OK ] MmuTopTest.MegapageLoad (0 ms)
+[ RUN      ] MmuTopTest.FetchFromExecutablePage
+[       OK ] MmuTopTest.FetchFromExecutablePage (0 ms)
+[ RUN      ] MmuTopTest.FetchFromNonExecutablePageFaults12
+[       OK ] MmuTopTest.FetchFromNonExecutablePageFaults12 (0 ms)
+[ RUN      ] MmuTopTest.StoreToReadOnlyFaults15
+[       OK ] MmuTopTest.StoreToReadOnlyFaults15 (0 ms)
+[ RUN      ] MmuTopTest.SupervisorUserPageNeedsSum
+[       OK ] MmuTopTest.SupervisorUserPageNeedsSum (0 ms)
+[ RUN      ] MmuTopTest.UserModeKernelPageFaults
+[       OK ] MmuTopTest.UserModeKernelPageFaults (0 ms)
+[ RUN      ] MmuTopTest.AccessedBitClearFaultsSvade
+[       OK ] MmuTopTest.AccessedBitClearFaultsSvade (0 ms)
+[ RUN      ] MmuTopTest.InvalidPteLoadAndStoreCauses
+[       OK ] MmuTopTest.InvalidPteLoadAndStoreCauses (0 ms)
+[ RUN      ] MmuTopTest.MisalignedMegapageFaults
+[       OK ] MmuTopTest.MisalignedMegapageFaults (0 ms)
+[ RUN      ] MmuTopTest.PhysicalAddressAbove32BitsAccessFault5
+[       OK ] MmuTopTest.PhysicalAddressAbove32BitsAccessFault5 (0 ms)
+[ RUN      ] MmuTopTest.WalkReadErrorAccessFaults
+[       OK ] MmuTopTest.WalkReadErrorAccessFaults (0 ms)
+[ RUN      ] MmuTopTest.MprvTranslatesDataNotFetch
+[       OK ] MmuTopTest.MprvTranslatesDataNotFetch (0 ms)
+[ RUN      ] MmuTopTest.SfenceClearsTlbKillDoesNot
+[       OK ] MmuTopTest.SfenceClearsTlbKillDoesNot (0 ms)
+[ RUN      ] MmuTopTest.KillMidWalkThenRetrySucceeds
+[       OK ] MmuTopTest.KillMidWalkThenRetrySucceeds (0 ms)
+[ RUN      ] MmuTopTest.DataMissWalkedBeforeFetchMiss
+[       OK ] MmuTopTest.DataMissWalkedBeforeFetchMiss (0 ms)
+[----------] 18 tests from MmuTopTest (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 18 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 18 tests.

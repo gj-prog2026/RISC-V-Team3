@@ -1,0 +1,83 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/fma/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/fma/obj_dir'
+[==========] Running 36 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 36 tests from TestFMA
+[ RUN      ] TestFMA.Fmadd
+[       OK ] TestFMA.Fmadd (0 ms)
+[ RUN      ] TestFMA.Fmsub
+[       OK ] TestFMA.Fmsub (0 ms)
+[ RUN      ] TestFMA.Fnmsub
+[       OK ] TestFMA.Fnmsub (0 ms)
+[ RUN      ] TestFMA.Fnmadd
+[       OK ] TestFMA.Fnmadd (0 ms)
+[ RUN      ] TestFMA.Fadd
+[       OK ] TestFMA.Fadd (0 ms)
+[ RUN      ] TestFMA.Fsub
+[       OK ] TestFMA.Fsub (0 ms)
+[ RUN      ] TestFMA.Fmul
+[       OK ] TestFMA.Fmul (0 ms)
+[ RUN      ] TestFMA.FaddZeroPlusSeven
+[       OK ] TestFMA.FaddZeroPlusSeven (0 ms)
+[ RUN      ] TestFMA.ExactCancelRNE
+[       OK ] TestFMA.ExactCancelRNE (0 ms)
+[ RUN      ] TestFMA.ExactCancelRDN
+[       OK ] TestFMA.ExactCancelRDN (0 ms)
+[ RUN      ] TestFMA.FmulPosZeroRDN
+[       OK ] TestFMA.FmulPosZeroRDN (0 ms)
+[ RUN      ] TestFMA.FmulNegZero
+[       OK ] TestFMA.FmulNegZero (0 ms)
+[ RUN      ] TestFMA.InfTimesZeroIsInvalid
+[       OK ] TestFMA.InfTimesZeroIsInvalid (0 ms)
+[ RUN      ] TestFMA.InfTimesZeroPlusQNaN
+[       OK ] TestFMA.InfTimesZeroPlusQNaN (0 ms)
+[ RUN      ] TestFMA.InfMinusInfIsInvalid
+[       OK ] TestFMA.InfMinusInfIsInvalid (0 ms)
+[ RUN      ] TestFMA.QNaNInputQuiet
+[       OK ] TestFMA.QNaNInputQuiet (0 ms)
+[ RUN      ] TestFMA.SNaNInputInvalid
+[       OK ] TestFMA.SNaNInputInvalid (0 ms)
+[ RUN      ] TestFMA.InfProduct
+[       OK ] TestFMA.InfProduct (0 ms)
+[ RUN      ] TestFMA.InfAddend
+[       OK ] TestFMA.InfAddend (0 ms)
+[ RUN      ] TestFMA.OverflowRNE
+[       OK ] TestFMA.OverflowRNE (0 ms)
+[ RUN      ] TestFMA.OverflowRTZ
+[       OK ] TestFMA.OverflowRTZ (0 ms)
+[ RUN      ] TestFMA.SubnormalResult
+[       OK ] TestFMA.SubnormalResult (0 ms)
+[ RUN      ] TestFMA.SubnormalInexact
+[       OK ] TestFMA.SubnormalInexact (0 ms)
+[ RUN      ] TestFMA.SubnormalInputs
+[       OK ] TestFMA.SubnormalInputs (0 ms)
+[ RUN      ] TestFMA.RMM_TieAway
+[       OK ] TestFMA.RMM_TieAway (0 ms)
+[ RUN      ] TestFMA.RNE_TieEven
+[       OK ] TestFMA.RNE_TieEven (0 ms)
+[ RUN      ] TestFMA.HeavyCancellation
+[       OK ] TestFMA.HeavyCancellation (0 ms)
+[ RUN      ] TestFMA.CMuchBigger
+[       OK ] TestFMA.CMuchBigger (0 ms)
+[ RUN      ] TestFMA.CMuchSmaller
+[       OK ] TestFMA.CMuchSmaller (0 ms)
+[ RUN      ] TestFMA.CTinyRUP
+[       OK ] TestFMA.CTinyRUP (0 ms)
+[ RUN      ] TestFMA.RandomAgainstHost
+[       OK ] TestFMA.RandomAgainstHost (26 ms)
+[ RUN      ] TestFMA.BackToBack
+[       OK ] TestFMA.BackToBack (0 ms)
+[ RUN      ] TestFMA.StallHoldsResults
+[       OK ] TestFMA.StallHoldsResults (0 ms)
+[ RUN      ] TestFMA.FlushInFlight
+[       OK ] TestFMA.FlushInFlight (0 ms)
+[ RUN      ] TestFMA.FlushSameCycle
+[       OK ] TestFMA.FlushSameCycle (0 ms)
+[ RUN      ] TestFMA.FlushStalledResult
+[       OK ] TestFMA.FlushStalledResult (0 ms)
+[----------] 36 tests from TestFMA (26 ms total)
+
+[----------] Global test environment tear-down
+[==========] 36 tests from 1 test suite ran. (26 ms total)
+[  PASSED  ] 36 tests.

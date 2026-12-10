@@ -1,9 +1,9 @@
 #!/bin/bash
 set -e
-export SDKROOT=$(xcrun --show-sdk-path)
+cd "$(dirname "$(realpath "$0")")/../.."      # repo root
+[[ "$(uname)" == Darwin ]] && export SDKROOT=$(xcrun --show-sdk-path)
 rm -rf obj_dir
-verilator -Wall -Wno-UNUSEDSIGNAL --cc --trace --exe --build -j 0 \
-    -MAKEFLAGS "CXX=/usr/bin/clang++ LINK=/usr/bin/clang++" \
+verilator -Wall -Wno-UNUSED --cc --trace --exe --build -j "$(nproc)" \
     rtl/extensiona/lrsc.sv tests/extensiona/lrsc_tb.cpp \
     --top-module lrsc -o Vlrsc
 ./obj_dir/Vlrsc

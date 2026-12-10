@@ -1,0 +1,6 @@
+same-cycle order: DIP (expect DIP)
+I first, D one cycle later: ID (expect ID)
+I-cache waited 151 cycles while D-cache did back-to-back accesses (fixed priority)
+random: D 4151, I 1816, P 33 requests
+SDRAM rule errors: 0, refreshes: 119
+ARBITER TB: ALL PASSED

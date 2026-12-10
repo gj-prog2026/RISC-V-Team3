@@ -18,7 +18,7 @@ for entry in core_selfcheck:600D addi_bne:FE li_add:3E8 lbu_sub:12C jal_ret:35 f
     { cat tests/asm/$name.s; echo; } | ${PREFIX}as -march=rv32imaf_zicsr_zifencei -mabi=ilp32 -o $b.o &&
     ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
     ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin
-    od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
+    od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > program.hex; : > data.hex
     log=tests/build/${name}_sdram.log
     if ./$obj/Vtop "$expected" 200000 > $log 2>&1 && ! grep -q "SDRAM ERROR" $log; then
         echo "$name PASS ($(sed -n 's/.*after \([0-9]*\).*/\1/p' $log | head -1) cycles)"; ((pass++))

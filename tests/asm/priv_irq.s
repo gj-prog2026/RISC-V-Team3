@@ -16,6 +16,13 @@ main:
     li      t0, 0x88                # MTIE | MSIE
     csrw    mie, t0
 
+    # PMP entry 0: whole address space, RWX for S/U (same as OpenSBI)
+    # allow S/U-modes to read/write/execute anywhere (since PMP by default blocks it)
+    li      t0, -1
+    csrw    pmpaddr0, t0
+    li      t0, 0x1F       # A = NAPOT, X W R = 111
+    csrw    pmpcfg0, t0
+
     # 1: timer interrupts while summing 1..100 through memory: the sum must still be right
     li      s8, 120                 # gap between timer interrupts
     jal     ra, settimer

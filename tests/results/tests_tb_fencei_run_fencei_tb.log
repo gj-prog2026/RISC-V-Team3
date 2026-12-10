@@ -1,0 +1,14 @@
+decode fence.i
+  -> PASS
+decode others are not fence.i
+  -> PASS
+no fence.i, no stall
+  -> PASS
+waits for i-cache, redirects
+  -> PASS
+waits for older store too
+  -> PASS
+back to back fence.i
+  -> PASS
+
+6 passed, 0 failed -> PASS

@@ -1,0 +1,11 @@
+linux/dts/board.dts:25.45-29.15: Warning (interrupt_provider): /cpus/cpu@0/interrupt-controller: Missing #address-cells in interrupt provider
+uart loader: 472 bytes (the boot rom holds 512)
+Loading rom.
+  banner and ping ok
+  bad crc refused
+  divisor 2: 390625 baud
+  data      3001 B at 0x80000000:  1005708 cycles, 37300 B/s at 12.5 MHz
+  params       8 B at 0x80300000:     7210 cycles, 13870 B/s at 12.5 MHz
+  dtb       1675 B at 0x83F00000:   558248 cycles, 37506 B/s at 12.5 MHz
+  target     136 B at 0x80400000:    49522 cycles, 34328 B/s at 12.5 MHz
+PASS: a0 = 0x600D after 1694379 cycles

@@ -1,10 +1,10 @@
-#include "Vunpack.h"
+#include "Vfpu_unpack.h"
 #include "gtest/gtest.h"
 #include "verilated.h"
 
-Vunpack* top;
+Vfpu_unpack* top;
 
-// shift the number of bits to match the class_bits value (a 5-bit bus)
+// shift the number of bits to match the class_bits value (the first 5 fields of fp_class_t)
 constexpr uint8_t CLS_ZERO = 1u << 4;
 constexpr uint8_t CLS_INF  = 1u << 3;
 constexpr uint8_t CLS_NAN  = 1u << 2;
@@ -27,7 +27,7 @@ public:
         EXPECT_EQ(top->sign, sign);
         EXPECT_EQ(exp(), exp_expected);
         EXPECT_EQ(top->mant, mant);
-        EXPECT_EQ(top->class_bits, cls);
+        EXPECT_EQ(top->class_bits >> 2, cls);   // first 5 fields only: is_subnormal and is_normal (bits 1:0) were added later
     }
 };
 
@@ -124,7 +124,7 @@ TEST_F(TestUnpack, SNaNAllButBit22) {
 }
 
 int main(int argc, char **argv) {
-    top = new Vunpack;
+    top = new Vfpu_unpack;
     testing::InitGoogleTest(&argc, argv);
     int res = RUN_ALL_TESTS();
     top->final();

@@ -1,0 +1,26 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tb/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tb/obj_dir'
+[==========] Running 5 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 5 tests from CpuTestbench
+[ RUN      ] CpuTestbench.TestAddiBne
+Loading rom.
+[       OK ] CpuTestbench.TestAddiBne (144 ms)
+[ RUN      ] CpuTestbench.TestLiAdd
+Loading rom.
+[       OK ] CpuTestbench.TestLiAdd (163 ms)
+[ RUN      ] CpuTestbench.TestLbuSb
+Loading rom.
+[       OK ] CpuTestbench.TestLbuSb (161 ms)
+[ RUN      ] CpuTestbench.TestJalRet
+Loading rom.
+[       OK ] CpuTestbench.TestJalRet (118 ms)
+[ RUN      ] CpuTestbench.TestPdf
+Loading rom.
+[       OK ] CpuTestbench.TestPdf (5733 ms)
+[----------] 5 tests from CpuTestbench (6322 ms total)
+
+[----------] Global test environment tear-down
+[==========] 5 tests from 1 test suite ran. (6322 ms total)
+[  PASSED  ] 5 tests.

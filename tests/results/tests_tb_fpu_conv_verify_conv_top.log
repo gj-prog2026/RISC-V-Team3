@@ -1,0 +1,39 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/conv/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tests/tb/fpu/conv/obj_dir'
+[==========] Running 14 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 14 tests from ConvTopTest
+[ RUN      ] ConvTopTest.IdleAfterReset
+[       OK ] ConvTopTest.IdleAfterReset (0 ms)
+[ RUN      ] ConvTopTest.LatencyIsTwoCycles
+[       OK ] ConvTopTest.LatencyIsTwoCycles (0 ms)
+[ RUN      ] ConvTopTest.TagPassesThrough
+[       OK ] ConvTopTest.TagPassesThrough (0 ms)
+[ RUN      ] ConvTopTest.InReadyLowWhenOutputStalled
+[       OK ] ConvTopTest.InReadyLowWhenOutputStalled (0 ms)
+[ RUN      ] ConvTopTest.FlushClearsInFlight
+[       OK ] ConvTopTest.FlushClearsInFlight (0 ms)
+[ RUN      ] ConvTopTest.I2F_KnownValues
+[       OK ] ConvTopTest.I2F_KnownValues (0 ms)
+[ RUN      ] ConvTopTest.I2F_DirectedAllModes
+[       OK ] ConvTopTest.I2F_DirectedAllModes (0 ms)
+[ RUN      ] ConvTopTest.I2F_PowersOfTwoAndNeighbours
+[       OK ] ConvTopTest.I2F_PowersOfTwoAndNeighbours (5 ms)
+[ RUN      ] ConvTopTest.I2F_Random
+[       OK ] ConvTopTest.I2F_Random (99 ms)
+[ RUN      ] ConvTopTest.F2I_KnownValues
+[       OK ] ConvTopTest.F2I_KnownValues (0 ms)
+[ RUN      ] ConvTopTest.F2I_ExponentSweep
+[       OK ] ConvTopTest.F2I_ExponentSweep (36 ms)
+[ RUN      ] ConvTopTest.F2I_IntegerBoundaries
+[       OK ] ConvTopTest.F2I_IntegerBoundaries (0 ms)
+[ RUN      ] ConvTopTest.F2I_Random
+[       OK ] ConvTopTest.F2I_Random (68 ms)
+[ RUN      ] ConvTopTest.MixedStreamWithRandomBackpressure
+[       OK ] ConvTopTest.MixedStreamWithRandomBackpressure (4 ms)
+[----------] 14 tests from ConvTopTest (215 ms total)
+
+[----------] Global test environment tear-down
+[==========] 14 tests from 1 test suite ran. (215 ms total)
+[  PASSED  ] 14 tests.
