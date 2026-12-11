@@ -1,6 +1,5 @@
 # CPU Core Development Log
 
-[← Back to project plan](../../project_plans/plan_19Nov.md)
 
 This log covers the core RV32I datapath: how we planned it, which modules exist, and the decisions and problems we ran into while putting it together. The goal for this stage (18 – 24 Nov) is a working core that runs RV32I instructions as a 5-stage pipeline (Fetch → Decode → Execute → Memory → Writeback). The hazard unit is added after the core works.
 
@@ -17,7 +16,7 @@ This log covers the core RV32I datapath: how we planned it, which modules exist,
 
 ## Stage 1: Planning the pipeline
 
-<a href="images/full_pipelined_processor_without_hazard_unit.JPG"><img src="images/full_pipelined_processor_without_hazard_unit.JPG" alt="Full pipelined processor without hazard unit" width="100%"></a>
+<a href="images/full_pipelined_processor_without_hazard_unit.JPG"><img src="../images/full_pipelined_processor_without_hazard_unit.JPG" alt="Full pipelined processor without hazard unit" width="100%"></a>
 
 *Click the diagram to open it at full size.*
 
@@ -29,7 +28,7 @@ The diagrams show a separate store unit, `data_mem` and load extend. These are r
 
 ### Fetch
 
-<a href="images/fetch_stage.JPG"><img src="images/fetch_stage.JPG" alt="Fetch stage" align="right" width="300"></a>
+<a href="images/fetch_stage.JPG"><img src="../images/fetch_stage.JPG" alt="Fetch stage" align="right" width="300"></a>
 
 - `pc_mux` chooses the next PC, selected by `PCSrc` (from branch logic in Execute):
 
@@ -48,7 +47,7 @@ The diagrams show a separate store unit, `data_mem` and load extend. These are r
 
 ### Decode
 
-<a href="images/decode_stage.JPG"><img src="images/decode_stage.JPG" alt="Decode stage" align="right" width="240"></a>
+<a href="images/decode_stage.JPG"><img src="../images/decode_stage.JPG" alt="Decode stage" align="right" width="240"></a>
 
 `Instr_D` is split into fields:
 
@@ -72,7 +71,7 @@ Control unit outputs: `RegWrite_D`, `ResultSrc_D`, `MemWrite_D`, `Jump_D`, `Bran
 
 ### Execute
 
-<a href="images/execute_stage.JPG"><img src="images/execute_stage.JPG" alt="Execute stage" align="right" width="280"></a>
+<a href="images/execute_stage.JPG"><img src="../images/execute_stage.JPG" alt="Execute stage" align="right" width="280"></a>
 
 - **Forwarding muxes** (highlighted in yellow, controlled by the hazard unit) sit in front of the ALU on both sides. Each picks between `RD_E` (`00`), `Result_W` (`01`) and `ALUResult_M` (`10`). These are **added later, together with the hazard unit**. Until then, `RD1_E` / `RD2_E` go straight to the `ALUSrcA` / `ALUSrcB` muxes.
 - **`ALUSrcA` mux**:
@@ -109,7 +108,7 @@ One subtractor handles every comparison, and the control unit doesn't need to kn
 
 ### Memory
 
-<a href="images/memory_stage.JPG"><img src="images/memory_stage.JPG" alt="Memory stage" align="right" width="300"></a>
+<a href="images/memory_stage.JPG"><img src="../images/memory_stage.JPG" alt="Memory stage" align="right" width="300"></a>
 
 The Memory stage is `cache_top` ([cache README](../../Cache_LSU/README.md)): the LSU, the data cache and main memory in one module. It replaces the store unit, `data_mem` and load extend in the diagram, so those three are not written as separate modules.
 
@@ -134,7 +133,7 @@ The Memory stage is `cache_top` ([cache README](../../Cache_LSU/README.md)): the
 
 ### Writeback
 
-<a href="images/writeback_stage.JPG"><img src="images/writeback_stage.JPG" alt="Writeback stage" align="right" width="260"></a>
+<a href="images/writeback_stage.JPG"><img src="../images/writeback_stage.JPG" alt="Writeback stage" align="right" width="260"></a>
 
 - There is **no load extend** in Writeback. `LoadData_W` is the LSU's `load_data` from Memory, carried through `M/W`, and is already aligned and extended for `lb` / `lh` / `lbu` / `lhu` / `lw`.
 - The **result mux** (2-bit `ResultSrc_W`) selects `Result_W`:
@@ -155,7 +154,7 @@ The Memory stage is `cache_top` ([cache README](../../Cache_LSU/README.md)): the
 ## Stage 2: Result mux design choice
 
 <p align="center">
-  <a href="images/result_mux_design_choice.JPG"><img src="images/result_mux_design_choice.JPG" alt="Result mux design choice" width="550"></a>
+  <a href="images/result_mux_design_choice.JPG"><img src="../images/result_mux_design_choice.JPG" alt="Result mux design choice" width="550"></a>
 </p>
 
 `lui` (`rd = imm << 12`) and `auipc` (`rd = PC + (imm << 12)`) can be done in two ways:
@@ -185,7 +184,7 @@ Each block was written as its own module first, so it could be tested before wir
 
 | Module | File | Stage | Status |
 |---|---|---|---|
-| PC mux | `rtl/PCmux.sv` | F | Written + tested ([details](../../CPUcoreREADME.md)) |
+| PC mux | `rtl/PCmux.sv` | F | Written + tested ([details](../pc_mux.md)) |
 | PC register + IFU | `rtl/Pc_counter.sv`, `rtl/ifu.sv` | F | Written, does not compile yet; doesn't match the diagram yet |
 | Instruction memory | `rtl/instr_mem.sv` | F | Written (512-byte, byte-addressed ROM) |
 | Control unit | `rtl/control_unit.sv` | D | Written + tested (`MemRead` still to add) |

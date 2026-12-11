@@ -1,8 +1,8 @@
 # Pipelined CPU
 
-[← Back to CPU core log](../README.md) · [Next: pipelined CPU with cache →](../pipelined_cpu_with_cache/pipelined_cpu_with_cache.md)
+[← Back to CPU core log](pipelined_cpu_design_stage.md) · [Next: pipelined CPU with cache →](../pipelined_cpu_with_cache/pipelined_cpu_with_cache.md)
 
-This log covers the 5-stage RV32I pipeline (Fetch → Decode → Execute → Memory → Writeback) with the hazard unit and **no cache**: the Memory stage is a plain data memory (`data_mem`) that never stalls. The planning, the standalone modules and the design choices behind them are in the [CPU core log](../README.md). This page is about putting them together into one working core and testing it.
+This log covers the 5-stage RV32I pipeline (Fetch → Decode → Execute → Memory → Writeback) with the hazard unit and **no cache**: the Memory stage is a plain data memory (`data_mem`) that never stalls. The planning, the standalone modules and the design choices behind them are in the [CPU core log](pipelined_cpu_design_stage.md). This page is about putting them together into one working core and testing it.
 
 `rtl/top.sv` builds this version when `DATA_CACHE = 0`. The default, `DATA_CACHE = 1`, is the [version with the cache](../pipelined_cpu_with_cache/pipelined_cpu_with_cache.md).
 
@@ -23,7 +23,7 @@ This log covers the 5-stage RV32I pipeline (Fetch → Decode → Execute → Mem
 
 <a href="../images/full_pipelined_processor_without_hazard_unit.JPG"><img src="../images/full_pipelined_processor_without_hazard_unit.JPG" alt="Full pipelined processor" width="100%"></a>
 
-*The planning diagram (from the [CPU core log](../README.md#stage-1-planning-the-pipeline)). The integrated version adds the forwarding muxes and the hazard unit. The store unit, `data_mem` and load extend in the diagram are one module, `data_mem.sv`, which uses the LSU to do the store unit's and load extend's jobs.*
+*The planning diagram (from the [CPU core log](pipelined_cpu_design_stage.md#stage-1-planning-the-pipeline)). The integrated version adds the forwarding muxes and the hazard unit. The store unit, `data_mem` and load extend in the diagram are one module, `data_mem.sv`, which uses the LSU to do the store unit's and load extend's jobs.*
 
 `top` has `clk`, `rst`, a `trigger` input and an `a0` output (register `x10`, for the testbench and Vbuddy).
 `trigger` is required by the official testbench and is meant to start the F1 sequence, but it isn't used inside the CPU yet, because `f1.s` starts automatically. Everything else is internal.
@@ -41,7 +41,7 @@ This log covers the 5-stage RV32I pipeline (Fetch → Decode → Execute → Mem
 | W | `resultmux` (`rmux`) | `rtl/resultmux.sv` |
 | — | `hazard_unit` (`hu`) | `rtl/hazard_unit.sv` |
 
-Signals in `top.sv` are declared in groups by stage (`//Fetch`, `//Decode`, …, `//Hazards`) and keep the `_F` / `_D` / `_E` / `_M` / `_W` suffix. Module ports don't have a suffix (see [Naming the ports](../README.md#naming-the-ports)).
+Signals in `top.sv` are declared in groups by stage (`//Fetch`, `//Decode`, …, `//Hazards`) and keep the `_F` / `_D` / `_E` / `_M` / `_W` suffix. Module ports don't have a suffix (see [Naming the ports](pipelined_cpu_design_stage.md#naming-the-ports)).
 
 ---
 
@@ -95,7 +95,7 @@ The RAM can be filled at the start of simulation with `+flash=<file>` on the com
 
 ### Writeback
 
-- `resultmux` has 3 inputs with a 2-bit `ResultSrc_W`: `ALUResult_W` (`00`), `ReadData_W` (`01`) and `PCPlus4_W` (`10`), as chosen in the [result mux design choice](../README.md#stage-2-result-mux-design-choice).
+- `resultmux` has 3 inputs with a 2-bit `ResultSrc_W`: `ALUResult_W` (`00`), `ReadData_W` (`01`) and `PCPlus4_W` (`10`), as chosen in the [result mux design choice](pipelined_cpu_design_stage.md#stage-2-result-mux-design-choice).
 - `Result_W` goes to the register file and back to the forwarding muxes.
 
 ---
@@ -113,7 +113,7 @@ All four registers have the same shape: `clk`, `rst`, `en` (0 = hold) and `clr` 
 
 Every `en` and `clr` comes from the hazard unit, so `top.sv` only connects them. With no cache, `CacheStall = 0`, so `Stall_E`, `Stall_M` and `Stall_W` are always `0` and only `Stall_D`, `Flush_D` and `Flush_E` matter in this version.
 
-`funct3` stops at `pipe_EM` because the LSU in Memory is the last thing that needs it. `PCTarget` and `ImmExt` stop at Execute (see [result mux design choice](../README.md#stage-2-result-mux-design-choice)).
+`funct3` stops at `pipe_EM` because the LSU in Memory is the last thing that needs it. `PCTarget` and `ImmExt` stop at Execute (see [result mux design choice](pipelined_cpu_design_stage.md#stage-2-result-mux-design-choice)).
 
 ---
 
@@ -238,7 +238,7 @@ Press `q` in the terminal to quit.
 
 1. **The instruction ROM is only 512 bytes** (128 instructions). `pdf.s` fits, but bigger programs will need a bigger `instr_mem`.
 2. **The testbench stops at the first cycle `a0` equals the expected value.** That is fine for programs that only set `a0` at the end (`core_selfcheck`), but a program that passes through the expected value on the way could pass early.
-3. **`fence`, `ecall` and `ebreak`** are still NOPs (see the [control unit](../README.md#control-unit)).
+3. **`fence`, `ecall` and `ebreak`** are still NOPs (see the [control unit](pipelined_cpu_design_stage.md#control-unit)).
 
 ---
 

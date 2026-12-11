@@ -21,7 +21,7 @@ The board answers `K` if the CRC is right and `N` if not, so the PC knows to res
 
 ## Stage 2: The loader
 
-`fpga/uart_loader.s` runs from the boot ROM, which is only 512 bytes and has no RAM or stack, so I kept it small and used registers instead of the stack.
+`fpga/programs/uart_loader.s` runs from the boot ROM, which is only 512 bytes and has no RAM or stack, so I kept it small and used registers instead of the stack.
 
 - **Safe writes.** Data goes into a buffer first and is copied to its address only after the CRC passes, so a bad record can't overwrite anything.
 - **No hanging.** If a byte doesn't arrive within about 0.3 s, it answers `N` and waits for the next record.
@@ -30,11 +30,11 @@ The board answers `K` if the CRC is right and `N` if not, so the PC knows to res
 
 ## Stage 3: The PC script
 
-`fpga/uart_load.py` sends OpenSBI to `0x80000000`, the kernel to `0x80400000` and the device tree to `0x83F00000`, then sends `G`. If a record gets `N` or no answer, it sends it again.
+`fpga/tools/uart_load.py` sends OpenSBI to `0x80000000`, the kernel to `0x80400000` and the device tree to `0x83F00000`, then sends `G`. If a record gets `N` or no answer, it sends it again.
 
 ```bash
 ./build.sh uart_loader.s --program
-python uart_load.py COM5 --sbi fw_jump.bin --kernel Image --dtb ../tests/boot/board.dts --console
+python fpga/tools/uart_load.py COM5 --sbi linux/images/fw_jump.bin --kernel linux/images/Image --dtb linux/images/board.dtb --console
 ```
 
 ## Stage 4: Testing

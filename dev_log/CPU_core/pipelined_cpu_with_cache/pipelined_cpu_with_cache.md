@@ -1,6 +1,6 @@
 # Pipelined CPU with Cache
 
-[← Previous: pipelined CPU](../pipelined_cpu/pipelined_cpu.md) · [Back to CPU core log](../README.md)
+[← Previous: pipelined CPU](../pipelined_cpu/pipelined_cpu.md) · [Back to CPU core log](../pipelined_cpu/pipelined_cpu_design_stage.md)
 
 This log covers adding the data cache to the [pipelined CPU](../pipelined_cpu/pipelined_cpu.md). Everything except the Memory stage is the same as in that version (stages, pipeline registers, hazard unit, design decisions), so this page only covers what the cache changes.
 
@@ -122,4 +122,4 @@ All pass. The extra cycles are cache stalls: `lbu_sub` has two stores and two lo
 
 ## Next stage
 
-Connect the FPU (`rtl/fpu/`) to this core: an FP register file, FP decode in the control unit, and scoreboard checks in the hazard unit (see the [FPU stage 1 log](../../FPU/stage1.md)). That work goes in `pipelined_cpu_with_cache_fpu/pipelined_cpu_with_cache_fpu.md`.
+Connect the FPU (`rtl/fpu/`) to this core: an FP register file, FP decode in the control unit, and scoreboard checks in the hazard unit (see the [FPU stage 1 log](../../FPU/stage1_planning/README.md)). That work goes in `pipelined_cpu_with_cache_fpu/pipelined_cpu_with_cache_fpu.md`.

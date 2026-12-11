@@ -1,0 +1,69 @@
+=~=~=~=~=~=~=~=~=~=~=~= PuTTY log 2026.12.08 17:29:58 =~=~=~=~=~=~=~=~=~=~=~=
+
+~ # uname -a
+Linux (none) 6.12.27 #2 SMP Tue Dec  8 11:45:42 GMT 2026 riscv32 GNU/Linux
+~ # mount -t proc proc /proc
+~ # uptime
+ 00:24:41 up 24 min,  load average: 1.17, 0.66, 1.02
+~ # uptime
+ 00:30:16 up 30 min,  load average: 0.47, 0.31, 0.73
+~ # syslogd
+~ # uptime
+ 00:37:28 up 37 min,  load average: 0.74, 0.30, 0.56
+~ # klogd
+~ # uptime
+ 00:41:56 up 41 min,  load average: 0.89, 0.94, 0.79
+~ # top -n 1
+[H[JMem: 8792K used, 32184K free, 4276K shrd, 0K buff, 4276K cached
+CPU:  19% usr  75% sys   0% nic   1% idle   0% io   0% irq   3% sirq
+Load average: 1.52 1.09 0.85 1/36 44
+[7m  PID  PPID USER     STAT   VSZ %VSZ %CPU COMMAND[m
+   44     1 root     R     3060   7%  78% top -n 1
+   11     2 root     IW       0   0%  10% [kworker/0:1-eve]
+   27     2 root     SW       0   0%   6% [kcompactd0]
+   15     2 root     SW       0   0%   3% [ksoftirqd/0]
+   16     2 root     IW       0   0%   2% [rcu_sched]
+   19     2 root     SW       0   0%   0% [migration/0]
+   42     1 root     S     3064   7%   0% klogd
+   39     1 root     S     3064   7%   0% syslogd
+    1     0 root     S     3060   7%   0% /bin/sh
+   12     2 root     IW       0   0%   0% [kworker/u4:0-ev]
+   21     2 root     SW       0   0%   0% [kdevtmpfs]
+   33     2 root     IW       0   0%   0% [kworker/u4:2-ev]
+    2     0 root     SW       0   0%   0% [kthreadd]
+   24     2 root     SW       0   0%   0% [khungtaskd]
+   20     2 root     SW       0   0%   0% [cpuhp/0]
+   32     2 root     IW       0   0%   0% [kworker/u4:1]
+   10     2 root     IW<      0   0%   0% [kworker/0:0H-ev]
+    4     2 root     IW<      0   0%   0% [kworker/R-kvfre]
+   23     2 root     SW       0   0%   0% [kauditd]
+   30     2 root     SW       0   0%   0% [kswapd0]
+~ # wc -l[J[J[J[J[Juptime
+ 00:44:17 up 44 min,  load average: 1.51, 1.15, 0.89
+~ # wc -l /var/log/messages
+126 /var/log/messages
+~ # tail -3 /var/log/messages
+Jan  1 00:40:31 (none) kern.debug kernel: [  616.166658]   with environment:
+Jan  1 00:40:31 (none) kern.debug kernel: [  616.185470]     HOME=/
+Jan  1 00:40:33 (none) kern.debug kernel: [  616.197156]     TERM=linux
+~ # uptime
+ 00:52:41 up 52 min,  load average: 0.65, 0.46, 0.65
+~ # date
+Thu Jan  1 01:02:05 UTC 1970
+~ # /etc/init.d/S02sysctrl start
+/bin/sh: /etc/init.d/S02sysctrl: not found
+~ # /etc/init.d/S02sysctl start
+Running sysctl: OK
+~ # date
+Thu Jan  1 02:45:17 UTC 1970
+~ # echo hi | cat
+hi
+~ # date [J
+Thu Jan  1 02:49:21 UTC 1970
+~ # echo hi | cat
+hi
+~ # date
+Thu Jan  1 02:50:31 UTC 1970
+~ # date; echo hi | cat | cat | cat [J; date
+Thu Jan  1 02:51:31 UTC 1970
+L
