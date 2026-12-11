@@ -172,16 +172,11 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 ## 5. Branches
 
-The branches below together hold all of the project's work. Every other branch is either already contained in one of them (merged or branched off and never changed since) or only repeats their commits.
+The project's work is held on the branches below.
 
 | Branch | What it holds |
 |--------|---------------|
 | `main` | Core CPU, cache, FPU, MDU, branch prediction, privilege unit, PLIC |
-| `cpu/boot-linux-with-fpu` | Linux-boot CPU with the FPU, the base of `feature/fpga-build`, `cpu/flight-controller` and `feature/linux-boot-debug` |
-| `cpu/boot-linux-without-fpu` | Linux-boot CPU without FPU: SDRAM, UART, MMU, privilege, PMP enable |
-| `cpu/flight-controller` | Board C peripherals (GPIO, 7-seg, SPI, PWM, watchdog) and FPGA builds |
-| `feature/linux-boot-debug` | Linux boot in simulation and debugging |
-| `feature/fpga-build` | FPGA build, SDRAM fixes, UART loader |
-| `feature/smode` | Supervisor mode |
+| `cpu/rv32imaf-linux` | Board B (Linux): RV32IMAF core that boots OpenSBI and Linux in simulation and on the DE10-Lite. Adds M/S/U privilege modes, Sv32 MMU, PMP, 64 MB SDRAM with burst-filled i-cache, UART0 console, UART1 link to Board C, 4 KB boot ROM, UART loader and the `linux/` build and simulation files |
+| `cpu/rv32imaf-mcu` | Board C (flight controller): RV32IMAF core with the FPU plus GPIO, 7-segment, SPI, PWM and watchdog peripherals, UART, and FPGA test programs (F1 lights, accelerometer over UART, PWM sweep, FPU PID loop) |
 | `Lab4` | Earlier Lab 4 single-cycle CPU (kept, but not counted in the tables above) |
-
