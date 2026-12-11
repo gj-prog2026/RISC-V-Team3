@@ -6,8 +6,8 @@ We designed the Core Local Interruptor (CLINT) to generate machine-level timer a
 
 We instantiated the `clint` module from `rtl/privilege_mode/client.sv` as `clint0` in `rtl/top.sv`. The Memory (M) stage selects the CLINT window at `0x02000000`, and the peripheral decodes the full physical addresses of its three registers.
 
-- `mtime` – a 64-bit timer counter at `0x0200BFF8` (low word) and `0x0200BFFC` (high word).
-- `mtimecmp` – a 64-bit timer comparison register at `0x02004000` (low word) and `0x02004004` (high word).
+- `mtime` – a 64-bit timer counter.
+- `mtimecmp` – a 64-bit timer comparison register.
 - `msip` – a 1-bit software interrupt pending register mapped at `0x02000000`.
 
 The timer keeps counting while the pipeline is stalled. Software can read and write both `mtime` and `mtimecmp` through the MMIO interface.

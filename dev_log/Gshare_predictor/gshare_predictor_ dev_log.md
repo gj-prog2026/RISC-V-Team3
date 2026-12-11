@@ -46,6 +46,10 @@ On a BTB miss, the predictor selects `Pc_F + 4`. Reset clears all 32 valid bits.
 
 In the final `complete_cpu` source tree, `rtl/top.sv` instantiates the predictor as `gshare_unit bp`. The CPU uses the shared IFU, PC counter, pipeline registers and hazard unit in `rtl/`.
 
+The sketch follows `PredNextPc_F` and `PHT_Index_F` through both pipeline registers. When a conditional branch resolves in Execute, we compare the saved prediction with `ActualNextPc_E` and use the saved index to train the counter that Fetch read.
+
+[![Fetch, Decode and Execute datapath showing the predicted next PC, PHT index and feedback from Execute](images/gshare-datapath.jpg)](images/gshare-datapath.jpg)
+
 **Fetch (F)**
 
 The IFU sends the fetch PC (`PC_F`) to both the Gshare logic and the BTB. We use this virtual address to look up the prediction. The MMU supplies the physical address for the instruction read. With the PC enabled, the IFU takes `PredNextPc_F` when its `Redirect_E` input is low.
@@ -109,6 +113,10 @@ The tables show the ports of `gshare_unit` and their connections on the `bp` ins
 The four outputs marked open are used inside `gshare_unit` to form `PredNextPc_F`. The predictor testbench also reads them individually.
 
 ### 2.3 Integration with Existing Modules
+
+The red paths in the sketch show how Execute sends the corrected PC back to the IFU and how the hazard unit flushes the younger instructions through `Flush_D` and `Flush_E`. Section 3.5 gives the full `ResolveValid_E` condition used in the final CPU.
+
+[![Pipeline control sketch showing the redirect to the IFU and the flush signals to the F/D and D/E registers](images/gshare-pipeline-control.jpg)](images/gshare-pipeline-control.jpg)
 
 | Module | Integration |
 |---|---|
@@ -194,6 +202,18 @@ During development we prepared five standalone Verilator testbenches in `RISC-V-
 | `branch_target_buffer` | Passed 477 checks covering tag matches, collisions, target updates and reset. |
 | `hazard_unit` | Passed 171 checks covering forwarding, stalls and redirect control. |
 | `ifu` | The development bench fails to compile against the final IFU. It drives the old `PcEnable_F` input. The final IFU accepts `StallF` and drives the PC counter's enable internally. |
+
+In the `gshare_unit` test, we changed a JALR target from `0x400` to `0x500`. Execute raised `Redirect_E` when it compared the new target with the saved prediction of `0x400`.
+
+![Standalone gshare_unit run passing all 549 checks](images/gshare-unit-test.png)
+
+For `gshare_logic`, we gave each of the 32 PHT entries one taken update from its reset state of `01`. We then read each entry and checked that it predicted taken.
+
+![Standalone gshare_logic run passing all 310 checks](images/gshare-logic-test.png)
+
+We checked the BTB tag comparison using `0x114` and `0x1114`, which map to the same entry. After the second write, `0x1114` hit and `0x114` missed.
+
+![Standalone branch_target_buffer run passing all 477 checks](images/branch-target-buffer-test.png)
 
 The standalone predictor benches produce VCD waveforms for GTKWave. The final package also includes its own hazard testbench in `tests/tb/privilege_mode/hazard_unit/`, which passed 740 checks.
 

@@ -71,3 +71,40 @@ Exceptions and interrupts require different return addresses. An exception saves
 When WFI commits, `wfi_unit` saves `PC + 4` and stalls instruction fetching. A pending interrupt can wake the CPU if its individual enable bit in `mie` is set.
 
 We kept wake-up separate from trap entry. If the interrupt is eligible, WFI holds the saved PC while it waits for `TrapEnter`. If only the individual enable is set and the global enable prevents trap entry, the CPU resumes at the saved successor PC.
+
+## Testing and Current Status
+
+We ran six standalone Verilator testbenches against the final CPU RTL. We tested the CLINT and PLIC interrupt sources, then checked how the privilege logic selects a trap, saves the return PC and wakes the CPU from WFI.
+
+| Development testbench | Result with the final RTL |
+|---|---|
+| `exception_unit` | Passed 76 checks covering fault priority, instruction validity, cause, exception PC and trap value. |
+| `clint` | Passed 149 checks covering software interrupts, timer comparison, counter rollover and stores held before commit. |
+| `plic` | Passed 38 checks covering UART pending state, thresholds in both contexts, interrupt claims and completion. |
+| `interrupt_unit` | Passed 9,228 checks covering pending and enabled sources, delegation, priority and the current privilege mode. |
+| `trap_controller_unit` | Passed 140 checks covering trap acceptance, exception and interrupt PCs, vector selection, MRET and SRET. |
+| `wfi_unit` | Passed 30 checks covering WFI entry, wake-up, delayed trap acceptance and the saved resume PC. |
+
+In `exception_unit`, we asserted a fetch page fault and an illegal instruction together. With `Valid` high, the unit reported cause 12 and the fetch fault address. Clearing `Valid` dropped `ExceptionValid` while the fault inputs were still asserted.
+
+![Standalone exception_unit testbench passing all 76 checks](images/exception-unit-test.png)
+
+We set `mtimecmp` to 100 and wrote 99 to `mtime`. `MTIP` stayed low at 99 and went high on the next tick when the counter reached 100.
+
+![Standalone clint testbench passing all 149 checks](images/clint-test.png)
+
+For the PLIC, we enabled UART source 1 in both contexts and set its priority to 3. Raising the machine threshold to 3 cleared `MEIP` while `SEIP` stayed high.
+
+![Standalone plic testbench passing all 38 checks](images/plic-test.png)
+
+We tried all 64 combinations of the six supported pending bits in U-, S- and M-mode. In one U-mode case, all sources were pending. With `mie = 0x200` and `mideleg = 0x222`, the unit selected cause 9 and asserted `InterruptToS`.
+
+![Standalone interrupt_unit testbench passing all 9228 checks](images/interrupt-unit-test.png)
+
+We set `mtvec` to `0x101` to check both the saved PC and the handler address. An exception at `0x800` put `0x800` on `TrapPC` and redirected to `0x100`. A machine timer interrupt with `InterruptPC = 0x904` put `0x904` on `TrapPC` and redirected to `0x11C`.
+
+![Standalone trap_controller_unit testbench passing all 140 checks](images/trap-controller-unit-test.png)
+
+We committed WFI at `0x400`, then delayed `TrapEnter` for two cycles with an eligible timer interrupt pending. `WFIResumePC` held `0x404` throughout the wait, and `WFIStall` dropped on trap entry.
+
+![Standalone wfi_unit testbench passing all 30 checks](images/wfi-unit-test.png)
