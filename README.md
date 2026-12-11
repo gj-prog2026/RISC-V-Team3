@@ -144,7 +144,7 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 | B4 | PMP | [PMP checker](dev_log/PMP/pmp.md), [PMP enable](dev_log/PMP/pmp_enable.md) |
 | B5 | SDRAM and arbiter | [SDRAM](dev_log/SDRAM/sdram.md) |
 | B6 | Boot ROM | [Boot ROM](dev_log/Bootrom/Bootrom.md) |
-| B7 | UART | [UART](dev_log/UART/uart.md) |
+| B7 | UART | [UART](dev_log/Peripherals/UART/uart.md) |
 | B8 | UART loader | [UART loader](dev_log/UART_loader/uart_loader.md) |
 | B9 | Board B to C link | [Connecting the FPGAs](dev_log/Connect_FPGAs/debug_log.md) |
 | B10-B11 | Linux boot (simulation and FPGA) | [Booting Linux](dev_log/Boot_Linux/README.md) |

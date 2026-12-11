@@ -28,6 +28,8 @@ There is no clock wire. Both sides only agree on the **baud rate** (bits per sec
 
 ## 2. Structure
 
+![UART top structure](images/uart_top_structure.jpeg)
+
 | Module | Kind | Job |
 |---|---|---|
 | `uart_reg` | sequential + mux | the software-visible registers: decodes bus reads/writes, stores the config registers, makes the read/write side-effect pulses, read-data mux |
