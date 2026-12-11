@@ -21,16 +21,24 @@ through the core tests.
 
 ## Quick start on how to run the tests
 
-All commands run from the repo root in WSL or Linux. Verilator, GoogleTest, the
-`riscv64-unknown-elf` binutils, python3 and `dtc` are needed.
+All commands run from the repo root in WSL or Linux. Tested with Verilator 4.226 on Ubuntu 22.04.
+The other tools:
+
+```bash
+sudo apt install build-essential python3 libgtest-dev binutils-riscv64-unknown-elf device-tree-compiler
+```
 
 ```bash
 ./tb/doit.sh                  # official IAC testbench (5 programs)
-./tests/run_all_tests.sh      # every testbench in this repo, logs saved to tests/results/
+./tests/run_top_tb.sh         # all 20 CPU programs in tests/asm/, with and without the d-cache (40 runs)
+./tests/run_all_tests.sh      # every testbench in this repo (48 scripts), logs saved to tests/results/
 cd linux/sim && ./run_sim.sh opensbi   # OpenSBI on the CPU in simulation, about a minute
 ```
 
-To boot Linux in simulation or on the board, see [`linux/README.md`](linux/README.md).
+`run_all_tests.sh` includes `run_top_tb.sh` and `tests/tb/uart/run_uart_tb.sh` (the `uart`, `plic`
+and `uart1` programs with the UARTs looped back), and writes a summary to `tests/results/summary.md`.
+
+To boot Linux in simulation or on the board, and to run the PMP and two-board demos, see [`linux/README.md`](linux/README.md).
 
 ## Results
 
@@ -39,7 +47,9 @@ To boot Linux in simulation or on the board, see [`linux/README.md`](linux/READM
 | Official testbench (`tb/`) | 5/5 pass | `tests/results/tb_doit.log` |
 | All testbenches (`tests/`) | 48/48 pass, including 20 core programs with and without the d-cache | [`tests/results/summary.md`](tests/results/summary.md) |
 | OpenSBI + Linux in simulation | OpenSBI starts, the kernel boots in S-mode with Sv32 | `dev_log/Boot_Linux/sim_logs/` |
-| Linux on the DE10-Lite | boots to `buildroot login:` | `dev_log/Boot_Linux/boot_log/board_link_09Dec_1908.log` |
+| Linux on the DE10-Lite | boots to `buildroot login:` in about 27 min (with PMP enabled) | `dev_log/Boot_Linux/boot_log/2026-12-10_board_pmp_run1.log` |
+| PMP on the board | Linux reading OpenSBI's memory or the CLINT is blocked (load access fault, cause 5) | `dev_log/Boot_Linux/boot_log/putty_two_fpga_sys_with_pmp_run3.log` |
+| Board B and C link | accelerometer readings from Board C shown live in Linux on Board B (`/dev/ttyS1`) | `dev_log/Boot_Linux/boot_log/putty_two_fpga_sys_with_pmp_run3.log` |
 
 ## Repository layout
 
