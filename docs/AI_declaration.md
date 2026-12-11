@@ -58,15 +58,16 @@ I wrote the RTL for the FPU, MDU, Sv32 MMU, S-mode support, UART and PWM, and th
 
 ## Honglin
 
-I used ChatGPT to check the connections between modules in privilege mode and the Gshare predictor,
-find less obvious logic errors, find reference material, and generate testbenches.
+I used AI to check the connections between modules in privilege mode and the Gshare predictor,
+find less obvious logic errors, find reference material for learning the architecture, and ask ai to generate a more comprehensive testbenches.
 
 | File(s) | Whole / Partial | What AI did | What I did |
 |---|---|---|---|
-| `tests/tb/privilege_mode/clint/clint_tb.cpp`<br>`tests/tb/privilege_mode/csr/csr_access_check/csr_access_check_tb.cpp`<br>`tests/tb/privilege_mode/csr/csr_alu/csr_alu_tb.cpp`<br>`tests/tb/privilege_mode/csr/csr_file/csr_file_tb.cpp`<br>`tests/tb/privilege_mode/csr/pmp_access_check/pmp_access_check_tb.cpp`<br>`tests/tb/privilege_mode/csr/system_decoder/system_decoder_tb.cpp`<br>`tests/tb/privilege_mode/hazard_unit/hazard_unit_tb.cpp`<br>`tests/tb/privilege_mode/plic/plic_tb.cpp`<br>`tests/tb/privilege_mode/privilege_unit/privilege_unit_tb.cpp`<br>`tests/tb/privilege_mode/trap_and_interrupt/exception_unit/exception_unit_tb.cpp`<br>`tests/tb/privilege_mode/trap_and_interrupt/interrupt_unit/interrupt_unit_tb.cpp`<br>`tests/tb/privilege_mode/trap_and_interrupt/trap_controller_unit/trap_controller_unit_tb.cpp`<br>`tests/tb/privilege_mode/trap_and_interrupt/wfi_unit/wfi_unit_tb.cpp` | Whole | Wrote the testbenches | Wrote the privilege-mode RTL; ran and debugged |
-| `tests/tb/Gshare_predictor/branch_target_buffer/branch_target_buffer_tb.cpp`<br>`tests/tb/Gshare_predictor/gshare_logic/gshare_logic_tb.cpp`<br>`tests/tb/Gshare_predictor/gshare_unit/gshare_unit_tb.cpp`<br>`tests/tb/Gshare_predictor/hazard_unit/hazard_unit_tb.cpp`<br>`tests/tb/Gshare_predictor/ifu/ifu_tb.cpp` | Whole | Wrote the testbenches | Wrote the Gshare predictor RTL; ran and debugged |
-| `rtl/watchdog/watchdog.sv` | Whole | Wrote the watchdog timer | Integrated and tested it |
-| Privilege-mode and Gshare RTL | Review only | Checked connections between modules and pointed out possible logic errors | Wrote the RTL and decided which suggested fixes to apply |
+| `tests/tb/privilege_mode/clint/clint_tb.cpp`<br>`tests/tb/privilege_mode/csr/csr_access_check/csr_access_check_tb.cpp`<br>`tests/tb/privilege_mode/csr/csr_alu/csr_alu_tb.cpp`<br>`tests/tb/privilege_mode/csr/csr_file/csr_file_tb.cpp`<br>`tests/tb/privilege_mode/csr/pmp_access_check/pmp_access_check_tb.cpp`<br>`tests/tb/privilege_mode/csr/system_decoder/system_decoder_tb.cpp`<br>`tests/tb/privilege_mode/hazard_unit/hazard_unit_tb.cpp`<br>`tests/tb/privilege_mode/plic/plic_tb.cpp`<br>`tests/tb/privilege_mode/privilege_unit/privilege_unit_tb.cpp`<br>`tests/tb/privilege_mode/trap_and_interrupt/exception_unit/exception_unit_tb.cpp`<br>`tests/tb/privilege_mode/trap_and_interrupt/interrupt_unit/interrupt_unit_tb.cpp`<br>`tests/tb/privilege_mode/trap_and_interrupt/trap_controller_unit/trap_controller_unit_tb.cpp`<br>`tests/tb/privilege_mode/trap_and_interrupt/wfi_unit/wfi_unit_tb.cpp` | Whole | Wrote the testbenches | Write a example testbench;Wrote the privilege-mode RTL; ran and debugged |
+| `tests/tb/Gshare_predictor/branch_target_buffer/branch_target_buffer_tb.cpp`<br>`tests/tb/Gshare_predictor/gshare_logic/gshare_logic_tb.cpp`<br>`tests/tb/Gshare_predictor/gshare_unit/gshare_unit_tb.cpp`<br>`tests/tb/Gshare_predictor/hazard_unit/hazard_unit_tb.cpp`<br>`tests/tb/Gshare_predictor/ifu/ifu_tb.cpp` | Partial | Wrote the testbenches | Write a example testbench; Wrote the Gshare predictor RTL; ran and debugged |
+|`rtl/privilege_mode/privilege_unit.sv`,`rtl/Gshare_predictor/gshare_unit.sv`|Partial| help to wiring some units, dectect logic error and construct the architecture |Build most of codes and fix the codes|
+| `rtl/watchdog/watchdog.sv`, `rtl/watchdog/watchdog.sv` | Whole | Wrote the watchdog timer | Integrated and tested it |
+| Privilege-mode and Gshare RTL | Review only | Checked connections between modules and pointed out possible logic errors, finding materials for learning| Wrote the RTL and decided which suggested fixes to apply |
 
 ---
 
