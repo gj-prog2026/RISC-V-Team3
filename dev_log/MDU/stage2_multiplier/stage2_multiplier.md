@@ -102,6 +102,8 @@ An operation is accepted on the edge where `in_valid_i && in_ready_o`, and a res
 
 ## 4. Pipeline overview
 
+![multiplier top structure](images/multiplier_top_structure.jpeg)
+
 ```
  a_i, b_i, a_signed, b_signed      take_high, tag_i, in_valid_i
         │                                   │

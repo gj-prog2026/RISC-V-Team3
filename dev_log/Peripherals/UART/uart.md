@@ -107,7 +107,7 @@ Only the registers with a write enable are stored here. RBR, IIR, LSR and MSR co
 **Reset divisor.** The baud rate is `clk / (16 × divisor)`. With a 50 MHz clock and the reset divisor of 27:
 
 ```
-50 000 000 / (16 × 27) = 115 741 baud     (target 115 200, error +0.47%)
+50 000 000 / (16 × 27) = 115 741 baud     (target 115 200)
 ```
 
 so the UART already runs at 115200 after reset, without software touching DLL/DLM. A UART tolerates a few percent of mismatch, since the receiver re-aligns on every start bit.

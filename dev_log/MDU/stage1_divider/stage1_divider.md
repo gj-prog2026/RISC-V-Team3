@@ -104,7 +104,7 @@ The quotient is `0011 = 3`. The remainder is `1`, which isn't negative, so no fi
 ---
 
 ## 4. Block overview
-[divider top structure diagram](images/divider_top_structure.jpeg)
+![divider top structure](images/divider_top_structure.jpeg)
 
 ---
 
