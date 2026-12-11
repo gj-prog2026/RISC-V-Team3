@@ -1,6 +1,8 @@
 # Stage 4: Non-computational unit
 
-The non-computational ("noncomp") unit handles the FP instructions that don't do arithmetic: sign injection, min/max, compare and classify. None of them need rounding, normalising or a loop. They only look at the sign bit, the class of each operand and an integer compare of the bit patterns. So the whole unit is **combinational logic followed by a single output register**: a result is ready one cycle after the handshake, and the unit can take a new instruction every cycle.
+The non-computational ("noncomp") unit handles the FP instructions that aren't arithmetic: sign injection, min/max, compare and classify. None of them need rounding, normalising or a loop. They only look at the sign bit, the class of each operand and an integer compare of the bit patterns. So the whole unit is **combinational logic followed by a single output register**: a result is ready one cycle after the handshake, and the unit can take a new instruction every cycle.
+
+The output register was there in order to break a long chain of combinational logic, taking into account the result need to go through arbiter as well.
 
 This page explains what each instruction has to do, how each block works, why it was designed that way, and how the unit was verified.
 
