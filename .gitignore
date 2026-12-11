@@ -3,6 +3,8 @@
 obj_dir/
 tests/build/
 tests/waves/
-tests/test_instr_bytes.mem
+program.hex
+data.hex
+tb/test_out/
 vbuddy.cfg
 tests/boot/build/

@@ -11,7 +11,7 @@ logic [BYTE_WIDTH-1:0] mem_array [2**ADDRESS_WIDTH-1:0];
 
 initial begin
     $display("Loading rom.");
-    $readmemh("tests/test_instr_bytes.mem", mem_array);
+    $readmemh("program.hex", mem_array);
 end
 
 always_comb begin

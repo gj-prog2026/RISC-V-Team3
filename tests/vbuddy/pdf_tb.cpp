@@ -3,7 +3,7 @@
 // As Reference_Prog.md says, a0 is only plotted once the pdf has been built, not every cycle:
 // a point is plotted each time the CPU writes a0, which only happens in display (one write per bin),
 // so each sweep of the pdf fills the 240-point screen from x = 0 (bins 240..254 are not plotted).
-// usage: ./Vtop <header> +flash=<data file>     (see tests/run_pdf_vbuddy.sh)
+// usage: ./Vtop <header>     (data.hex holds the signal, see tests/run_pdf_vbuddy.sh)
 
 #include "verilated.h"
 #include "Vtop.h"

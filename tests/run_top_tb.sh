@@ -11,7 +11,7 @@
 #   sudo apt install binutils-riscv64-unknown-elf
 # For a different toolchain prefix:  RISCV_PREFIX=riscv32-unknown-elf- ./tests/run_top_tb.sh
 
-cd "$(dirname "$(realpath "$0")")/.."      # repo root (instr_mem loads tests/test_instr_bytes.mem from here)
+cd "$(dirname "$(realpath "$0")")/.."      # repo root (instr_mem loads program.hex, data memory loads data.hex, from here)
 
 # program name : expected a0 in hex [: max cycles, default 100000]
 PROGRAMS=(
@@ -57,11 +57,6 @@ if [[ $# -eq 0 ]]; then VERSIONS=(0 1); else VERSIONS=("$@"); fi
 
 mkdir -p tests/build tests/waves
 
-# pdf.s reads its samples at 0x10000: bytes -> little-endian words, loaded at word 0x4000
-tr -s ' \n' '\n' < tests/reference/gaussian.mem | sed '/^$/d' |
-    awk 'function pad(x){return length(x)<2?"0"x:x} BEGIN{print "@4000"} {b[n++]=$1}
-         END{for(i=0;i<n;i+=4) printf "%s%s%s%s\n", pad(b[i+3]),pad(b[i+2]),pad(b[i+1]),pad(b[i])}' \
-    > tests/build/pdf_data.mem
 
 total_pass=0; total_fail=0
 
@@ -92,13 +87,13 @@ for dc in "${VERSIONS[@]}"; do
         ${PREFIX}ld -m elf32lriscv -Ttext=0xBFC00000 -e main -o $b.elf $b.o &&
         ${PREFIX}objcopy -O binary -j .text $b.elf $b.bin || {
             echo "${RED}$name: assembly failed${RESET}"; ((total_fail++)); continue; }
-        od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > tests/test_instr_bytes.mem
+        od -An -tx1 -v $b.bin | tr -s ' ' '\n' | sed '/^$/d' > program.hex
 
         # 3. run it from the repo root, then move its waveforms into tests/waves/
         log=tests/build/${name}_cache$dc.log
-        extra=""
-        [[ $name == pdf ]] && extra="100 +flash=tests/build/pdf_data.mem"   # 100 = hold cycles, then the preload
-        ./$obj/Vtop "$expected" "$cycles" $extra > $log 2>&1
+        # data memory loads data.hex: the reference signal for pdf, empty for the rest
+        if [[ $name == pdf ]]; then cp tests/reference/gaussian.mem data.hex; else : > data.hex; fi
+        ./$obj/Vtop "$expected" "$cycles" > $log 2>&1
         ok=$?
         for v in top_*.vcd; do [[ -f $v ]] && mv "$v" "tests/waves/${name}_cache${dc}_${v#top_}"; done
         if [[ $ok -eq 0 ]]; then
