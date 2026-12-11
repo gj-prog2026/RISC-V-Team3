@@ -1,0 +1,331 @@
+36946 code symbols loaded
+    210025 ps  S  c007ad2c  idle_cpu
+    210057 ps  S  c007ad34  available_idle_cpu
+    210061 ps  S  c0032dc8  __irq_exit_rcu
+    210225 ps  S  c0032e9c  irq_exit_rcu
+    210361 ps  S  c0032eac  irq_exit
+    210365 ps  S  c072782c  handle_riscv_irq
+    210539 ps  S  c0727844  do_trap_unknown
+    210543 ps  S  c0731778  call_on_irq_stack
+    210693 ps  S  c073178c  __switch_to
+    210697 ps  S  c072819c  do_irq
+    210813 ps  S  c07285b8  irqentry_exit
+    211153 ps  S  c07281a8  do_irq
+    211303 ps  S  c0731630  handle_exception
+    211335 ps  S  c0731668  ret_from_exception
+    212497 ps  S  c0731714  ret_from_fork
+    212503 ps  S  c005b2c0  finish_task_switch.isra.0
+    213043 ps  S  c072aeb8  __schedule
+    213701 ps  S  c072af8c  schedule
+    214001 ps  S  c072a768  __schedule
+    215521 ps  S  c00b12f4  rcu_note_context_switch
+    215639 ps  S  c00acbf8  rcu_qs
+    215971 ps  S  c00acc80  rcu_exp_handler
+    215975 ps  S  c00b1308  rcu_note_context_switch
+    216599 ps  S  c072a8c4  __schedule
+    216655 ps  S  c005c024  rq_lock
+    216891 ps  S  c005be80  raw_spin_rq_lock
+    217019 ps  S  c005be40  raw_spin_rq_lock_nested
+    217207 ps  S  c0730c24  _raw_spin_lock
+    217397 ps  S  c00892fc  do_raw_spin_lock
+    217929 ps  S  c0089134  mmiowb_spin_lock
+    218377 ps  S  c008917c  __raw_spin_lock_init
+    218381 ps  S  c00893b8  do_raw_spin_lock
+    218587 ps  S  c00893d8  do_raw_spin_trylock
+    218591 ps  S  c0730c48  _raw_spin_lock
+    218729 ps  S  c0730c58  _raw_spin_lock_irq
+    218733 ps  S  c005be64  raw_spin_rq_lock_nested
+    218929 ps  S  c005be80  raw_spin_rq_lock
+    218985 ps  S  c005bea8  rq_lock_irqsave
+    218989 ps  S  c005c044  rq_lock
+    219117 ps  S  c005aa9c  rq_pin_lock
+    219449 ps  S  c005ab08  __cant_sleep
+    219453 ps  S  c005c050  rq_lock
+    219531 ps  S  c005c064  __hrtick_start
+    219535 ps  S  c072a8d4  __schedule
+    219691 ps  S  c005c534  update_rq_clock
+    220137 ps  S  c0081a70  sched_clock_cpu
+    220319 ps  S  c00d08c4  sched_clock
+    220623 ps  S  c0728668  sched_clock_noinstr
+    221173 ps  S  c0551020  riscv_sched_clock
+    221337 ps  S  c0550fd4  get_cycles64
+    221569 ps  S  c0550ffc  riscv_clocksource_rdtime
+    221573 ps  S  c0551034  riscv_sched_clock
+    221641 ps  S  c0551044  riscv_cs_get_mult_shift
+    221645 ps  S  c07286bc  sched_clock_noinstr
+    222081 ps  S  c03dea6c  __lshrdi3
+    222369 ps  S  c03deab8  __ucmpdi2
+    222373 ps  S  c03dea94  __lshrdi3
+    222453 ps  S  c0728718  sched_clock_noinstr
+    222749 ps  S  c0728754  ct_kernel_exit_state
+    222753 ps  S  c00d08e8  sched_clock
+    222885 ps  S  c00d0904  tick_program_event
+    222889 ps  S  c0081a88  sched_clock_cpu
+    222973 ps  S  c005c5b0  update_rq_clock
+    224661 ps  S  c072a8f4  __schedule
+    225303 ps  S  c006cec4  pick_next_task_fair
+    225681 ps  S  c0069fdc  pick_task_fair
+    226285 ps  S  c006855c  update_curr
+    226847 ps  S  c0064140  assert_clock_updated.isra.0
+    226977 ps  S  c0064190  can_migrate_task
+    226981 ps  S  c00685a4  update_curr
+    227493 ps  S  c0063df8  calc_delta_fair
+    228365 ps  S  c0068608  update_curr
+    229081 ps  S  c0063df8  calc_delta_fair
+    229605 ps  S  c0068608  update_curr
+    229757 ps  S  c00679bc  update_min_vruntime
+    229963 ps  S  c0067998  __pick_root_entity
+    230195 ps  S  c00679bc  update_min_vruntime
+    230927 ps  S  c0068690  update_curr
+    231065 ps  S  c0062d64  task_of
+    231399 ps  S  c0062dc4  rq_clock_start_loop_update
+    231403 ps  S  c00686a0  update_curr
+    231457 ps  S  c00631f8  update_curr_task
+    231967 ps  S  c0081ac8  cpuacct_charge
+    232817 ps  S  c0081b34  cpuacct_account_field
+    232821 ps  S  c0081af0  cpuacct_charge
+    232879 ps  S  c0063260  update_curr_task
+    233327 ps  S  c0063298  hrtick_start_fair
+    233331 ps  S  c00686ac  update_curr
+    233523 ps  S  c00799dc  dl_server_update
+    233939 ps  S  c0079318  update_curr_dl_se
+    234487 ps  S  c0079164  dl_scaled_delta_exec
+    235087 ps  S  c006ea58  topology_get_cpu_scale
+    235525 ps  S  c006ea94  select_task_rq_idle
+    235529 ps  S  c00792d4  dl_scaled_delta_exec
+    235803 ps  S  c0079318  update_curr_dl_se
+    235807 ps  S  c0079284  dl_scaled_delta_exec
+    236061 ps  S  c0079428  update_curr_dl_se
+    236619 ps  S  c0079a10  dl_server_update
+    236687 ps  S  c00686cc  update_curr
+    236719 ps  S  c0062884  cfs_bandwidth_used
+    236875 ps  S  c00686d0  update_curr
+    237087 ps  S  c005c998  resched_curr
+    237429 ps  S  c005a0ac  test_ti_thread_flag
+    237711 ps  S  c005a0d0  housekeeping_cpu
+    237715 ps  S  c005c9c4  resched_curr
+    237863 ps  S  c0068730  update_curr
+    237971 ps  S  c0064108  clear_buddies.isra.0
+    238129 ps  S  c006873c  update_curr
+    238507 ps  S  c006876c  update_curr_fair
+    238511 ps  S  c006a028  pick_task_fair
+    238563 ps  S  c0069e74  check_cfs_rq_runtime
+    238743 ps  S  c0062884  cfs_bandwidth_used
+    238891 ps  S  c00686d0  update_curr
+    238895 ps  S  c0069e94  check_cfs_rq_runtime
+    239079 ps  S  c006a030  pick_task_fair
+    239199 ps  S  c0067b5c  pick_eevdf
+    239453 ps  S  c0067b38  __pick_first_entity
+    239683 ps  S  c0067b5c  pick_eevdf
+    239935 ps  S  c006796c  entity_eligible
+    240143 ps  S  c006279c  vruntime_eligible
+    241051 ps  S  c006285c  min_vruntime_cb_copy
+    241055 ps  S  c0067988  entity_eligible
+    241121 ps  S  c0067998  __pick_root_entity
+    241125 ps  S  c0067bc8  pick_eevdf
+    241349 ps  S  c006796c  entity_eligible
+    241391 ps  S  c006279c  vruntime_eligible
+    241839 ps  S  c006285c  min_vruntime_cb_copy
+    241843 ps  S  c0067988  entity_eligible
+    241921 ps  S  c0067bc8  pick_eevdf
+    242211 ps  S  c006a0bc  pick_task_fair
+    242459 ps  S  c0062d64  task_of
+    242745 ps  S  c0062dc4  rq_clock_start_loop_update
+    242749 ps  S  c006a094  pick_task_fair
+    243001 ps  S  c006cf00  pick_next_task_fair
+    243587 ps  S  c0069ef4  put_prev_entity
+    243815 ps  S  c006855c  update_curr
+    244395 ps  S  c0064140  assert_clock_updated.isra.0
+    244471 ps  S  c0064190  can_migrate_task
+    244475 ps  S  c00685a4  update_curr
+    245049 ps  S  c006876c  update_curr_fair
+    245053 ps  S  c0069f20  put_prev_entity
+    245087 ps  S  c0069e74  check_cfs_rq_runtime
+    245267 ps  S  c0062884  cfs_bandwidth_used
+    245425 ps  S  c0069e94  check_cfs_rq_runtime
+    245605 ps  S  c0069f28  put_prev_entity
+    245691 ps  S  c0064a38  __enqueue_entity
+    247255 ps  S  c0064b9c  detach_entity_load_avg
+    247259 ps  S  c0064b88  __enqueue_entity
+    247751 ps  S  c00649e4  min_vruntime_cb_propagate
+    247999 ps  S  c006487c  min_vruntime_update.isra.0
+    249131 ps  S  c0064a28  min_vruntime_cb_propagate
+    249325 ps  S  c0064b20  __enqueue_entity
+    249475 ps  S  c070b3cc  __rb_insert_augmented
+    250397 ps  S  c070ae88  __rb_rotate_set_parents
+    250685 ps  S  c070aed8  __rb_erase_color
+    250689 ps  S  c070aebc  __rb_rotate_set_parents
+    250817 ps  S  c070b568  __rb_insert_augmented
+    250905 ps  S  c070b570  rb_next
+    250909 ps  S  c070b4d8  __rb_insert_augmented
+    250963 ps  S  c00649ac  min_vruntime_cb_rotate
+    251237 ps  S  c006487c  min_vruntime_update.isra.0
+    252057 ps  S  c00649d4  min_vruntime_cb_rotate
+    252119 ps  S  c00649e4  min_vruntime_cb_propagate
+    252123 ps  S  c070b4e0  __rb_insert_augmented
+    252319 ps  S  c0064b40  __enqueue_entity
+    252515 ps  S  c0069f3c  put_prev_entity
+    252601 ps  S  c0066998  update_load_avg
+    253157 ps  S  c0064720  cfs_rq_clock_pelt
+    253601 ps  S  c0064140  assert_clock_updated.isra.0
+    253681 ps  S  c0064190  can_migrate_task
+    253685 ps  S  c0064788  cfs_rq_clock_pelt
+    254061 ps  S  c00647b8  list_del_leaf_cfs_rq
+    254065 ps  S  c0064760  cfs_rq_clock_pelt
+    254193 ps  S  c00669e8  update_load_avg
+    254423 ps  S  c00777c0  __update_load_avg_se
+    255853 ps  S  c006f144  decay_load
+    256561 ps  S  c0077904  __update_load_avg_se
+    256695 ps  S  c006f144  decay_load
+    256823 ps  S  c0077904  __update_load_avg_se
+    256953 ps  S  c006f144  decay_load
+    257063 ps  S  c0077920  __update_load_avg_se
+    257219 ps  S  c006f1f4  __accumulate_pelt_segments
+    257549 ps  S  c006f144  decay_load
+    257819 ps  S  c007793c  __update_load_avg_se
+    257823 ps  S  c006f234  __accumulate_pelt_segments
+    257927 ps  S  c006f144  decay_load
+    258085 ps  S  c006f234  __accumulate_pelt_segments
+    258361 ps  S  c006f284  pick_next_pushable_dl_task
+    258365 ps  S  c0077960  __update_load_avg_se
+    259123 ps  S  c0072390  div_u64
+    259681 ps  S  c007240c  balance_runtime
+    259685 ps  S  c00779f8  __update_load_avg_se
+    259775 ps  S  c0072390  div_u64
+    259989 ps  S  c007240c  balance_runtime
+    259993 ps  S  c0077a0c  __update_load_avg_se
+    260603 ps  S  c0066a14  update_load_avg
+    260683 ps  S  c0062e30  update_cfs_rq_load_avg
+    261125 ps  S  c0077a50  __update_load_avg_cfs_rq
+    262533 ps  S  c006f144  decay_load
+    263077 ps  S  c006f250  __accumulate_pelt_segments
+    263081 ps  S  c0077b80  __update_load_avg_cfs_rq
+    263217 ps  S  c006f144  decay_load
+    263405 ps  S  c0077b80  __update_load_avg_cfs_rq
+    263545 ps  S  c006f144  decay_load
+    263709 ps  S  c0077b9c  __update_load_avg_cfs_rq
+    263871 ps  S  c006f1f4  __accumulate_pelt_segments
+    264199 ps  S  c006f144  decay_load
+    264459 ps  S  c006f234  __accumulate_pelt_segments
+    264577 ps  S  c006f144  decay_load
+    264703 ps  S  c006f234  __accumulate_pelt_segments
+    264981 ps  S  c0077960  __update_load_avg_se
+    264985 ps  S  c0077bdc  __update_load_avg_cfs_rq
+    265611 ps  S  c0072390  div_u64
+    266129 ps  S  c007240c  balance_runtime
+    266133 ps  S  c0077c64  __update_load_avg_cfs_rq
+    266227 ps  S  c0072390  div_u64
+    266379 ps  S  c0077c64  __update_load_avg_cfs_rq
+    266765 ps  S  c0063000  update_cfs_rq_load_avg
+    267113 ps  S  c0063040  div_u64_rem
+    267117 ps  S  c0066a24  update_load_avg
+    267581 ps  S  c006468c  cpufreq_update_util
+    268349 ps  S  c0064720  cfs_rq_clock_pelt
+    268353 ps  S  c0066d58  update_load_avg
+    268945 ps  S  c0066db0  set_next_entity
+    268949 ps  S  c0069f4c  put_prev_entity
+    269297 ps  S  c0069f98  put_prev_task_fair
+    269301 ps  S  c006cfd4  pick_next_task_fair
+    269417 ps  S  c0066db0  set_next_entity
+    269643 ps  S  c0064108  clear_buddies.isra.0
+    269799 ps  S  c0066ddc  set_next_entity
+    269945 ps  S  c0064fb4  __dequeue_entity
+    270413 ps  S  c070b570  rb_next
+    270881 ps  S  c0065000  __dequeue_entity
+    271421 ps  S  c00649e4  min_vruntime_cb_propagate
+    271713 ps  S  c006487c  min_vruntime_update.isra.0
+    272713 ps  S  c00649ac  min_vruntime_cb_rotate
+    272717 ps  S  c0064998  min_vruntime_update.isra.0
+    272787 ps  S  c0064a28  min_vruntime_cb_propagate
+    272851 ps  S  c0064a38  __enqueue_entity
+    272855 ps  S  c0064a04  min_vruntime_cb_propagate
+    272959 ps  S  c0065044  __dequeue_entity
+    273905 ps  S  c0066df0  set_next_entity
+    273985 ps  S  c0066998  update_load_avg
+    274489 ps  S  c0064720  cfs_rq_clock_pelt
+    274929 ps  S  c0064140  assert_clock_updated.isra.0
+    275009 ps  S  c0064190  can_migrate_task
+    275013 ps  S  c0064788  cfs_rq_clock_pelt
+    275387 ps  S  c00647b8  list_del_leaf_cfs_rq
+    275391 ps  S  c0064760  cfs_rq_clock_pelt
+    275523 ps  S  c00669e8  update_load_avg
+    275753 ps  S  c00777c0  __update_load_avg_se
+    277145 ps  S  c006f144  decay_load
+    277769 ps  S  c0077904  __update_load_avg_se
+    277903 ps  S  c006f144  decay_load
+    278029 ps  S  c0077904  __update_load_avg_se
+    278153 ps  S  c006f144  decay_load
+    278247 ps  S  c0077920  __update_load_avg_se
+    278395 ps  S  c006f1f4  __accumulate_pelt_segments
+    278725 ps  S  c006f144  decay_load
+    279001 ps  S  c007793c  __update_load_avg_se
+    279005 ps  S  c006f234  __accumulate_pelt_segments
+    279109 ps  S  c006f144  decay_load
+    279265 ps  S  c006f234  __accumulate_pelt_segments
+    279543 ps  S  c006f284  pick_next_pushable_dl_task
+    279547 ps  S  c0077960  __update_load_avg_se
+    280241 ps  S  c0072390  div_u64
+    280811 ps  S  c007240c  balance_runtime
+    280815 ps  S  c00779f8  __update_load_avg_se
+    280905 ps  S  c0072390  div_u64
+    281121 ps  S  c007240c  balance_runtime
+    281125 ps  S  c0077a0c  __update_load_avg_se
+    281791 ps  S  c0066a14  update_load_avg
+    281875 ps  S  c0062e30  update_cfs_rq_load_avg
+    282315 ps  S  c0077a50  __update_load_avg_cfs_rq
+    282953 ps  S  80000408  _trap_handler
+    284391 ps  M  80008d88  sbi_trap_handler
+    284925 ps  M  80013398  sbi_hart_has_extension
+    285439 ps  M  800133e4  sbi_hart_get_extensions_str
+    285443 ps  M  80008f24  sbi_trap_handler
+    285641 ps  M  80007ea0  sbi_timer_process
+    285821 ps  M  80013398  sbi_hart_has_extension
+    286111 ps  M  80008f24  sbi_trap_handler
+    286115 ps  M  80007ec4  sbi_timer_process
+    286235 ps  M  80007ee0  sbi_timer_get_device
+    286239 ps  M  80008fb8  sbi_trap_handler
+    286399 ps  M  80005ec4  sbi_sse_process_pending_events
+    286903 ps  M  80008e24  sbi_trap_handler
+    287333 ps  M  80000504  _trap_handler
+    288427 ps  M  c0077aa0  __update_load_avg_cfs_rq
+    289153 ps  S  c0063000  update_cfs_rq_load_avg
+    289665 ps  S  c0063040  div_u64_rem
+    289669 ps  S  c0066a24  update_load_avg
+window: 40,000 cycles counted
+
+time per privilege mode:
+  S:     37,263 cycles   93.2%
+  M:      2,737 cycles    6.8%
+
+top 30 functions:
+      cycles      %  mode  function
+       3,284    8.2     S  __update_load_avg_se
+       2,158    5.4     S  __update_load_avg_cfs_rq
+       2,107    5.3     S  update_curr
+       1,966    4.9     S  decay_load
+       1,536    3.8     S  update_load_avg
+       1,516    3.8     S  __schedule
+       1,511    3.8     S  min_vruntime_update.isra.0
+       1,266    3.2     M  _trap_handler
+       1,203    3.0     S  __enqueue_entity
+       1,114    2.8     S  div_u64
+       1,075    2.7     S  __accumulate_pelt_segments
+       1,067    2.7     S  update_rq_clock
+         977    2.4     S  __dequeue_entity
+         949    2.4     S  cfs_rq_clock_pelt
+         871    2.2     S  update_cfs_rq_load_avg
+         698    1.7     S  calc_delta_fair
+         678    1.7     S  vruntime_eligible
+         663    1.7     M  sbi_trap_handler
+         641    1.6     S  sched_clock_noinstr
+         638    1.6     S  pick_task_fair
+         630    1.6     S  __rb_insert_augmented
+         581    1.5     S  ret_from_exception
+         564    1.4     S  dl_scaled_delta_exec
+         555    1.4     S  update_curr_dl_se
+         540    1.4     S  pick_next_task_fair
+         510    1.3     S  pick_eevdf
+         479    1.2     S  update_curr_task
+         469    1.2     S  update_min_vruntime
+         454    1.1     S  cpuacct_charge
+         453    1.1     S  min_vruntime_cb_propagate

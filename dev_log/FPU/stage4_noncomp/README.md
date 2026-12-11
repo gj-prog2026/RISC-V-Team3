@@ -1,8 +1,16 @@
 # Stage 4: Non-computational unit
 
+[← Previous: stage 3, div/sqrt](../stage3_divsqrt/README.md) · [FPU dev log index](../README.md)
+
 The non-computational ("noncomp") unit handles the FP instructions that don't do arithmetic: sign injection, min/max, compare and classify. None of them need rounding, normalising or a loop. They only look at the sign bit, the class of each operand and an integer compare of the bit patterns. So the whole unit is **combinational logic followed by a single output register**: a result is ready one cycle after the handshake, and the unit can take a new instruction every cycle.
 
+The output register was there in order to break a long chain of combinational logic, taking into account the result need to go through arbiter as well.
+
 This page explains what each instruction has to do, how each block works, why it was designed that way, and how the unit was verified.
+
+The noncomp top is laid out like this:
+
+![noncomp top structure](images/noncomp_top_structure.jpeg)
 
 ---
 
@@ -21,29 +29,7 @@ The only exception flag these instructions can raise is **NV** (invalid). DZ, OF
 
 ---
 
-## 2. Interface
-
-The ports follow the same pattern as the FMA and div/sqrt units, so the FPU dispatch and output arbiter can treat all units the same way.
-
-| Port | Width | Dir | Meaning |
-|---|---|---|---|
-| `operands_i[3]` | 3 × 32 | in | `[0]` = rs1, `[1]` = rs2, `[2]` unused. Kept as a 3-element array so it matches the FMA port. |
-| `op_i` | 4 | in | `SGNJ`, `MINMAX`, `CMP` or `CLASSIFY` |
-| `rnd_mode_i` | 3 | in | not a rounding mode here: it carries the instruction's **funct3** (see 3.1) |
-| `tag_i` | 6 | in | destination register + regfile select, carried through unchanged |
-| `in_valid_i` / `in_ready_o` | 1 / 1 | in / out | input handshake |
-| `out_valid_o` / `out_ready_i` | 1 / 1 | out / in | output handshake. The result is held until it is taken. |
-| `flush_i` | 1 | in | drops the result in the output register |
-| `result_o` | 32 | out | result (FP value, or integer for `CMP` / `CLASSIFY`) |
-| `status_o` | 5 | out | flags `{NV, DZ, OF, UF, NX}`; only NV can be 1 |
-| `tag_o` | 6 | out | tag of the instruction in `result_o` |
-| `busy_o` | 1 | out | the output register holds a result that hasn't been taken yet |
-
-Unlike the other two units, `noncomp_top` has **no `op_mod_i` port**: none of the four operations has a variant that needs it. (The conversions planned for this unit will need one, see section 7.)
-
----
-
-## 3. Overview
+## 2. Overview
 
 ```
  operands_i[0] = a ─┬─► fpu_unpack ─► sa, class_a ─┬──────────────────────────► classify ──────► class_result ─┐
@@ -63,15 +49,15 @@ All four results are computed in parallel every cycle, and `noncomp_resultmux` p
 
 ---
 
-## 4. Block by block
+## 3. Block by block
 
-### 4.1 Decode (`noncomp_decode`)
+### 3.1 Decode (`noncomp_decode`)
 
 - `op_i` is mapped to a 2-bit `op_sel` (`NC_SGNJ`, `NC_MINMAX`, `NC_CMP`, `NC_CLASS`, defined in `fpu_pkg`).
-- **funct3 comes in on `rnd_mode_i`.** For these instructions, bits [14:12] of the encoding hold funct3 (J / JN / JX, MIN / MAX, LE / LT / EQ) and not a rounding mode (see the encoding diagram in 4.2). The core already sends those bits to the FPU as `rnd_mode_i`, so the unit reuses that port. There's no need for an extra port.
+- **funct3 comes in on `rnd_mode_i`.** For these instructions, bits [14:12] of the encoding hold funct3 (J / JN / JX, MIN / MAX, LE / LT / EQ) and not a rounding mode (see the encoding diagram in 3.2). The core already sends those bits to the FPU as `rnd_mode_i`, so the unit reuses that port. There's no need for an extra port.
 - **Default is `NC_SGNJ`.** If an unexpected `op_i` ever arrives, sign injection is the safest choice because it never raises any flags, so a bad decode can't corrupt `fflags`.
 
-### 4.2 Sign injection (`noncomp_sign_logic`)
+### 3.2 Sign injection (`noncomp_sign_logic`)
 
 ![RISC-V spec v2.2: sign-injection instructions](images/manual_logic_for_result_sign_in_fsgnj_variants.png)
 
@@ -86,11 +72,11 @@ The result keeps every bit of rs1 except the sign bit, and the sign comes from t
 `noncomp_top` then builds `sgnj_result = {sign_eff, a[30:0]}`.
 
 - **Only 2 bits of funct3 are needed.** The decode block passes 3 bits, but the valid values are 0 to 2, so `sign_logic` takes `funct3[1:0]`.
-- **The raw bits of `a` are used, not the unpacked mantissa.** Sign injection must not change the rest of the number. In particular it must **not canonicalise NaNs** (see the spec text in 4.4): `fneg.s` of an sNaN must give the same sNaN with the sign flipped. Taking `a[30:0]` straight from the input keeps the NaN payload exactly.
+- **The raw bits of `a` are used, not the unpacked mantissa.** Sign injection must not change the rest of the number. In particular it must **not canonicalise NaNs** (see the spec text in 3.4): `fneg.s` of an sNaN must give the same sNaN with the sign flipped. Taking `a[30:0]` straight from the input keeps the NaN payload exactly.
 - **No flags.** Sign injection is a bit operation, so it never raises NV, even with an sNaN input.
 - The pseudo-instructions come for free: `fmv.s rx, ry` = `fsgnj.s rx, ry, ry`, `fneg.s` = `fsgnjn.s`, `fabs.s` = `fsgnjx.s` (because `s ^ s = 0`).
 
-### 4.3 Magnitude compare and less-than / equal
+### 3.3 Magnitude compare and less-than / equal
 
 Compare and min/max both need to know whether a < b and whether a == b. Those two signals are shared by both blocks.
 
@@ -117,7 +103,7 @@ lt = (mag_lt & ~sa & ~sb)              // 1. both positive: smaller magnitude is
 - **lt case 3:** a negative and b positive normally means a < b, **except** for −0 vs +0, which are equal. So `both_zero` is removed.
 - NaNs are not handled here. `lt` and `eq` are meaningless when either input is NaN, and the `cmp` and `minmax` blocks check for NaN before using them.
 
-### 4.4 Min / max (`noncomp_minmax`)
+### 3.4 Min / max (`noncomp_minmax`)
 
 ![RISC-V spec v2.2: FMIN/FMAX NaN rules and sign-injection NaN rule](images/manual_logic_for_fmin_sign_inj_NaN_case.png)
 
@@ -143,7 +129,7 @@ fmax:  ~pick_a ? a : b
 - **`is_max = funct3[0]`:** `000` is min and `001` is max, so only bit 0 is needed.
 - **NV is raised for any sNaN**, even when the result is a number. That's why `nv = any_snan` is set at the top, before the result is chosen.
 
-### 4.5 Compare (`noncomp_cmp`)
+### 3.5 Compare (`noncomp_cmp`)
 
 | funct3 | Instruction | Result is 1 when | NV when |
 |---|---|---|---|
@@ -156,7 +142,7 @@ fmax:  ~pick_a ? a : b
 - **Outputs are set at the top of `always_comb`.** `nv` and `cmp_result` get default values before the `case`, so every path assigns them. Otherwise a path that doesn't assign them would infer a latch and hold the previous value.
 - The result is a **32-bit integer** (0 or 1) because it's written to the integer regfile.
 
-### 4.6 Classify (`noncomp_classify`)
+### 3.6 Classify (`noncomp_classify`)
 
 ![IEEE 754-2019: the floating-point data that can be represented](images/IEEE754_2019_fp_def.png)
 
@@ -175,7 +161,7 @@ IEEE 754 defines exactly the kinds of data a float can hold (above): signed zero
 - **NaNs ignore the sign.** Bits 8 and 9 don't have a + and − version, so the sign isn't checked for them.
 - The classes are mutually exclusive, so the `if / else if` chain always sets exactly one bit. `mask = '0` at the top again avoids a latch.
 
-### 4.7 Result mux (`noncomp_resultmux`)
+### 3.7 Result mux (`noncomp_resultmux`)
 
 `op_sel` picks the result and the matching NV:
 
@@ -188,7 +174,7 @@ IEEE 754 defines exactly the kinds of data a float can hold (above): signed zero
 
 `nv = 0` is set before the `case`, so sign injection and classify can never raise a flag, even though the min/max and compare blocks are always computing in the background.
 
-### 4.8 Output register (`noncomp_out_reg`)
+### 3.8 Output register (`noncomp_out_reg`)
 
 The datapath before this point is fully combinational: unpack → 31-bit magnitude compare → lt/eq → min/max → result mux. Sending that straight into the FPU output arbiter and the writeback path would make **one long combinational path**. So a register was added at the output to break it, at the cost of 1 cycle of latency.
 
@@ -205,7 +191,7 @@ load       = in_valid_i & in_ready_o
 
 ---
 
-## 5. File map
+## 4. File map
 
 | File | Role |
 |---|---|
@@ -224,7 +210,7 @@ load       = in_valid_i & in_ready_o
 
 ---
 
-## 6. Verification
+## 5. Verification
 
 The unit is tested as a whole with **Verilator + GoogleTest** (`tests/tb/fpu/noncomp/noncomp_top_tb.cpp`). Each block is only a few lines of logic, so one top-level testbench with a full reference model covers every block and the handshake too.
 
@@ -263,7 +249,7 @@ All 14 tests pass.
 
 ---
 
-## 7. Next steps
+## 6. Next steps
 
 - **Conversions (`F2I` / `I2F`) are not in this unit yet.** The stage 1 plan puts `fcvt.w[u].s` and `fcvt.s.w[u]` here as well, and `fpu_op` already has `F2I` / `I2F`. Unlike the four ops above, they need rounding (through the shared `fpu_rounder`), raise NX/NV, and need an `op_mod_i` port for the signed/unsigned variants.
 - **`fmv.x.w` / `fmv.w.x`** (moving raw bits between the int and FP regfiles) aren't handled yet. `fmv.x.w` shares its opcode and funct5 with `fclass.s` (funct3 `000` vs `001`), so the decode has to tell them apart. They could also be done in the core without going through the FPU at all.
@@ -277,3 +263,7 @@ All 14 tests pass.
 "IEEE Standard for Floating-Point Arithmetic," in IEEE Std 754-2019 (Revision of IEEE 754-2008), pp. 1–84, 22 July 2019, doi: 10.1109/IEEESTD.2019.8766229.
 
 A. Waterman and K. Asanović (eds.), *The RISC-V Instruction Set Manual, Volume I: User-Level ISA*, Version 2.2, May 2017, chapter 8 ("F" Standard Extension). Source of the sign-injection and min/max screenshots above.
+
+---
+
+[Next: stage 5, conversion →](../stage5_conv/README.md)

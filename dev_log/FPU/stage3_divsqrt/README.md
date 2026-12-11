@@ -1,6 +1,12 @@
 # Stage 3: Div/Sqrt unit
 
+[← Previous: stage 2, FMA](../stage2_fma/README.md) · [FPU dev log index](../README.md)
+
 The div/sqrt unit computes `fdiv.s` and `fsqrt.s`. Unlike the FMA, it is **multicycle and not pipelined**: it runs a loop that produces two result bits per clock and works on one instruction at a time. This page explains the algorithm, how each part of the unit works, and how it was verified.
+
+The div/sqrt top is laid out like this:
+
+![divsqrt top structure](images/divsqrt_top_structure.jpeg)
 
 ---
 
@@ -329,3 +335,7 @@ The second shows the end of the run: all 16 tests pass.
 
 - **RMM is not covered at the top level.** The host has no round-to-nearest-max-magnitude mode, so the random tests only use RNE/RTZ/RDN/RUP. RMM goes through the same `fpu_rounder` that was tested with RMM in stage 2, but a few directed RMM tie cases for div/sqrt would close the gap.
 - **FPU top:** connect `divsqrt_top` next to `fma_top` behind the FPU dispatch and the round-robin output arbiter from the stage 1 plan. Because `in_ready_o` is low for ~16 cycles, the dispatch has to stall only div/sqrt instructions while FMA instructions keep issuing. As with the MDU, results can then finish out of order, so the core must use `tag_o`.
+
+---
+
+[Next: stage 4, noncomp →](../stage4_noncomp/README.md)

@@ -104,37 +104,7 @@ The quotient is `0011 = 3`. The remainder is `1`, which isn't negative, so no fi
 ---
 
 ## 4. Block overview
-
-```
-               a_i, b_i, a_signed, b_signed, is_rem, tag_i
-                                  │
-     ┌────────────────────────────┼────────────────────────────┐
-     │ PRE (combinational, in the handshake cycle)              │
-     │  div_zero_detect → b_zero                                │
-     │  div_sign_logic  → a_neg, b_neg, neg_quot, neg_rem       │
-     │  div_negate ×2   → |a|, |b|                              │
-     │  div_special_case→ is_special, special_result            │
-     └──────────────┬─────────────────────────────┬─────────────┘
-                    │ loop_load                   │ special_take
-                    ▼                             │ (skip the loop)
-           ┌──────────────────┐                   │
-           │ div_loop_reg (R1) │◄──┐              │
-           │ w, xq, |b|, signs,│   │ loop_iter    │
-           │ is_rem, tag       │   │              │
-           └────────┬──────────┘   │              │
-                    ▼              │              │
-           div_step → div_step ────┘ (UNROLL = 2 steps per cycle)
-                    │
-                    ▼  (POST)
-           div_post: remainder fix-up, sign correction, pick q or r
-                    │                             │
-                    ▼                             ▼
-           ┌─────────────────────────────────────────────┐
-           │ div_out_reg (R2): result_o, tag_o           │
-           └─────────────────────────────────────────────┘
-                      div_fsm drives loop_load, loop_iter,
-                      out_load, special_take, valid/ready/busy
-```
+[divider top structure diagram](images/divider_top_structure.jpeg)
 
 ---
 

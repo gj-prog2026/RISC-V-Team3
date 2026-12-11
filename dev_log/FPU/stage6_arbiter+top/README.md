@@ -1,5 +1,7 @@
 # Stage 6: Output arbiter, FPU top and FP register file
 
+[← Previous: stage 5, conversion](../stage5_conv/README.md) · [FPU dev log index](../README.md)
+
 This is the final stage of the FPU. The four execution units from stages 2–5 are put behind a single interface, the one planned in stage 1:
 
 - a **dispatch** decoder that sends each instruction to the right unit,
@@ -339,3 +341,7 @@ The FPU is now complete as a standalone block. To integrate it, the core has to 
   - FP and FP↔int writeback paths
   - FP registers added to the hazard unit's scoreboard
 - **End-to-end tests:** assembly programs using F instructions (dot products, `sqrt`, conversions) checked through `fa0` and the integer result register.
+
+---
+
+[Next: stage 7, Quartus synthesis →](../stage7_quartus_analysis/README.md)

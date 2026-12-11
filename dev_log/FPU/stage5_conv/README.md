@@ -1,6 +1,12 @@
 # Stage 5: Conversion unit
 
+[← Previous: stage 4, noncomp](../stage4_noncomp/README.md) · [FPU dev log index](../README.md)
+
 The conversion unit handles `fcvt.s.w` / `fcvt.s.wu` (integer → float, **I2F**) and `fcvt.w.s` / `fcvt.wu.s` (float → integer, **F2I**). It is a **2-stage pipeline**: a result comes out 2 cycles after the handshake, and a new instruction can go in every cycle.
+
+The conversion top is laid out like this:
+
+![conv top structure](images/conv_top_structure.jpeg)
 
 > **Status:** both lanes are done and verified. The I2F lane was built and verified on its own first. The F2I lane was then added next to it in `conv_top`, and the whole unit was re-verified (14/14 tests).
 
@@ -351,3 +357,7 @@ cd tests/tb/fpu/conv && ./verify_conv_top.sh
 
 - Possible optimisation: `fpu_unpack` normalises subnormals with a priority encoder and shifter. F2I doesn't need that, since every subnormal clamps to `shamt = 33` anyway. A lighter unpack (class bits + raw exponent) would shorten stage 1 if it turns out to be the critical path.
 - **FPU top:** connect `conv_top` next to `fma_top`, `divsqrt_top` and `noncomp_top` behind the FPU dispatch and output arbiter. `F2I` results go to the **integer** regfile, so the core must set the regfile-select bit in `tag_i` for them.
+
+---
+
+[Next: stage 6, arbiter and FPU top →](../stage6_arbiter+top/README.md)

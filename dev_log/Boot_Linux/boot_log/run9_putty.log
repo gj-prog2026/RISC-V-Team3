@@ -1,0 +1,407 @@
+=~=~=~=~=~=~=~=~=~=~=~= PuTTY log 2026.12.08 22:34:59 =~=~=~=~=~=~=~=~=~=~=~=
+
+~ # mount -t proc proc /proc
+~ # mount -t devtmpfs devtmpfs /dev
+~ # while true; do grep pgfault /proc/vmstat; sleep 30; done &
+~ # pgfault 386
+ [Jpgfault 574
+pgfault 757
+kill $!
+~ # pgfault 943
+
+~ # ps
+PID   USER     COMMAND
+    1 root     /bin/sh
+    2 root     [kthreadd]
+    3 root     [pool_workqueue_]
+    4 root     [kworker/R-kvfre]
+    5 root     [kworker/R-rcu_g]
+    6 root     [kworker/R-sync_]
+    7 root     [kworker/R-slub_]
+    8 root     [kworker/R-netns]
+    9 root     [kworker/0:0-eve]
+   10 root     [kworker/0:0H-ev]
+   11 root     [kworker/0:1-eve]
+   12 root     [kworker/u4:0-ev]
+   13 root     [kworker/R-mm_pe]
+   14 root     [rcu_tasks_trace]
+   15 root     [ksoftirqd/0]
+   16 root     [rcu_sched]
+   17 root     [rcu_exp_par_gp_]
+   18 root     [rcu_exp_gp_kthr]
+   19 root     [migration/0]
+   20 root     [cpuhp/0]
+   21 root     [kdevtmpfs]
+   22 root     [kworker/R-inet_]
+   23 root     [kauditd]
+   24 root     [khungtaskd]
+   25 root     [oom_reaper]
+   26 root     [kworker/R-write]
+   27 root     [kcompactd0]
+   28 root     [kworker/R-devfr]
+   29 root     [watchdogd]
+   30 root     [kswapd0]
+   31 root     [kworker/0:1H]
+   32 root     [kworker/u4:1]
+   33 root     [kworker/u4:2-ev]
+   44 root     ps
+~ # while true; do date +%T; grep pgfault /proc/vmstat; sleep 30; done &
+~ # 00:23:18
+pgfault 1280
+00:24:34
+pgfault 1551
+echo hi | cat | cat | cat &
+~ # h[Jhi
+02:32:12
+pgfault 2147
+02:34:58
+pgfault 2421
+02:36:16
+pgfault 2695
+02:37:37
+pgfault 2968
+02:38:55
+pgfault 3243
+02:40:13
+pgfault 3516
+02:41:34
+pgfault 3792
+02:42:55
+pgfault 4069
+02:44:10
+pgfault 4340
+02:45:28
+pgfault 4613
+02:46:48
+pgfault 4888
+02:48:05
+pgfault 5164
+02:49:24
+pgfault 5441
+02:50:43
+pgfault 5713
+02:52:01
+pgfault 5984
+02:53:21
+pgfault 6258
+02:54:41
+pgfault 6531
+02:56:01
+pgfault 6809
+02:57:21
+pgfault 7081
+02:58:35
+pgfault 7355
+02:59:53
+pgfault 7630
+03:01:13
+pgfault 7905
+03:02:32
+pgfault 8181
+03:03:56
+pgfault 8457
+03:05:13
+pgfault 8732
+03:06:29
+pgfault 9005
+03:07:48
+pgfault 9278
+03:09:07
+pgfault 9551
+03:10:25
+pgfault 9827
+03:11:43
+pgfault 10101
+03:13:00
+pgfault 10374
+03:14:20
+pgfault 10649
+03:15:40
+pgfault 10925
+03:17:00
+pgfault 11201
+03:18:20
+pgfault 11475
+03:19:44
+pgfault 11750
+03:21:04
+pgfault 12027
+03:22:21
+pgfault 12298
+03:23:42
+pgfault 12573
+03:25:04
+pgfault 12847
+03:26:23
+pgfault 13123
+03:27:41
+pgfault 13397
+03:29:00
+pgfault 13669
+03:30:13
+pgfault 13943
+03:31:30
+pgfault 14218
+[12712.125884] random: crng init done
+03:32:50
+pgfault 14493
+03:34:08
+pgfault 14767
+03:35:26
+pgfault 15044
+03:36:47
+pgfault 15319
+03:38:01
+pgfault 15595
+03:39:19
+pgfault 15866
+03:40:38
+pgfault 16142
+03:41:58
+pgfault 16417
+03:43:18
+pgfault 16687
+03:44:36
+pgfault 16959
+03:45:56
+pgfault 17236
+03:47:15
+pgfault 17510
+03:48:37
+pgfault 17781
+03:49:53
+pgfault 18054
+03:51:12
+pgfault 18328
+03:52:32
+pgfault 18603
+03:53:51
+pgfault 18877
+03:55:09
+pgfault 19150
+03:56:26
+pgfault 19423
+03:57:50
+pgfault 19699
+03:59:10
+pgfault 19974
+04:00:27
+pgfault 20249
+04:01:47
+pgfault 20520
+04:03:08
+pgfault 20797
+04:04:25
+pgfault 21072
+04:05:41
+pgfault 21348
+04:06:58
+pgfault 21622
+04:08:20
+pgfault 21896
+04:09:38
+pgfault 22170
+04:10:58
+pgfault 22445
+04:12:14
+pgfault 22718
+04:13:39
+pgfault 22992
+04:14:59
+pgfault 23267
+04:16:14
+pgfault 23543
+04:17:32
+pgfault 23820
+04:18:48
+pgfault 24092
+04:20:10
+pgfault 24369
+04:21:29
+pgfault 24646
+04:22:47
+pgfault 24919
+04:24:06
+pgfault 25193
+04:25:23
+pgfault 25464
+04:26:40
+pgfault 25741
+04:27:59
+pgfault 26016
+04:29:16
+pgfault 26289
+04:30:31
+pgfault 26566
+04:31:50
+pgfault 26838
+04:33:10
+pgfault 27113
+04:34:32
+pgfault 27387
+04:35:50
+pgfault 27660
+04:37:09
+pgfault 27932
+04:38:24
+pgfault 28208
+04:39:40
+pgfault 28481
+04:40:55
+pgfault 28757
+04:42:16
+pgfault 29032
+04:43:35
+pgfault 29308
+04:44:58
+pgfault 29582
+04:46:18
+pgfault 29855
+04:47:33
+pgfault 30131
+04:48:56
+pgfault 30404
+04:50:11
+pgfault 30678
+04:51:33
+pgfault 30955
+04:52:47
+pgfault 31230
+04:54:06
+pgfault 31506
+04:55:25
+pgfault 31781
+04:56:43
+pgfault 32055
+04:58:04
+pgfault 32328
+04:59:23
+pgfault 32604
+05:00:40
+pgfault 32879
+05:02:04
+pgfault 33155
+05:03:22
+pgfault 33431
+05:04:43
+pgfault 33706
+05:05:59
+pgfault 33979
+05:07:23
+pgfault 34255
+05:08:43
+pgfault 34529
+05:10:05
+pgfault 34801
+05:11:27
+pgfault 35075
+05:12:45
+pgfault 35350
+05:14:01
+pgfault 35623
+05:15:16
+pgfault 35897
+05:16:34
+pgfault 36169
+05:17:55
+pgfault 36444
+05:19:11
+pgfault 36719
+05:20:29
+pgfault 36993
+05:21:47
+pgfault 37264
+05:23:05
+pgfault 37538
+05:24:25
+pgfault 37815
+05:25:40
+pgfault 38088
+05:26:58
+pgfault 38365
+05:28:16
+pgfault 38641
+05:29:35
+pgfault 38915
+05:30:51
+pgfault 39192
+05:32:07
+pgfault 39465
+05:33:26
+pgfault 39740
+05:34:43
+pgfault 40014
+05:36:04
+pgfault 40289
+05:37:22
+pgfault 40564
+05:38:35
+pgfault 40839
+05:39:52
+pgfault 41109
+05:41:11
+pgfault 41382
+05:42:30
+pgfault 41655
+05:43:46
+pgfault 41931
+05:45:07
+pgfault 42204
+05:46:27
+pgfault 42476
+05:47:43
+pgfault 42755
+05:49:01
+pgfault 43026
+05:50:18
+pgfault 43301
+05:51:37
+pgfault 43574
+05:52:56
+pgfault 43849
+05:54:10
+pgfault 44122
+05:55:28
+pgfault 44394
+05:56:46
+pgfault 44668
+05:58:05
+pgfault 44942
+05:59:28
+pgfault 45216
+06:00:43
+pgfault 45490
+06:02:01
+pgfault 45763
+06:03:22
+pgfault 46037
+06:04:42
+pgfault 46311
+06:06:00
+pgfault 46583
+06:07:21
+pgfault 46858
+06:08:41
+pgfault 47130
+06:09:58
+pgfault 47404
+06:11:14
+pgfault 47676
+06:12:34
+pgfault 47947
+06:13:51
+pgfault 48225
+06:15:08
+pgfault 48500
+06:16:26
+pgfault 48774
+06:17:46
+pgfault 49048
+06:19:01
+pgfault 49321
+06:20:24
+pgfault 49595
+06:21:40
+pgfault 49868
+06:22:58
+pgfault 50143

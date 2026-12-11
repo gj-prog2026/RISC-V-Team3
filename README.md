@@ -146,13 +146,16 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 | B6 | Boot ROM | [Boot ROM](dev_log/Bootrom/Bootrom.md) |
 | B7 | UART | [UART](dev_log/UART/uart.md) |
 | B8 | UART loader | [UART loader](dev_log/UART_loader/uart_loader.md) |
+| B9 | Board B to C link | [Connecting the FPGAs](dev_log/Connect_FPGAs/debug_log.md) |
+| B10-B11 | Linux boot (simulation and FPGA) | [Booting Linux](dev_log/Boot_Linux/README.md) |
 
 ### 3.3 Board C extensions
 
 | # | Feature | Dev log |
 |---|---------|---------|
-| C1 | F extension: FPU | [Planning](dev_log/FPU/stage1_planning/stage1.md), [FMA](dev_log/FPU/stage2_fma/stage2_fma.md), [Div/sqrt](dev_log/FPU/stage3_divsqrt/stage3_divsqrt.md), [Non-computational](dev_log/FPU/stage4_noncomp/stage4_noncomp.md), [Conversions](dev_log/FPU/stage5_conv/stage5_conv.md), [Arbiter and top](dev_log/FPU/stage6_arbiter+top/stage6_arbiter+top.md), [Quartus analysis](dev_log/FPU/stage7_quartus_analysis/stage7_quartus_analysis.md) |
+| C1 | F extension: FPU | [FPU log index](dev_log/FPU/README.md): [Planning](dev_log/FPU/stage1_planning/README.md), [FMA](dev_log/FPU/stage2_fma/README.md), [Div/sqrt](dev_log/FPU/stage3_divsqrt/README.md), [Non-computational](dev_log/FPU/stage4_noncomp/README.md), [Conversions](dev_log/FPU/stage5_conv/README.md), [Arbiter and top](dev_log/FPU/stage6_arbiter+top/README.md), [Quartus analysis](dev_log/FPU/stage7_quartus_analysis/README.md), [Demo](dev_log/FPU/stage8_demo/stage8_demo.md) |
 | C2 | F extension: integration | [FPU integration](dev_log/CPU_core/fpu_integration/fpu_integration.md) |
+| C3-C5 | Peripherals: GPIO, 7-segment, SPI, PWM, UART | [Peripherals overview](dev_log/Peripherals/peripherals.md), [GPIO](dev_log/Peripherals/GPIO/README.md), [7-segment](dev_log/Peripherals/SEG7/README.md), [SPI](dev_log/Peripherals/SPI/README.md), [PWM](dev_log/Peripherals/PWM/pwm.md), [UART](dev_log/Peripherals/UART/uart.md) |
 
 ---
 

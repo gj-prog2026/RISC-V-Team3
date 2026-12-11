@@ -1,5 +1,7 @@
 # Stage 7: Quartus synthesis of the FPU
 
+[← Previous: stage 6, arbiter and FPU top](../stage6_arbiter+top/README.md) · [FPU dev log index](../README.md)
+
 Stages 2–6 only checked the FPU in simulation (Verilator + GoogleTest). Simulation shows the RTL computes the right values. It doesn't show what hardware the RTL turns into, or whether a synthesis tool keeps all of it. This stage runs `fpu_top` on its own through **Quartus Analysis & Synthesis** to answer three questions:
 
 - does the whole FPU synthesise cleanly as written (no latches, no logic accidentally optimised away)?
