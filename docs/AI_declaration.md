@@ -38,16 +38,21 @@ I wrote the RTL for the FPU, MDU, Sv32 MMU, S-mode support, UART and PWM, and th
 
 ## Bertha
 
-| File(s) | Whole / Partial | What AI did | What I did |
+| File(s) | Whole/ Partial | What AI did | What I did |
 |---|---|---|---|
-| `tests/tb/Cache_LSU/directmap/dm_cache_tb.cpp`, `cache_top_tb.cpp`<br>`tests/tb/Cache_LSU/twoway/tw_cache_tb.cpp`, `tw_cache_top_tb.cpp`<br>`tests/tb/Cache_LSU/twoway4/tw4_cache_tb.cpp`, `tw4_cache_top_tb.cpp`<br>`tests/tb/Cache_LSU/run_*.sh` | Whole | Wrote the cache/LSU testbenches and run scripts | Wrote the cache RTL; ran and debugged |
-| `tests/tb/resultmux_tb.cpp`, `run_resultmux_tb.sh` | Whole | Wrote the testbench and script | Ran it |
-| `tests/boot/bootrom.S`, `memmap.inc`, `board.dts`, `fake_sbi.S`, `fake_kernel.S`, `mkflash.py`, `run_boot_tb.sh` | Whole | Wrote the boot-ROM test setup | Ran the boot tests |
-| `tests/asm/fencei.s`, `tests/tb/fencei/fencei_tb.cpp`, `fencei_tb_top.sv`, `run_fencei_tb.sh` | Whole | Wrote the fence.i test and testbench | Ran them |
-| `rtl/Memory/sdram_ctrl.sv`, `rtl/Memory/mem_arbiter.sv` | _Bertha to fill in_ | _Bertha to fill in_ | _Bertha to fill in_ (burst logic by Ginger – see her section) |
-| `tests/tb/memory/sdram_model.sv`, `sdram_tb_top.sv`, `mem_system_tb_top.sv`, `two_cache_tb_top.sv`, `sdram_tb.cpp`, `mem_arbiter_tb.cpp`, `two_cache_tb.cpp`, `run_*.sh` | Whole | Wrote the SDRAM model, wrappers, testbenches and scripts | Ran and debugged (burst tests added by Ginger – see her section) |
-| `rtl/Cache/icache/icache_lines.sv`, `tests/tb/icache/icache_tb.cpp`, `run_icache_tb.sh` | _Bertha to fill in_ | _Bertha to fill in_ | Extended the icache testbench (original by Ginger with Claude – see her section) |
-| `tests/tb/uart_loader_tb.cpp`, `tests/boot/run_uart_loader_tb.sh`, `loader_target.S`, `fpga/uart_loader.s`, `uart_load.py`, `build.sh`, `sdram_diag.s` | Whole | Wrote the UART loader, its testbench and the FPGA scripts | Ran them on the board |
+| `tests/tb/Cache_LSU/directmap/dm_cache_tb.cpp`<br>`tests/tb/Cache_LSU/twoway/tw_cache_tb.cpp`, `tw_cache_top_tb.cpp`<br>`tests/tb/Cache_LSU/twoway4/tw4_cache_tb.cpp`, `tw4_cache_top_tb.cpp` | Whole | Wrote the testbenches for the direct-mapped, 2-way and 2-way 4-word caches | Designed and wrote the cache and LSU RTL (drew the diagrams by hand), ran the tests and fixed the bugs they found |
+| `tests/tb/Cache_LSU/directmap/cache_top_tb.cpp`<br>`tests/tb/Cache_LSU/run_cache_top_tb.sh`, `run_tw_cache_tb.sh`, `run_tw_cache_top_tb.sh`, `run_tw4_cache_tb.sh`, `run_tw4_cache_top_tb.sh` | Partial | Wrote the first versions of the cache + LSU testbench and the run scripts | Changed them to fit the repo layout and file names, then ran them |
+| `tests/tb/resultmux_tb.cpp`, `tests/tb/run_resultmux_tb.sh` | Whole | Wrote the result mux testbench and its run script | Wrote `resultmux.sv` and ran the test |
+| `tests/boot/bootrom.S`, `memmap.inc`, `board.dts`, `fake_sbi.S`, `fake_kernel.S`, `mkflash.py`, `run_boot_tb.sh` | Whole | Wrote the boot ROM program, memory map, device tree, fake OpenSBI and kernel images, flash image script and boot test script | Added the boot ROM to the CPU RTL (reset PC, ROM fetch path) and ran the boot test |
+| `tests/asm/fencei.s`, `tests/tb/fencei/fencei_tb.cpp`, `fencei_tb_top.sv`, `run_fencei_tb.sh` | Partial | Wrote the fence.i test program, unit testbench, wrapper and run script | Added Zifencei to the pipeline by hand, step by step, made small edits to the test files, and ran them |
+| `rtl/Memory/sdram_ctrl.sv`, `rtl/Memory/mem_arbiter.sv` | Partial | Chose the design and wrote the first versions: the SDRAM controller (init, refresh, 2-beat word access, DQM byte writes) and the fixed-priority arbiter (D-cache, then I-cache, then PTW) | Brought them into the repo, gave the I-cache memory ports, wired both caches through the arbiter in `top.sv` with `USE_SDRAM`, and debugged them on the DE10-Lite (burst logic by Ginger – see her section) |
+| `tests/tb/memory/sdram_model.sv`, `sdram_tb_top.sv`, `mem_system_tb_top.sv`, `two_cache_tb_top.sv`, `tw4_data_cache_copy.sv`, `sdram_tb.cpp`, `mem_arbiter_tb.cpp`, `two_cache_tb.cpp` | Whole | Wrote the SDRAM timing-checker model, the wrappers and the three testbenches | Ran them at 50 and 100 MHz (burst tests added by Ginger – see her section) |
+| `tests/tb/memory/run_sdram_tb.sh`, `run_mem_arbiter_tb.sh`, `run_two_cache_tb.sh` | Partial | Wrote the run scripts | Changed them for the repo paths and ran them |
+| `rtl/Cache/icache/icache_lines.sv` | Whole | Wrote the 4-word-line store for the I-cache, following Ginger's task brief | Applied it and ran the I-cache tests |
+| `tests/tb/icache/icache_tb.cpp`, `run_icache_tb.sh` | Partial | Extended the testbench for 4-word lines with a burst memory model and 4 new tests | Ran it (original testbench by Ginger with Claude – see her section) |
+| `tests/tb/uart_loader_tb.cpp`, `tests/boot/run_uart_loader_tb.sh`, `tests/boot/loader_target.S`, `fpga/uart_loader.s`, `fpga/uart_load.py`, `fpga/build.sh` | Whole | Wrote the UART loader, the PC upload script, the FPGA build script and the loader testbench | Ran it in simulation and on the board |
+| `fpga/sdram_diag.s` | Partial | Wrote the SDRAM diagnostic program | Made small changes and ran it on the DE10-Lite to find the SDRAM beat-0 bug |
+
 
 ---
 
