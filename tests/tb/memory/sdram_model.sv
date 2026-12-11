@@ -5,7 +5,7 @@
 //every broken rule prints "SDRAM ERROR" and adds 1 to Errors
 //timings are in ns, CLK_NS is the clock period, so the same model checks 50 and 100 MHz
 /* verilator lint_off BLKSEQ */
-/* verilator lint_off UNUSEDSIGNAL */
+/* verilator lint_off UNUSED */
 /* verilator lint_off WIDTH */   //sim-only model, int/longint maths
 module sdram_model #(
     parameter int CLK_NS   = 20,

@@ -12,7 +12,7 @@ if [ "$(uname)" == "Darwin" ]; then
 fi
 
 mkdir -p obj_dir
-verilator -Wall -Wno-UNUSEDSIGNAL --cc --exe --build -j 0 \
+verilator -Wall -Wno-UNUSED --cc --exe --build -j "$(nproc)" \
     "$RTL/gpio.sv" \
     "$TB/gpio_tb.cpp" \
     --top-module gpio -Mdir "$PWD/obj_dir/gpio" -o Vgpio \

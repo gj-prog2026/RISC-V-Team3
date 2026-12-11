@@ -13,7 +13,7 @@ initial begin
     // synthesis translate_off
     $display("Loading rom.");
     // synthesis translate_on
-    $readmemh("tests/test_instr_bytes.mem", mem_array);
+    $readmemh("program.hex", mem_array);
 end
 
 always_comb begin

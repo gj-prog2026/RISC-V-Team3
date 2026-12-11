@@ -1,9 +1,9 @@
-#include "Valign_shifter.h"
+#include "Vfma_align_shifter.h"
 #include "gtest/gtest.h"
 #include "verilated.h"
 #include <random>
 
-Valign_shifter* top;
+Vfma_align_shifter* top;
 
 // NOTE: ports assumed: shamt[6:0], mant_c[23:0] -> c_al[74:0]
 
@@ -108,7 +108,7 @@ TEST_F(TestAlign, RandomAgainstModel) {
 }
 
 int main(int argc, char **argv) {
-    top = new Valign_shifter;
+    top = new Vfma_align_shifter;
     testing::InitGoogleTest(&argc, argv);
     int res = RUN_ALL_TESTS();
     top->final();

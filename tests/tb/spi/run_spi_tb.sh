@@ -12,7 +12,7 @@ if [ "$(uname)" == "Darwin" ]; then
 fi
 
 mkdir -p obj_dir
-verilator -Wall -Wno-UNUSEDSIGNAL --cc --exe --build -j 0 \
+verilator -Wall -Wno-UNUSED --cc --exe --build -j "$(nproc)" \
     "$RTL/spi_master.sv" \
     "$TB/spi_tb.cpp" \
     --top-module spi_master -Mdir "$PWD/obj_dir/spi" -o Vspi_master \

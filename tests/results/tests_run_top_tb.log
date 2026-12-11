@@ -1,0 +1,32 @@
+
+=== Pipelined CPU, no cache (DATA_CACHE = 0) ===
+Program          Expected   Result   Cycles
+core_selfcheck   0x600D     PASS     135
+addi_bne         0xFE       PASS     780
+li_add           0x3E8      PASS     7
+lbu_sub          0x12C      PASS     11
+jal_ret          0x35       PASS     28
+pdf              0x3C03     PASS     155741
+fencei           0xF1       PASS     91
+atomics          0xA7       PASS     75
+mdu              0x600D     PASS     279
+fpu_arith        0x600D     PASS     177
+fpu_cvt          0x600D     PASS     100
+fpu_csr_mem      0x600D     PASS     193
+fpu_nonblock     0x600D     PASS     265
+fpu_older_write  0x600D     PASS     132
+fpu_pid          0x600D     PASS     23234
+branch_pred      0x600D     PASS     547
+priv_csr         0x600D     PASS     168
+priv_trap        0x600D     PASS     313
+priv_irq         0x600D     PASS     958
+mmu              0x600D     PASS     332
+pmp              0x600D     PASS     355
+
+=== Pipelined CPU, with cache (DATA_CACHE = 1) ===
+Program          Expected   Result   Cycles
+core_selfcheck   0x600D     PASS     152
+addi_bne         0xFE       PASS     780
+li_add           0x3E8      PASS     7
+lbu_sub          0x12C      PASS     24
+jal_ret          0x35       PASS     28

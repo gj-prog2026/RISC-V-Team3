@@ -12,7 +12,7 @@ if [ "$(uname)" == "Darwin" ]; then
 fi
 
 mkdir -p obj_dir
-verilator -Wall -Wno-UNUSEDSIGNAL --cc --exe --build -j 0 \
+verilator -Wall -Wno-UNUSED --cc --exe --build -j "$(nproc)" \
     "$RTL/seg7.sv" \
     "$TB/seg7_tb.cpp" \
     --top-module seg7 -Mdir "$PWD/obj_dir/seg7" -o Vseg7 \

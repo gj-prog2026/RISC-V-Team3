@@ -1,0 +1,21 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/obj_dir'
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o lrsc_tb.o ../tests/extensiona/lrsc_tb.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated_vcd_c.o /usr/local/share/verilator/include/verilated_vcd_c.cpp
+/usr/bin/perl /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vlrsc.cpp Vlrsc___024root__DepSet_h5365e325__0.cpp Vlrsc__Trace__0.cpp Vlrsc___024root__Slow.cpp Vlrsc___024root__DepSet_h5365e325__0__Slow.cpp Vlrsc__Syms.cpp Vlrsc__Trace__0__Slow.cpp > Vlrsc__ALL.cpp
+echo "" > Vlrsc__ALL.verilator_deplist.tmp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vlrsc__ALL.o Vlrsc__ALL.cpp
+Archive ar -rcs Vlrsc__ALL.a Vlrsc__ALL.o
+g++    lrsc_tb.o verilated.o verilated_vcd_c.o Vlrsc__ALL.a      -o Vlrsc
+rm Vlrsc__ALL.verilator_deplist.tmp
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/obj_dir'
+sc with no lr                  addr=00000100 sc_pass=0 exp=0 PASS
+lr then sc same addr           addr=00000100 sc_pass=1 exp=1 PASS
+second sc (already cleared)    addr=00000100 sc_pass=0 exp=0 PASS
+lr then sc diff word           addr=00000200 sc_pass=0 exp=0 PASS
+same word, diff byte           addr=00000103 sc_pass=1 exp=1 PASS
+store same word breaks lock    addr=00000100 sc_pass=0 exp=0 PASS
+store other word keeps lock    addr=00000100 sc_pass=1 exp=1 PASS
+lr during stall ignored        addr=00000100 sc_pass=0 exp=0 PASS
+
+ALL PASSED: 0 failure(s)

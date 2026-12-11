@@ -1,0 +1,27 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/obj_dir'
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o amo_fsm_tb.o ../tests/extensiona/amo_fsm_tb.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated_vcd_c.o /usr/local/share/verilator/include/verilated_vcd_c.cpp
+/usr/bin/perl /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vamo_fsm.cpp Vamo_fsm___024root__DepSet_h15189cf8__0.cpp Vamo_fsm__Trace__0.cpp Vamo_fsm___024root__Slow.cpp Vamo_fsm___024root__DepSet_h15189cf8__0__Slow.cpp Vamo_fsm__Syms.cpp Vamo_fsm__Trace__0__Slow.cpp > Vamo_fsm__ALL.cpp
+echo "" > Vamo_fsm__ALL.verilator_deplist.tmp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vamo_fsm__ALL.o Vamo_fsm__ALL.cpp
+Archive ar -rcs Vamo_fsm__ALL.a Vamo_fsm__ALL.o
+g++    amo_fsm_tb.o verilated.o verilated_vcd_c.o Vamo_fsm__ALL.a      -o Vamo_fsm
+rm Vamo_fsm__ALL.verilator_deplist.tmp
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/obj_dir'
+idle, no amo               stall=0 we=0 exp=0,0 PASS
+idle, amo arrives          stall=1 we=0 exp=1,0 PASS
+read                       stall=1 we=0 exp=1,0 PASS
+write                      stall=0 we=1 exp=0,1 PASS
+old value saved            old_val=12345678 exp=12345678 PASS
+back to idle               stall=0 we=0 exp=0,0 PASS
+second amo arrives         stall=1 we=0 exp=1,0 PASS
+second read                stall=1 we=0 exp=1,0 PASS
+second write               stall=0 we=1 exp=0,1 PASS
+third amo arrives          stall=1 we=0 exp=1,0 PASS
+read, cache busy           stall=1 we=0 exp=1,0 PASS
+still read                 stall=1 we=0 exp=1,0 PASS
+write after miss           stall=0 we=1 exp=0,1 PASS
+old value after miss       old_val=CAFEF00D exp=CAFEF00D PASS
+
+ALL PASSED: 0 failed

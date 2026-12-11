@@ -1,8 +1,8 @@
-#include "Vsign_logic.h"
+#include "Vfma_sign_logic.h"
 #include "gtest/gtest.h"
 #include "verilated.h"
 
-Vsign_logic* top;
+Vfma_sign_logic* top;
 
 // NOTE: port names below assume sign_a, sign_b, sign_c, neg_prod, neg_c ->
 // sign_prod, sign_c_eff, eff_sub. Rename to match your sign_logic.sv if different.
@@ -98,7 +98,7 @@ TEST_F(TestSignLogic, Exhaustive) {
 }
 
 int main(int argc, char **argv) {
-    top = new Vsign_logic;
+    top = new Vfma_sign_logic;
     testing::InitGoogleTest(&argc, argv);
     int res = RUN_ALL_TESTS();
     top->final();

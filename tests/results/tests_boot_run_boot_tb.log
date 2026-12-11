@@ -1,0 +1,5 @@
+tests/boot/board.dts:24.45-28.15: Warning (interrupt_provider): /cpus/cpu@0/interrupt-controller: Missing #address-cells in interrupt provider
+tests/boot/build/flash.mem: sbi 52 B, kernel 92 B, dtb 1148 B, total 1308 B
+boot ROM: 180 bytes (instr_mem holds 512)
+DATA_CACHE=0: PASS (after 5704 cycles)
+DATA_CACHE=1: PASS (after 8511 cycles)

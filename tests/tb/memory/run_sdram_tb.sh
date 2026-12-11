@@ -13,7 +13,7 @@ T=$PWD/tests/tb/memory
 for CLK in 20 10; do
     echo "=== clock period $CLK ns ==="
     rm -rf obj_dir/sdram_$CLK && mkdir -p obj_dir/sdram_$CLK
-    verilator -Wall -Wno-UNUSEDSIGNAL -Wno-UNUSEDPARAM -Wno-DECLFILENAME --cc --exe --build -j 0 "${MK[@]}" \
+    verilator -Wall -Wno-UNUSED -Wno-UNUSED -Wno-DECLFILENAME --cc --exe --build -j "$(nproc)" "${MK[@]}" \
         -GCLK_NS=$CLK \
         $R/sdram_ctrl.sv $T/sdram_model.sv $T/sdram_tb_top.sv $T/sdram_tb.cpp \
         --top-module sdram_tb_top -Mdir $PWD/obj_dir/sdram_$CLK -o Vsdram_tb_top > /dev/null

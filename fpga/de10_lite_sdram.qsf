@@ -56,7 +56,7 @@ set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/privilege_mode/wfi_unit.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/privilege_mode/system_decoder.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/privilege_mode/instruction_check.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/privilege_mode/pmp_access_check.sv
-set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/privilege_mode/client.sv
+set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/privilege_mode/clint.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/privilege_mode/plic.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mmu/mmu_top.sv
 set_global_assignment -name SYSTEMVERILOG_FILE ../rtl/mmu/mmu_translate_en.sv

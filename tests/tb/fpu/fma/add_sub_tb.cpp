@@ -1,9 +1,9 @@
-#include "Vadd_sub.h"
+#include "Vfma_add_sub.h"
 #include "gtest/gtest.h"
 #include "verilated.h"
 #include <random>
 
-Vadd_sub* top;
+Vfma_add_sub* top;
 
 // NOTE: ports assumed: eff_sub, sign_prod, prod[47:0], c_al[74:0]
 //                      -> result[75:0], result_sign, result_zero
@@ -151,7 +151,7 @@ TEST_F(TestAddSub, RandomAgainstModel) {
 }
 
 int main(int argc, char **argv) {
-    top = new Vadd_sub;
+    top = new Vfma_add_sub;
     testing::InitGoogleTest(&argc, argv);
     int res = RUN_ALL_TESTS();
     top->final();
