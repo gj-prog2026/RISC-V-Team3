@@ -115,6 +115,85 @@ exp_base = place value of the window's top bit (bit 74)
 - **d ≥ 75**: c has slid entirely out of the window. All of it ends up in the sticky bit, so shifting further is pointless.
 - If c is zero, its exponent means nothing, so `exp_base` follows the product.
 
+**Initial test bug**:
+![alt text](images/fma_top_fail2.png)
+The bugs were found in the testbench for fma top testbench not the individual module's testbench which were created after the top failed with the aim of finding where the bug was in the FMA. 
+
+```
+[ RUN      ] TestFMA.CMuchBigger
+../fma_top_tb.cpp:142: Failure
+Expected equality of these values:
+  hw.result
+    Which is: 1065353216        // 0x3F800000 = 1.0
+  sw.result
+    Which is: 1317011456        // 0x4E800000 = 2^30
+a=3f800000 b=3f800000 c=4e800000
+[  FAILED  ] TestFMA.CMuchBigger (0 ms)
+```
+
+The test `CMuchBigger` failed because the result was 1 even though it should have been 2^30. Problem was comfirmed with the exp_compare_tb.cpp (I forgot to take pictures at the time, only copied the terminal output as text):
+
+```
+../exp_compare_tb.cpp:122: Failure
+Expected equality of these values:
+  top->shamt
+    Which is: 'J' (74, 0x4A)
+  m.shamt
+    Which is: 0
+ec=208 zero_c=0
+../exp_compare_tb.cpp:123: Failure
+Expected equality of these values:
+  exp_base()
+    Which is: 154
+  m.exp_base
+    Which is: 208
+ec=208 zero_c=0
+...
+  top->shamt
+    Which is: 'm' (109, 0x6D)
+  m.shamt
+    Which is: 0
+ea=11 eb=15 ec=201 zc=false
+...
+[  FAILED  ] TestExpCompare.CMuchBigger
+[  FAILED  ] TestExpCompare.CHugeProductTiny
+[  FAILED  ] TestExpCompare.ZeroCUsesProductExponent
+[  FAILED  ] TestExpCompare.NegativeExpProd
+[  FAILED  ] TestExpCompare.SweepEc
+[  FAILED  ] TestExpCompare.RandomAgainstModel
+```
+The expected shamt is 0 but actual shamt is 74. This means the first conditional was skipped because if c is much bigger than product, d would be negative. Reviewing the code at the time:
+
+```systemverilog
+// d is declared: logic signed [EXP_SIGN_WIDTH-1:0] d;
+// d = exp_prod - ec + HEAD;      (HEAD = 27, MAX_SHIFT = 75, both signed)
+
+always_comb begin
+    if(d <= {EXP_SIGN_WIDTH{1'sd0}}) begin
+        shamt = 7'b0;
+        exp_base = (is_zero_c == 1'b1) ? exp_prod + HEAD: ec_s;
+    end
+    else if(d < MAX_SHIFT) begin
+        shamt = d[SHAMT_WIDTH-1:0];
+        exp_base = exp_prod + HEAD;
+    end
+    else begin
+        shamt = SHAMT_WIDTH'(MAX_SHIFT);
+        exp_base = exp_prod + HEAD;
+    end
+end
+```
+I found the issue - the negative comparison failed because multiplication of bits would render it unsigned. The entire comparison compares magnitude only then. this made comparison skip the first brnach and enter second branch. shamt becomes the value d (74) so c is basically shifted entirely out of the window
+
+The fix was just to change this line
+```systemverilog
+if(d <= {EXP_SIGN_WIDTH{1'sd0}}) begin
+```
+into this:
+```systemverilog
+if(d <= (EXP_SIGN_WIDTH)'(0)) begin
+```
+
 ### 3.5 Special cases
 
 Some inputs have a fixed answer, so they are decided in stage U from the class bits. The answer is carried down the pipeline and **overrides** the datapath at the end. This keeps NaN and ∞ handling out of the arithmetic.
@@ -135,17 +214,8 @@ Some inputs have a fixed answer, so they are decided in stage U from the class b
 
 The product and the shifted c are placed in a **75-bit window**:
 
-```
- bit:  74 ............ 51   50   49   48  47  46 ............... 1    0
-      ┌──────────────────┬────┬────┬────────────────────────────────┬────┐
-      │   c  (24 bits)   │gap │gap │      product (48 bits)         │ st │
-      └──────────────────┴────┴────┴────────────────────────────────┴────┘
-       ▲                             ▲   ▲
-       c's leading 1 when shamt=0    │   product units bit (47)
-                                     product "2s" bit (48)
-       ◄─────────── 27 = 24 + 2 + 1 ───────────►
-                         c shifts right by shamt ──►
-```
+![alt text](images/fma_alignment_window.jpeg)
+>Note: above is the window mentioned in exponent compare module subsection
 
 In `fpu_pkg.sv`:
 
@@ -197,11 +267,7 @@ For 2 × 3 + 1: the leading 1 is on bit 47, so lz = 75 − 47 = 28. That gives e
 
 The 76-bit sum gets 25 zeros appended (the **catch zone**), making a 101-bit vector. That vector is shifted by `shift`. The rounder needs only three things, all read from the top of the vector:
 
-```
- [100 ......... 77] [76] [75] [74 .................. 0]
-   mantissa (24)     g    r    sticky = OR of all of these
-```
-
+![alt text](images/fma_normaliser_window.jpeg)
 **Why the catch zone is 25 (= 26 − 1).** Only the top 26 slots (24 mantissa + g + r) matter individually.
 
 - A right shift of 1 to 25 moves the top result bit to somewhere between slot 99 and slot 75. It is still inside the top 26. The catch zone gives the low bits room to move into, so none of them are lost before sticky is computed.

@@ -48,18 +48,7 @@ The ports match the FMA's, so the FPU dispatch can treat every unit the same way
 
 ## 3. Overview: FSM and datapath
 
-```
-              in_valid & ~special                  cnt == 1
-   ┌──────┐ ─────────────────────► ┌──────┐ ─────────────────► ┌──────┐
-   │ IDLE │                        │ ITER │ ◄─┐                │ POST │
-   └──────┘ ◄──────┐               └──────┘   │ cnt > 1        └──────┘
-      │            │                   └──────┘                    │
-      │ in_valid   │ out_ready                                     │ always
-      │ & special  │                ┌──────┐                       │
-      └──────────────────────────►  │ DONE │ ◄─────────────────────┘
-                   └──────────────  └──────┘
-                     flush_i: any state → IDLE
-```
+![alt text](images/divsqrt_fsm.jpeg)
 
 | State | What happens | Outputs |
 |---|---|---|
@@ -68,15 +57,6 @@ The ports match the FMA's, so the FPU dispatch can treat every unit the same way
 | `POST` | `divsqrt_post` + `fpu_rounder` turn the final quotient and remainder into a packed result. `out_reg` captures it. | `out_load = 1` |
 | `DONE` | The result is held until `out_ready_i`. | `out_valid_o = 1` |
 
-```
-            PRE (handshake cycle)                ITER (13 cycles)                 POST           DONE
- operands ─► decode ─► unpack a, b      ┌──────────────────────────────┐
-             sign_logic                 │  loop_reg ─► step ─► step ─┐ │   loop_reg ─► post ─► rounder ─► out_reg ─► result_o
-             pre_shift_sel ─► exp_unit ─┼─►  ▲                       │ │                                   ▲          status_o
-             special_case ──────────────┼────┼───────────────────────┼─┼───────── special result ──────────┘          tag_o
-                                        │    └───────────────────────┘ │      (skips the loop entirely)
-                                        └──────────────────────────────┘
-```
 
 **Latency** (clock edges from the handshake to `out_valid_o`):
 
@@ -159,10 +139,7 @@ The sNaN check comes before qNaN so that an sNaN always raises NV, even when the
 
 The remainder and divisor are **29-bit two's-complement fixed point**:
 
-```
-  bit:   28  | 27  26  25 | 24 ....................... 0
-        sign |  3 int bits |  25 fraction bits   (bit 25 = weight 2⁰)
-```
+![alt text](images/divsqrt_fixed_point_format.jpeg)
 
 - **25 fraction bits:** the last square-root trial value has weight 2⁻²⁵. Division alone would only need 24.
 - **3 integer bits:** for division the remainder stays below 2·d < 4, so 2 bits would be enough. For square root, `2w` can get close to 8, so 3 bits are needed. Supporting square root decides the width.
@@ -261,8 +238,7 @@ Square-root results are never tiny (even √(smallest subnormal) ≈ 2⁻⁷⁴�
 | `ITER_CYC` (`divsqrt_fsm`) | 13 | `DIVSQRT_ITERS / UNROLL` |
 | `CNT_WIDTH` (`divsqrt_fsm`) | 4 | `$clog2(ITER_CYC + 1)` |
 
-`UNROLL` trades area and cycle time against latency. `UNROLL = 1` gives 26 ITER cycles with one adder per cycle, and `UNROLL = 13` gives 2 ITER cycles with 13 adders in series. 2 keeps the critical path short (two 29-bit adders) while halving the loop time.
-
+`UNROLL` trades area and cycle time against latency. `UNROLL = 1` gives 26 ITER cycles with one adder per cycle, and `UNROLL = 13` gives 2 ITER cycles with 13 adders in series. 2 keeps the critical path short (two 29-bit adders) while halving the loop time.s
 ---
 
 ## 6. File map

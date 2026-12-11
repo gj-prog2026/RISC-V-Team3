@@ -36,27 +36,12 @@ Same handshake as the other units (`in_valid_i` / `in_ready_o`, `out_valid_o` / 
 
 Both lanes read `operand_i` and compute in parallel every cycle. They share the pipeline control, the stage 1 register and the output register. `is_f2i` is registered with the instruction, and in stage 2 it picks which lane's result and flags go into the output register.
 
-```
-                 stage 1                     │ reg │          stage 2                │ reg │
-           ┌─► I2F lane (sign, LZC, lshift) ─┤     ├─► I2F lane (field, fix, round) ─┐     │
-operand ───┤                                 │     │                                 ├─mux─┤─► result_o, status_o
-           └─► F2I lane (unpack, rshift)  ───┤     ├─► F2I lane (round, saturate)  ──┘  ▲  │
-                                             │     │                                    │  │
-is_f2i ──────────────────────────────────────┤     ├────────────────────────────────────┘  │
-```
-
 Running both lanes all the time costs some switching power. In return the control is trivial (no lane enables) and the critical path doesn't depend on which op it is.
 
 ---
 
 ## 2. I2F lane
 
-```
-          stage 1                                                 │ reg │        stage 2                          │ reg │
-operand ─► i2f_sign ─► a_inv ─┬─► i2f_abs (+1) ─► a_abs ─┐        │     │                                         │     │
-                              └─► fpu_lzc ─► lz_est ─────┼─► i2f_lshift ─► shifted ─┼─► i2f_field ─► mant, g, sticky ─┐   │
-                                                         └─► i2f_exp ─► exp_est ────┼─►        exp_fix ─► i2f_fix ─► exp ─► i2f_rounder ─► result, NX
-```
 
 ### 2.1 Sign and absolute value (`conv_i2f_sign`, `conv_i2f_abs`)
 
@@ -151,13 +136,6 @@ When NV is raised, NX is **not** also raised. The result is "invalid", not "inex
 
 ### 4.2 Datapath
 
-```
-                stage 1                                                      │ reg │                 stage 2                          │ reg │
-                 ┌─► exp ───► f2i_shamt ──► shamt ──┐                        │     │                                                  │     │
-operand ─► unpack┼─► mant ───────────────────────► f2i_rshift ─► int_a, g, sticky ─► f2i_round ─► int_rnd ─┐                           │     │
-                 │                   shamt_neg ─┐                            │     │                       ▼                          │     │
-                 └─► sign, class ─────────────► f2i_early ─► early_nv, sat_low ──────────────────► f2i_sat ─► result, NV, NX ─────────► │     │
-```
 
 The split follows the same idea as I2F: **stage 1 aligns** (unpack, shift amount, right shift, early checks) and **stage 2 rounds and checks the range** (one 33-bit adder, then the saturation mux).
 
@@ -190,13 +168,7 @@ The value of the float is `1.m × 2^(exp − 127)`, so the leading 1 belongs at 
 
 The mantissa is placed at the top of a 57-bit window and shifted right by `shamt`:
 
-```
-bit:   56 ............ 33 | 32 ...... 25 | 24 | 23 ............... 0
-before:   mant (24 bits)   |  PAD_LOW = 8 |      BELOW = 25 zeros
-           \_________ integer field (32) ________/
-after  >> shamt:
-       |<------------- int_a [56:25] ------------>| g  |<-- sticky (OR) -->|
-```
+![alt text](images/conv_right_shift.jpeg)
 
 - `PAD_LOW = 32 − 24 = 8`: zeros under the mantissa so its MSB starts on integer bit 31 (the `shamt = 0` case).
 - `BELOW = CONV_SHAMT_MAX − PAD_LOW = 25`: the "catch zone" under the integer field. It's sized so that even at the maximum shift of 33 the mantissa's LSB still lands inside the window instead of falling off the bottom. Nothing is ever lost, so `sticky` is exact.

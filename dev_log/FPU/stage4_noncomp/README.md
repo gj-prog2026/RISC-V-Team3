@@ -31,17 +31,7 @@ The only exception flag these instructions can raise is **NV** (invalid). DZ, OF
 
 ## 2. Overview
 
-```
- operands_i[0] = a ─┬─► fpu_unpack ─► sa, class_a ─┬──────────────────────────► classify ──────► class_result ─┐
- operands_i[1] = b ─┼─► fpu_unpack ─► sb, class_b ─┤                                                          │
-                    │                              ├─► any_nan, any_snan, both_zero                           │
-                    │                              │                                                          ▼
-                    │                              └─► sign_logic ─► {sign_eff, a[30:0]} ─► sgnj_result ─► resultmux ─► out_reg ─► result_o
-                    │                                                                                         ▲   ▲       status_o
-                    └─► mag_cmp (a[30:0], b[30:0]) ─► mag_lt, mag_eq ─► lt_eq ─► lt, eq ─┬─► cmp ───────────┘   │       tag_o
-                                                                                         └─► minmax ────────────┘
- op_i, rnd_mode_i ─► decode ─► op_sel, funct3 ────────────────────────────────────────────────────────────────┘
-```
+
 
 All four results are computed in parallel every cycle, and `noncomp_resultmux` picks one with `op_sel`. Every block is small, so computing all of them and choosing one at the end is simpler (and faster) than enabling only the block that's needed.
 

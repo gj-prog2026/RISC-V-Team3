@@ -66,6 +66,8 @@ Video: [`fpu_lemniscate_vbuddy_xt_yt.mp4`](../../../tests/Video_Evidence/fpu_lem
 2. For each column, keep the top point (`py ≥ 128`) and the bottom point (`py ≤ 128`).
 3. Plot top, bottom, top, bottom… on alternate columns.
 
+Hence, I would expect to see two lines first deviating from each other, then coming back together to finish the picture.
+
 101 columns × 2 = 202 dots, padded with 19 centre dots each side, fills exactly the 240 columns of one screen. Only the FPU's own `px`/`py` values are used, and no new maths is done in C++.
 
 Video: [`fpu_lemniscate_vbuddy_y_vs_x.mp4`](../../../tests/Video_Evidence/fpu_lemniscate_vbuddy_y_vs_x.mp4)

@@ -17,28 +17,7 @@ Before connecting anything, the unit interfaces were made consistent. The main c
 
 ## 1. Overall structure
 
-```
-                        ┌──────────────┐
-                 sel[0] │   fma_top    │──┐ out_valid, result, status, tag
-             ┌─────────►│  (4 stages)  │◄─┼─ out_ready[0]
-             │          └──────────────┘  │
-             │          ┌──────────────┐  │
- op_i ─► dispatch sel[1]│ divsqrt_top  │──┤
-         (one-hot) ────►│ (multicycle) │◄─┼─ out_ready[1]        ┌─────────────┐
-             │          └──────────────┘  ├────── valid[3:0] ───►│ fpu_arbiter │──► grant[3:0] ─► output mux ─► result_o, status_o, tag_o
-             │          ┌──────────────┐  │                      │ (round-     │──► out_valid_o
-             │   sel[2] │ noncomp_top  │──┤◄───── ready[3:0] ────│   robin)    │◄── out_ready_i (core)
-             ├─────────►│  (1 cycle)   │  │                      └─────────────┘
-             │          └──────────────┘  │
-             │          ┌──────────────┐  │
-             │   sel[3] │   conv_top   │──┘
-             └─────────►│  (2 stages)  │
-                        └──────────────┘
- in_valid_i ─► AND sel ─► each unit's in_valid_i
- in_ready_o ◄─ OR(unit in_ready & sel)
- busy_o     ◄─ OR(unit busy)
- operands_i, op_i, op_mod_i, rnd_mode_i, tag_i, flush_i ─► every unit (broadcast)
-```
+![alt text](images/fpu_top_simplified_sketch.jpeg)
 
 The unit order is fixed and used everywhere (dispatch, arbiter, mux):
 
@@ -227,12 +206,8 @@ After one flush cycle, `busy_o = 0` and `out_valid_o = 0`, and the FPU can take 
 
 The FPU itself has no registers for operands. The F extension needs a separate register file of 32 × 32-bit FP registers in the core, next to the integer one. Following the responsibilities split from stage 1, it lives in the core, not in `fpu_top`.
 
-```
-        addr1 ─►┐                  ┌─► RD1  (rs1)   ─┐
-        addr2 ─►┤    reg_array     ├─► RD2  (rs2)   ─┼─► operands_i[0..2]
-        addr3 ─►┤    [32] x 32     ├─► RD3  (rs3)   ─┘
-addr4, WD4, WEN4 ─► write @ negedge ├─► fa0  (f10, for testbench / Vbuddy)
-```
+> Note: the design of fp_regfile is the same as the original integer regfile, only added another read port but writing on negative edge was kept from the int regfile to be consistent
+
 
 | Feature | Why |
 |---|---|
@@ -312,36 +287,5 @@ Each routing test also checks the result, status flags and tag, and that `busy_o
 
 ---
 
-## 9. Contract with the core
-
-The FPU is now complete as a standalone block. To integrate it, the core has to do the following (the "core" column of the stage 1 table, made concrete):
-
-| The core must… | Because |
-|---|---|
-| send only ops from `fpu_op`, and never `DYN` (replace funct3 = 111 with `frm`) | unknown ops stall (section 3), and the units have no `DYN` case |
-| put the **raw funct3** on `rnd_mode_i` for `SGNJ`, `MINMAX`, `CMP`, `CLASSIFY` | noncomp reads the variant from it (stage 4) |
-| set the int-regfile bit in `tag_i` for `CMP`, `CLASSIFY` and `F2I` | those results go to `x` registers, not `f` registers |
-| read rs1 from the **integer** regfile for `I2F`, and pass it on `operands_i[0]` | `fcvt.s.w(u)` converts an integer register |
-| keep `in_valid_i` and the inputs steady while `in_ready_o = 0` | standard valid/ready; the unit only captures on the handshake |
-| not compute `out_ready_i` from `in_ready_o` | there's a combinational path from one to the other (section 4.6) |
-| set scoreboard bits on the input handshake and clear them on the output handshake (by `tag_o`) | results from different units can come back out of order (e.g. `InReadyPerUnit`) |
-| OR `status_o` into `fflags` on every output handshake, and stall `fflags`/`fcsr` reads while `busy_o` | flags arrive out of order but ORing doesn't depend on order; `busy_o` means some flags haven't arrived yet |
-| assert `flush_i` only to squash wrong-path ops, and clear the scoreboard bits of those ops itself | the FPU drops them without producing a result, so there will be no output handshake to clear them |
-
----
-
-## 10. Next steps
-
-- **Make same-cycle flush behave the same everywhere.** Only the FMA drops `in_ready_o` during a flush. The other three units still report `in_ready_o = 1` and then drop the op. Either way the op disappears, so nothing wrong comes out. But the core sees a "handshake" for it in one case and not in the other, which matters if the core sets scoreboard bits on the handshake. The simplest fix is at the top: `in_ready_o = |(u_in_ready & sel) & ~flush_i`. `FlushSameCycle` should then be extended to all four units.
-- **Integrate into the pipelined core:**
-  - FP decode in the control unit (op / op_mod / rnd_mode / tag)
-  - `fp_regfile` next to the integer regfile
-  - `frm`/`fflags`/`fcsr` CSRs
-  - the FPU in the execute stage
-  - FP and FP↔int writeback paths
-  - FP registers added to the hazard unit's scoreboard
-- **End-to-end tests:** assembly programs using F instructions (dot products, `sqrt`, conversions) checked through `fa0` and the integer result register.
-
----
 
 [Next: stage 7, Quartus synthesis →](../stage7_quartus_analysis/README.md)
