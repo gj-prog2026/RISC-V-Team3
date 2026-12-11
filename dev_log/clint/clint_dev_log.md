@@ -69,3 +69,15 @@ We use three word stores in software. We set the lower half to all ones, update 
 Generating MTIP as a single-cycle pulse could cause the CPU to miss the interrupt when interrupts are disabled or the pipeline is stalled.
 
 We used a level-sensitive comparison instead. MTIP stays high for as long as `mtime >= mtimecmp`, allowing software to clear the interrupt by setting a new timer deadline.
+
+## Testing and Current Status
+
+We ran the `clint` Verilator testbench against `rtl/privilege_mode/client.sv`. We drove reads and writes through the MMIO interface and checked when `MSIP` and `MTIP` changed.
+
+| Development testbench | Result with the final RTL |
+|---|---|
+| `clint` | Passed 149 checks covering reset, MMIO access errors, carry between timer words, the timer comparison and stores held until commit. |
+
+We held a valid write of `1` to `msip` for two cycles with `MMIO_commit` low. `MSIP` stayed low while `mtime` counted from 0 to 2. On the commit edge, `MSIP` went high and `mtime` reached 3.
+
+![Standalone clint testbench passing all 149 checks](images/clint-test.png)

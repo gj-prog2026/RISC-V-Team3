@@ -185,8 +185,7 @@ Without an update enable, the same branch could repeatedly update the GHR and PH
 **Solution:** We qualify `ResolveValid_E` in `rtl/top.sv` with the Execute valid bit, the Execute stall, older redirects and the fault checks.
 
 ```systemverilog
-assign ResolveValid_E = Valid_E && !Stall_E && !RedirectPending_M &&
-                        !FetchFault_E && !Illegal_E && !Misaligned_E;
+assign ResolveValid_E = Valid_E && !Stall_E && !RedirectPending_M && !FetchFault_E && !Illegal_E && !Misaligned_E;
 ```
 
 We use `Taken_E` to check target alignment. If a taken target has either low address bit set, `Misaligned_E` blocks training and the normal prediction redirect. The target and fault travel to Memory for trap handling. A legal branch that causes a misprediction still trains once on the edge that flushes the younger instructions.
@@ -214,7 +213,3 @@ For `gshare_logic`, we gave each of the 32 PHT entries one taken update from its
 We checked the BTB tag comparison using `0x114` and `0x1114`, which map to the same entry. After the second write, `0x1114` hit and `0x114` missed.
 
 ![Standalone branch_target_buffer run passing all 477 checks](images/branch-target-buffer-test.png)
-
-The standalone predictor benches produce VCD waveforms for GTKWave. The final package also includes its own hazard testbench in `tests/tb/privilege_mode/hazard_unit/`, which passed 740 checks.
-
-For the integrated CPU we ran `bash tests/run_top_tb.sh` in `complete_cpu`. The branch self-check in `tests/asm/branch_pred.s` exercises loops, changing branch directions, indirect jumps and wrong-path instructions. It reached the expected `a0 = 0x600D` after 547 cycles with `DATA_CACHE=0` and 566 cycles with `DATA_CACHE=1`. All 23 programs passed in both configurations, including the FENCE.I and precise-trap tests (46 runs in total).
