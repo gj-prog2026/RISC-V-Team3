@@ -173,6 +173,7 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 ## 5. Branches
 
 The project's work is held on the branches below.
+> Note: for the rtl used in the demo, please refer to `cpu/rv32imaf-linux` and `cpu/rv32imaf-mcu`. The main branch is mainly used for documentation.
 
 | Branch | What it holds |
 |--------|---------------|
