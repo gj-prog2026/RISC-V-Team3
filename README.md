@@ -51,7 +51,7 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 
 `X` - Main contributor, `*` - Partial contributor
 
-### 1.3 Board C extensions (flight controller)
+### 1.3 Board C extensions (microcontroller)
 
 | # | Feature | Ginger | Bertha | Honglin | Nicky |
 |---|---------|:------:|:------:|:-------:|:-----:|
