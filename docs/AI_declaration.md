@@ -72,3 +72,4 @@ find less obvious logic errors, find reference material, and generate testbenche
 | `rtl/fp_csr.sv`, `rtl/fp_decode.sv`, `rtl/fp_hazard.sv`, `rtl/fp_regfile.sv`, `rtl/fpu_execute.sv`, `rtl/mdu_execute.sv` | Whole | Wrote the FPU/MDU integration RTL | Integrated it into the core; ran the system tests |
 | `tests/asm/branch_pred.s`, `fpu_arith.s`, `fpu_csr_mem.s`, `fpu_cvt.s`, `fpu_nonblock.s`, `mdu.s` | Whole | Wrote the test programs | Ran them on the full core |
 | `rtl/top.sv` | Partial | Helped with parts of the wiring | Did the rest of the integration and checked it |
+| `tests/run_top_tb.sh`, `run_top_vbuddy.sh`, `run_f1_vbuddy.sh`, `run_pdf_vbuddy.sh`; `rtl/instr_mem.sv`, `rtl/data_mem.sv`, `rtl/Cache/twoway4/tw4_main_memory.sv`; `tb/doit.sh` | Partial | Changed the memories and run scripts to use `program.hex`/`data.hex` so the project brief testbench runs | Applied the changes on a branch, verified the tests before merging |
