@@ -57,7 +57,7 @@ here's been how i have been debiugging it
 
 First I observed the problem in hardware boot as mentioned:
 1. Despite already reducing the size of image, OpenSBI banner was not shown which was the first step of loading the kernel
-2. I aslo ruled out the potential cause of the CPU taking too many cycles, but after increaseing the number of cycles, OpenSBI banner was still not shown
+2. I also ruled out the potential cause of the CPU taking too many cycles, but after increaseing the number of cycles, OpenSBI banner was still not shown
 
 <img src="images/01b_hang1_timing_met_not_the_cause.png" alt="Quartus timing summary: setup and hold slack positive, so timing is not the cause" width="480"><br><sub><i>Quartus timing summary: setup and hold slack positive, so timing is not the cause</i></sub>
 
