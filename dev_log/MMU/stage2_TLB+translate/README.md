@@ -16,7 +16,7 @@ Stage 1 built the page table walker. It can find a translation, but it needs sev
 
 ## 1. Overall structure
 
-![MMU top structure](../mmu_top_structure.jpeg)
+![MMU top structure](../images/mmu_top_structure.jpeg)
 
 | Module | Kind | Job |
 |---|---|---|

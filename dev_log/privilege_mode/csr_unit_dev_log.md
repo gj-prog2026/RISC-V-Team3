@@ -69,3 +69,25 @@ The CSR permission checker needs `CSRExists` from the CSR read multiplexer befor
 **5. Handling special CSR write restrictions**
 
 A normal register write is not enough for CSRs containing reserved fields, locked PMP entries or sticky security bits. We added writable masks, WARL logic, PMP and TOR locking checks, and special write rules for `mseccfg`.
+
+## Testing and Current Status
+
+We ran three Verilator testbenches against the final CPU RTL to check CSR permissions, operand handling and register updates. We tested `csr_file` first with its standalone parameters and then with `HAS_M`, `HAS_A` and `HAS_F` enabled as in the integrated CPU.
+
+| Development testbench | Result with the final RTL |
+|---|---|
+| `csr_access_check` | Passed 410 checks covering privilege levels, read-only CSRs, counter permissions and commit enables. |
+| `csr_alu` | Passed 66 checks covering register and immediate operands, WRITE, SET and CLEAR, and the old CSR value returned to `rd`. |
+| `csr_file` | Passed 177 standalone checks and 191 with the integrated parameters. The bench covered supervisor CSR aliases, interrupt bits, trap entry and PMP write restrictions. |
+
+We used the read-only `mhartid` CSR to check access in M-mode. A write request raised `CSRIllegal` even with `Commit` low. With only a read requested, the access was legal.
+
+![Standalone csr_access_check testbench passing all 410 checks](images/csr-access-check-test.png)
+
+For `csr_alu`, we set `CSRModifyBase` to `0x80000015` and the immediate to `0x1F`. SET produced `0x8000001F` and CLEAR produced `0x80000000`. With a zero immediate, both operations preserved the original base.
+
+![Standalone csr_alu testbench passing all 66 checks](images/csr-alu-test.png)
+
+In the `csr_file` test, we wrote `0x22` to `mip` with all four hardware interrupt inputs high. A read returned `0xAAA`, and `CSRModifyBase` was `0x8AA`. The values differed at bit 9, where the read included the external `SEIP` input.
+
+![csr_file testbench passing 177 standalone checks and 191 integrated checks](images/csr-file-test.png)

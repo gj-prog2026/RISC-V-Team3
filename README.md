@@ -140,7 +140,7 @@ A pipelined RV32I CPU with caches, extensions (M, F, A, Zifencei, privilege mode
 | # | Feature | Dev log |
 |---|---------|---------|
 | B1 | Privilege modes | [Privilege top](dev_log/privilege_mode/privilege_mode_top_dev_log.md), [CSR unit](dev_log/privilege_mode/csr_unit_dev_log.md), [Traps and interrupts](dev_log/privilege_mode/trap_and_interrupt_dev_log.md) |
-| B3 | MMU | [Page-table walker](dev_log/MMU/stage1_ptw/stage1_ptw.md), [TLB and translation](dev_log/MMU/stage2_TLB+translate/stage2_TLB+translate.md) |
+| B3 | MMU | [MMU overview](dev_log/MMU/README.md), [Page-table walker](dev_log/MMU/stage1_ptw/README.md), [TLB and translation](dev_log/MMU/stage2_TLB+translate/README.md) |
 | B4 | PMP | [PMP checker](dev_log/PMP/pmp.md), [PMP enable](dev_log/PMP/pmp_enable.md) |
 | B5 | SDRAM and arbiter | [SDRAM](dev_log/SDRAM/sdram.md) |
 | B6 | Boot ROM | [Boot ROM](dev_log/Bootrom/Bootrom.md) |

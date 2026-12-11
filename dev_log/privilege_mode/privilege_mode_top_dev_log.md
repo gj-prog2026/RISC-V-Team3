@@ -21,6 +21,10 @@ The architecture is mainly divided into:
 
 In the final CPU, `rtl/top.sv` connects the privilege unit at the Memory-stage commit boundary. In Decode, `control_unit` uses `system_decoder` to produce `SystemUsesRs1_D`, `SystemUsesRs2_D` and `CsrWritesRd_D` for hazard detection. We carry the instruction through Execute and latch it in Memory together with the forwarded `rs1` operand. A second instance of the decoder, `sysdec_M`, decodes `Instr_M` to generate the CSR requests and privileged instruction controls used at commit.
 
+The sketch shows how a decision in Memory reaches the rest of the pipeline. When a CSR instruction writes `rd`, `CSRResult` carries the old value towards Writeback. On trap entry, `RedirectPC` sends Fetch to the handler and `PrivilegeFlush` clears younger instructions.
+
+[![Five-stage CPU pipeline showing CSR writeback, CLINT and PLIC inputs, and the trap redirect from Memory to Fetch](images/privilege-unit-pipeline.jpg)](images/privilege-unit-pipeline.jpg)
+
 The CSR file acts as the central storage unit, while the privilege unit coordinates instruction retirement, mode switching, pipeline flushing and PC redirection.
 
 We use three PMP checkers, each with a 34-bit physical address input. Fetch uses the current privilege mode. For an explicit load or store in M-mode with MPRV set, the data checker uses MPP. The walker checks each page-table entry as a 4-byte S-mode read.
@@ -75,3 +79,32 @@ Both the CSR file and trap logic need access to the current privilege mode. To a
 **4. Coordinating privilege operations with the pipeline**
 
 A trap redirect could conflict with branch prediction or pipeline stalls. We gave the Memory-stage privilege redirect priority over an Execute-stage branch redirect at the IFU. While a redirect is pending, `RedirectPending_M` blocks younger FPU operations from issuing. `MemKill_M` suppresses memory and peripheral accesses from a faulting instruction. If older floating-point results are still outstanding when a redirect or interrupt is ready, `WaitForFP_M` holds the pipeline until their flags reach the CSR file.
+
+## Testing and Current Status
+
+We checked instruction decoding, pipeline stalls, physical access permissions and commit decisions in four Verilator testbenches against the final CPU RTL. We ran `privilege_unit` with its standalone defaults and again with the M, A and F extensions enabled as in the integrated CPU.
+
+| Development testbench | Result with the final RTL |
+|---|---|
+| `system_decoder` | Passed 867 checks covering CSR requests, source register dependencies and illegal SYSTEM encodings. |
+| `hazard_unit` | Passed 15,244 checks covering forwarding, load-use hazards, stalls and redirect flushes. |
+| `pmp_access_check` | Passed 34 checks covering region boundaries, entry priority, locked entries and access permissions. |
+| `privilege_unit` | Passed 780 standalone checks and 762 with the integrated parameters. The bench covered commit, serialization, trap entry and privilege changes. |
+
+We decoded `SFENCE.VMA x0, x2` in the `system_decoder` bench. `UsesRs1` stayed low and `UsesRs2` went high, identifying the dependency on `x2`.
+
+![Standalone system_decoder testbench passing all 867 checks](images/system-decoder-test.png)
+
+In `hazard_unit`, we asserted `Redirect_E` during a cache stall. Both flush outputs stayed low while Execute was held. With Execute free to advance, the same redirect asserted `Flush_D` and `Flush_E` together.
+
+![Standalone hazard_unit testbench passing all 15244 checks](images/hazard-unit-test.png)
+
+We gave `pmp_access_check` a U-mode byte read at `0x1FFF`, the last byte of a readable region. The checker allowed it. A two-byte read starting at the same address crossed the boundary and raised `Fault`.
+
+![Standalone pmp_access_check testbench passing all 34 checks](images/pmp-access-check-test.png)
+
+For `privilege_unit`, we held `TrapReady` low during a write to `mscratch`. `CSRRegWriteEn` and `Retire` stayed low, and the next read of `mscratch` returned its reset value.
+
+![privilege_unit testbench passing 780 standalone checks and 762 integrated checks](images/privilege-unit-test.png)
+
+Across the privilege subsystem, all 13 development testbenches passed.

@@ -6,7 +6,7 @@ Each program has its own virtual address space, and those addresses may very wel
 
 ## Structure
 
-![MMU top-level structure](mmu_top_structure.png)
+![MMU top-level structure](images/mmu_top_structure.jpeg)
 
 The VPN (virtual page number) in a virtual address is used to navigate the page table, whereas the PPN (physical page number) is the value actually stored in the page table entry (PTE). The PPN replaces the VPN in the physical address; the page offset is copied unchanged.
 

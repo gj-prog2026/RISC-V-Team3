@@ -77,3 +77,15 @@ We apply the threshold only when generating MEIP or SEIP. For example, with prio
 Since both contexts can access the same interrupt source, using separate pending bits could allow the same request to be claimed twice.
 
 We used one shared pending state, so a successful claim from either context also removes the request from the other context. The gateway records only the shared `IN_SERVICE` state, so either context that currently has the UART enabled can complete the request.
+
+## Testing and Current Status
+
+We ran the `plic` Verilator testbench with the UART on source 1. We drove `uart_irq_i` directly and used the Machine and Supervisor MMIO registers to check how both contexts handle the same request.
+
+| Development testbench | Result with the final RTL |
+|---|---|
+| `plic` | Passed 38 checks covering reset, pending requests, per-context enables and thresholds, interrupt claims and completion. |
+
+We enabled source 1 in both contexts at priority 3. With the Machine threshold set to 3 and the Supervisor threshold to 4, `meip_o` and `seip_o` were both low. The Machine claim still returned `1` and cleared the shared pending bit. The next Supervisor claim returned `0`.
+
+![Standalone plic testbench passing all 38 checks](images/plic-test.png)
