@@ -33,9 +33,9 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] TestExpCompare.SweepEc
 [       OK ] TestExpCompare.SweepEc (0 ms)
 [ RUN      ] TestExpCompare.RandomAgainstModel
-[       OK ] TestExpCompare.RandomAgainstModel (1 ms)
-[----------] 15 tests from TestExpCompare (1 ms total)
+[       OK ] TestExpCompare.RandomAgainstModel (2 ms)
+[----------] 15 tests from TestExpCompare (2 ms total)
 
 [----------] Global test environment tear-down
-[==========] 15 tests from 1 test suite ran. (1 ms total)
+[==========] 15 tests from 1 test suite ran. (2 ms total)
 [  PASSED  ] 15 tests.

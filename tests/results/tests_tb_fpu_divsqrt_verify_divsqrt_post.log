@@ -19,9 +19,9 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] PostTest.Clamp
 [       OK ] PostTest.Clamp (0 ms)
 [ RUN      ] PostTest.Random
-[       OK ] PostTest.Random (22 ms)
-[----------] 8 tests from PostTest (22 ms total)
+[       OK ] PostTest.Random (31 ms)
+[----------] 8 tests from PostTest (32 ms total)
 
 [----------] Global test environment tear-down
-[==========] 8 tests from 1 test suite ran. (22 ms total)
+[==========] 8 tests from 1 test suite ran. (32 ms total)
 [  PASSED  ] 8 tests.

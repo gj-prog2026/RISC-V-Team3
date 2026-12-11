@@ -65,7 +65,7 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] TestFMA.CTinyRUP
 [       OK ] TestFMA.CTinyRUP (0 ms)
 [ RUN      ] TestFMA.RandomAgainstHost
-[       OK ] TestFMA.RandomAgainstHost (26 ms)
+[       OK ] TestFMA.RandomAgainstHost (25 ms)
 [ RUN      ] TestFMA.BackToBack
 [       OK ] TestFMA.BackToBack (0 ms)
 [ RUN      ] TestFMA.StallHoldsResults

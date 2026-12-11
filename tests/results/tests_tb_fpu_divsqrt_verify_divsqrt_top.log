@@ -31,13 +31,13 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] DivSqrtTopTest.SqrtSubnormalInputs
 [       OK ] DivSqrtTopTest.SqrtSubnormalInputs (0 ms)
 [ RUN      ] DivSqrtTopTest.DivRandom
-[       OK ] DivSqrtTopTest.DivRandom (64 ms)
+[       OK ] DivSqrtTopTest.DivRandom (51 ms)
 [ RUN      ] DivSqrtTopTest.DivRandomNearOne
-[       OK ] DivSqrtTopTest.DivRandomNearOne (46 ms)
+[       OK ] DivSqrtTopTest.DivRandomNearOne (39 ms)
 [ RUN      ] DivSqrtTopTest.SqrtRandom
-[       OK ] DivSqrtTopTest.SqrtRandom (45 ms)
-[----------] 16 tests from DivSqrtTopTest (156 ms total)
+[       OK ] DivSqrtTopTest.SqrtRandom (38 ms)
+[----------] 16 tests from DivSqrtTopTest (130 ms total)
 
 [----------] Global test environment tear-down
-[==========] 16 tests from 1 test suite ran. (156 ms total)
+[==========] 16 tests from 1 test suite ran. (131 ms total)
 [  PASSED  ] 16 tests.

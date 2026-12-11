@@ -17,9 +17,9 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] MduTopTest.FlushBothUnits
 [       OK ] MduTopTest.FlushBothUnits (0 ms)
 [ RUN      ] MduTopTest.RandomMix
-[       OK ] MduTopTest.RandomMix (21 ms)
-[----------] 7 tests from MduTopTest (21 ms total)
+[       OK ] MduTopTest.RandomMix (16 ms)
+[----------] 7 tests from MduTopTest (17 ms total)
 
 [----------] Global test environment tear-down
-[==========] 7 tests from 1 test suite ran. (22 ms total)
+[==========] 7 tests from 1 test suite ran. (17 ms total)
 [  PASSED  ] 7 tests.

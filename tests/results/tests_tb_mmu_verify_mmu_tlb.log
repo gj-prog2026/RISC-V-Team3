@@ -28,9 +28,9 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] MmuTlbTest.LowestIndexWins4KiBFirst
 [       OK ] MmuTlbTest.LowestIndexWins4KiBFirst (0 ms)
 [ RUN      ] MmuTlbTest.RandomAgainstModel
-[       OK ] MmuTlbTest.RandomAgainstModel (12 ms)
-[----------] 9 tests from MmuTlbTest (12 ms total)
+[       OK ] MmuTlbTest.RandomAgainstModel (9 ms)
+[----------] 9 tests from MmuTlbTest (9 ms total)
 
 [----------] Global test environment tear-down
-[==========] 9 tests from 1 test suite ran. (12 ms total)
+[==========] 9 tests from 1 test suite ran. (9 ms total)
 [  PASSED  ] 9 tests.

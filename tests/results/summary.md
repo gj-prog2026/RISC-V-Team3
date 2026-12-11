@@ -1,6 +1,6 @@
 # Test results
 
-Branch `cpu/rv32imaf-linux`, commit `117f724`, run 2026-12-10 11:14
+Branch `cpu/rv32imaf-linux`, commit `96b38de`, run 2026-12-11 01:10
 
 | Testbench | Result | Log |
 |---|---|---|

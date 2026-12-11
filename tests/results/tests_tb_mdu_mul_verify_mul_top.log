@@ -19,7 +19,7 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] MulTopTest.FlushClearsPipeline
 [       OK ] MulTopTest.FlushClearsPipeline (0 ms)
 [ RUN      ] MulTopTest.RandomScoreboard
-[       OK ] MulTopTest.RandomScoreboard (18 ms)
+[       OK ] MulTopTest.RandomScoreboard (19 ms)
 [----------] 8 tests from MulTopTest (19 ms total)
 
 [----------] Global test environment tear-down

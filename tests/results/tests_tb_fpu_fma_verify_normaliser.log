@@ -37,7 +37,7 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] TestNormaliser.ClampFarRight
 [       OK ] TestNormaliser.ClampFarRight (0 ms)
 [ RUN      ] TestNormaliser.RandomAgainstModel
-[       OK ] TestNormaliser.RandomAgainstModel (3 ms)
+[       OK ] TestNormaliser.RandomAgainstModel (2 ms)
 [----------] 17 tests from TestNormaliser (3 ms total)
 
 [----------] Global test environment tear-down

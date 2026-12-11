@@ -20,8 +20,8 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [       OK ] TestArbiter.StallLocksAgainstNewRequester (0 ms)
 [ RUN      ] TestArbiter.RandomAgainstModel
 [       OK ] TestArbiter.RandomAgainstModel (1 ms)
-[----------] 8 tests from TestArbiter (1 ms total)
+[----------] 8 tests from TestArbiter (2 ms total)
 
 [----------] Global test environment tear-down
-[==========] 8 tests from 1 test suite ran. (1 ms total)
+[==========] 8 tests from 1 test suite ran. (2 ms total)
 [  PASSED  ] 8 tests.

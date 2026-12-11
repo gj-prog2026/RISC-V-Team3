@@ -1,26 +1,439 @@
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:308:6: Cell pin connected by name with empty reference: 'fa0'
+  308 |     .fa0   ()
+      |      ^~~
+                          ... For warning description see https://verilator.org/warn/PINCONNECTEMPTY?v=4.226
+                          ... Use "/* verilator lint_off PINCONNECTEMPTY */" and lint_on around source to disable this message.
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:630:6: Cell pin connected by name with empty reference: 'GshareTaken_F'
+  630 |     .GshareTaken_F  (),
+      |      ^~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:631:6: Cell pin connected by name with empty reference: 'BTBHit_F'
+  631 |     .BTBHit_F       (),
+      |      ^~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:632:6: Cell pin connected by name with empty reference: 'BTBTarget_F'
+  632 |     .BTBTarget_F    (),
+      |      ^~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:633:6: Cell pin connected by name with empty reference: 'PredTaken_F'
+  633 |     .PredTaken_F    (),
+      |      ^~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:635:6: Cell pin connected by name with empty reference: 'ActualTaken_E'
+  635 |     .ActualTaken_E  (),
+      |      ^~~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:736:18: Cell pin connected by name with empty reference: 'InitDone'
+  736 |                 .InitDone(),
+      |                  ^~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:757:52: Cell pin connected by name with empty reference: 'IData'
+  757 |                 .MemRData(SMemRData), .IAddr('0), .IData()
+      |                                                    ^~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:863:6: Cell pin connected by name with empty reference: 'MMIO_ready'
+  863 |     .MMIO_ready (),
+      |      ^~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:864:6: Cell pin connected by name with empty reference: 'MMIO_error'
+  864 |     .MMIO_error (),                  
+      |      ^~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:905:23: Cell pin connected by name with empty reference: 'IsSystem'
+  905 |     .instr(Instr_M), .IsSystem(), .CSRValid(CsrValid_M), .CSRAddr(CsrAddr_M), .CSROp(CsrOp_M), .CSRImm(CsrImm_M),
+      |                       ^~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:908:6: Cell pin connected by name with empty reference: 'UsesRs1'
+  908 |     .UsesRs1(), .UsesRs2(), .IllegalSystem(IllegalSystem_M)
+      |      ^~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:908:18: Cell pin connected by name with empty reference: 'UsesRs2'
+  908 |     .UsesRs1(), .UsesRs2(), .IllegalSystem(IllegalSystem_M)
+      |                  ^~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:944:6: Cell pin connected by name with empty reference: 'fflags'
+  944 |     .fflags              (),
+      |      ^~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:947:6: Cell pin connected by name with empty reference: 'CSRReadEn'
+  947 |     .CSRReadEn           (),
+      |      ^~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:948:6: Cell pin connected by name with empty reference: 'NormalCommit'
+  948 |     .NormalCommit        (),
+      |      ^~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:949:6: Cell pin connected by name with empty reference: 'Retire'
+  949 |     .Retire              (),
+      |      ^~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:953:6: Cell pin connected by name with empty reference: 'TrapFlush'
+  953 |     .TrapFlush           (),
+      |      ^~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:978:57: Cell pin connected by name with empty reference: 'WalkPMPFault'
+  978 |     .WalkRead(1'b0), .WalkWrite(1'b0), .WalkPA(34'b0), .WalkPMPFault(),
+      |                                                         ^~~~~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:979:53: Cell pin connected by name with empty reference: 'satp'
+  979 |     .Current_mode(CurrentMode), .mstatus(Mstatus), .satp(), .SatpMode(SatpMode), .SatpPPN(SatpPPN),
+      |                                                     ^~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:981:6: Cell pin connected by name with empty reference: 'pmpcfg'
+  981 |     .pmpcfg(), .pmpaddr(), .mseccfg()
+      |      ^~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:981:17: Cell pin connected by name with empty reference: 'pmpaddr'
+  981 |     .pmpcfg(), .pmpaddr(), .mseccfg()
+      |                 ^~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:981:29: Cell pin connected by name with empty reference: 'mseccfg'
+  981 |     .pmpcfg(), .pmpaddr(), .mseccfg()
+      |                             ^~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:1003:6: Cell pin connected by name with empty reference: 'if_tval_o'
+ 1003 |     .if_tval_o      (),
+      |      ^~~~~~~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:1012:6: Cell pin connected by name with empty reference: 'mem_tval_o'
+ 1012 |     .mem_tval_o     (),
+      |      ^~~~~~~~~~
+%Warning-PINMISSING: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:1147:9: Cell has missing pin: 'mem_read'
+ 1147 | amo_mux amux (
+      |         ^~~~
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/privilege_unit.sv:288:10: Cell pin connected by name with empty reference: 'mcause'
+  288 |         .mcause         (),
+      |          ^~~~~~
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:913:1: ... note: In file included from top.sv
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/privilege_unit.sv:289:10: Cell pin connected by name with empty reference: 'mtval'
+  289 |         .mtval          (),
+      |          ^~~~~
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:913:1: ... note: In file included from top.sv
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/privilege_unit.sv:296:10: Cell pin connected by name with empty reference: 'scause'
+  296 |         .scause         (),
+      |          ^~~~~~
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:913:1: ... note: In file included from top.sv
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/privilege_unit.sv:297:10: Cell pin connected by name with empty reference: 'stval'
+  297 |         .stval          (),
+      |          ^~~~~
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:913:1: ... note: In file included from top.sv
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/noncomp/noncomp_top.sv:49:6: Cell pin connected by name with empty reference: 'mant'
+   49 |     .mant(),     
+      |      ^~~~
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:119:1: ... note: In file included from fpu_top.sv
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/noncomp/noncomp_top.sv:50:6: Cell pin connected by name with empty reference: 'exp'
+   50 |     .exp(),
+      |      ^~~
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:119:1: ... note: In file included from fpu_top.sv
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/noncomp/noncomp_top.sv:57:6: Cell pin connected by name with empty reference: 'mant'
+   57 |     .mant(),
+      |      ^~~~
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:119:1: ... note: In file included from fpu_top.sv
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-PINCONNECTEMPTY: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/noncomp/noncomp_top.sv:58:6: Cell pin connected by name with empty reference: 'exp'
+   58 |     .exp(),
+      |      ^~~
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:119:1: ... note: In file included from fpu_top.sv
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                          /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:10:30: Signal is not used: 'trigger'
+                                                                                                                         : ... In instance top
+   10 |     input  logic             trigger,    
+      |                              ^~~~~~~
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:27:30: Signal is not used: 'DRAM_DQ_IN'
+                                                                                                                         : ... In instance top
+   27 |     input  logic [15:0]      DRAM_DQ_IN
+      |                              ^~~~~~~~~~
+%Warning-UNDRIVEN: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:156:19: Signal is not driven: 'NcPtwReady'
+                                                                                                                            : ... In instance top
+  156 | logic             NcPtwReady, PtwReadyCache;
+      |                   ^~~~~~~~~~
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:157:19: Bits of signal are not used: 'PtwAddr34'[33:32]
+                                                                                                                          : ... In instance top
+  157 | logic [33:0]      PtwAddr34;
+      |                   ^~~~~~~~~
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:161:19: Bits of signal are not used: 'Mstatus'[31:20,16:15,10:0]
+                                                                                                                          : ... In instance top
+  161 | logic [WIDTH-1:0] Mstatus;
+      |                   ^~~~~~~
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fp_decode.sv:10:25: Bits of signal are not used: 'Instr'[19:15,11:7]
+                                                                                                                               : ... In instance top.fpd
+   10 |     input  logic [31:0] Instr,
+      |                         ^~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:269:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fp_decode.sv:37:17: Bits of signal are not used: 'rs2'[4:1]
+                                                                                                                               : ... In instance top.fpd
+   37 |     logic [4:0] rs2;
+      |                 ^~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:269:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/instruction_check.sv:6:24: Bits of signal are not used: 'Instr'[19:15,11:7]
+                                                                                                                                                     : ... In instance top.check_instr
+    6 |     input logic [31:0] Instr,
+      |                        ^~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:589:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Gshare_predictor/gshare_unit.sv:12:24: Bits of signal are not used: 'AluResult_E'[0]
+                                                                                                                                                  : ... In instance top.bp
+   12 |     input logic [31:0] AluResult_E,
+      |                        ^~~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:617:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Cache/twoway4/tw4_main_memory.sv:9:30: Bits of signal are not used: 'MemAddr'[31:25,1:0]
+                                                                                                                                                  : ... In instance top.g_cache.g_sim_mem.mem
+    9 |     input  logic [WIDTH-1:0] MemAddr,
+      |                              ^~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:756:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Cache/twoway4/tw4_main_memory.sv:12:30: Bits of signal are not used: 'IAddr'[31:25,1:0]
+                                                                                                                                                   : ... In instance top.g_cache.g_sim_mem.mem
+   12 |     input  logic [WIDTH-1:0] IAddr,      
+      |                              ^~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:756:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Cache/twoway4/tw4_main_memory.sv:26:17: Signal is not driven, nor used: 'flash_file'
+                                                                                                                                                   : ... In instance top.g_cache.g_sim_mem.mem
+   26 |     string      flash_file;
+      |                 ^~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:756:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/uart/uart_top.sv:7:25: Bits of signal are not used: 'addr_i'[1:0]
+                                                                                                                                  : ... In instance top.uart1
+    7 |     input  logic [4:0]  addr_i,
+      |                         ^~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:827:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/uart/uart_top.sv:8:25: Bits of signal are not used: 'wdata_i'[31:8]
+                                                                                                                                  : ... In instance top.uart1
+    8 |     input  logic [31:0] wdata_i,
+      |                         ^~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:827:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/uart/uart_top.sv:31:14: Signal is not used: 'fcr_we'
+                                                                                                                                   : ... In instance top.uart1
+   31 | logic        fcr_we;
+      |              ^~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:827:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/mmu/mmu_top.sv:115:46: Signal is not used: 'walk_is_store'
+                                                                                                                                  : ... In instance top.mmu
+  115 | logic        walk_pf, walk_af, walk_is_inst, walk_is_store;
+      |                                              ^~~~~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:987:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/extensiona/lrsc.sv:4:24: Bits of signal are not used: 'addr'[1:0]
+                                                                                                                                    : ... In instance top.resv
+    4 |     input logic [31:0] addr,
+      |                        ^~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:1131:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/extensiona/amo_mux.sv:3:25: Signal is not used: 'mem_read'
+                                                                                                                                       : ... In instance top.amux
+    3 |     input  logic        mem_read,  
+      |                         ^~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:1149:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Cache/icache/icache_lines.sv:12:25: Bits of signal are not used: 'Addr'[1:0]
+                                                                                                                                               : ... In instance top.icache.lines
+   12 |     input  logic [31:0] Addr,
+      |                         ^~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Cache/icache/icache.sv:56:1: ... note: In file included from icache.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:194:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Cache/icache/icache_lines.sv:16:25: Bits of signal are not used: 'FillAddr'[3:0]
+                                                                                                                                               : ... In instance top.icache.lines
+   16 |     input  logic [31:0] FillAddr,
+      |                         ^~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Cache/icache/icache.sv:56:1: ... note: In file included from icache.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:194:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Gshare_predictor/gshare_logic.sv:4:24: Bits of signal are not used: 'Pc_F'[31:7,1:0]
+                                                                                                                                                  : ... In instance top.bp.gshare_logic
+    4 |     input logic [31:0] Pc_F,
+      |                        ^~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Gshare_predictor/gshare_unit.sv:40:1: ... note: In file included from gshare_unit.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:617:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Gshare_predictor/branch_target_buffer.sv:4:24: Bits of signal are not used: 'Pc_F'[1:0]
+                                                                                                                                                          : ... In instance top.bp.branch_target_buffer
+    4 |     input logic [31:0] Pc_F,
+      |                        ^~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Gshare_predictor/gshare_unit.sv:52:1: ... note: In file included from gshare_unit.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:617:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Gshare_predictor/branch_target_buffer.sv:5:24: Bits of signal are not used: 'Pc_E'[1:0]
+                                                                                                                                                          : ... In instance top.bp.branch_target_buffer
+    5 |     input logic [31:0] Pc_E,
+      |                        ^~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/Gshare_predictor/gshare_unit.sv:52:1: ... note: In file included from gshare_unit.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:617:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/uart/uart_tx.sv:10:25: Bits of signal are not used: 'lcr_frame_i'[5:0]
+                                                                                                                                  : ... In instance top.uart1.u_uart_tx
+   10 |     input logic [6:0]   lcr_frame_i,
+      |                         ^~~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/uart/uart_top.sv:85:1: ... note: In file included from uart_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:827:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/uart/uart_status.sv:18:25: Bits of signal are not used: 'ier_i'[3]
+                                                                                                                                      : ... In instance top.uart1.u_uart_status
+   18 |     input  logic [3:0]  ier_i,
+      |                         ^~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/uart/uart_top.sv:121:1: ... note: In file included from uart_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:827:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/csr_access_check.sv:16:24: Bits of signal are not used: 'mstatus'[31:21,19:15,12:0]
+                                                                                                                                                     : ... In instance top.privilege_inst.csr_access_inst
+   16 |     input logic [31:0] mstatus,
+      |                        ^~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/privilege_unit.sv:211:1: ... note: In file included from privilege_unit.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:913:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/pmp_access_check.sv:8:24: Bits of signal are not used: 'mseccfg'[31:2]
+                                                                                                                                                    : ... In instance top.privilege_inst.walk_check
+    8 |     input logic [31:0] mseccfg,
+      |                        ^~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/privilege_unit.sv:319:1: ... note: In file included from privilege_unit.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:913:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/pmp_access_check.sv:37:27: Bits of signal are not used: 'cfg'[6:3]
+                                                                                                                                                     : ... In instance top.privilege_inst.walk_check
+   37 |         input logic [7:0] cfg,
+      |                           ^~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/privilege_unit.sv:319:1: ... note: In file included from privilege_unit.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:913:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/pmp_access_check.sv:54:18: Bits of signal are not used: 'last_byte'[1:0]
+                                                                                                                                                     : ... In instance top.privilege_inst.walk_check
+   54 |     logic [34:0] last_byte;
+      |                  ^~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/privilege_unit.sv:319:1: ... note: In file included from privilege_unit.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:913:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/interrupt_unit.sv:6:24: Bits of signal are not used: 'mstatus'[31:4,2,0]
+                                                                                                                                                  : ... In instance top.privilege_inst.interrupt_inst
+    6 |     input logic [31:0] mstatus,
+      |                        ^~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/privilege_mode/privilege_unit.sv:382:1: ... note: In file included from privilege_unit.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:913:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/mmu/mmu_translate_en.sv:16:28: Parameter is not used: 'PRIV_M'
+                                                                                                                                          : ... In instance top.mmu.u_xlate
+   16 |     localparam logic [1:0] PRIV_M = 2'b11;
+      |                            ^~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/mmu/mmu_top.sv:51:1: ... note: In file included from mmu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:987:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/mmu/mmu_perm_check.sv:5:24: Bits of signal are not used: 'perm_i'[5,0]
+                                                                                                                                       : ... In instance top.mmu.u_dperm
+    5 |     input  logic [7:0] perm_i,
+      |                        ^~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/mmu/mmu_top.sv:162:1: ... note: In file included from mmu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:987:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/divsqrt/divsqrt_top.sv:16:35: Signal is not used: 'op_mod_i'
+                                                                                                                                             : ... In instance top.fpu.u_fpu.u_divsqrt
+   16 |     input  logic                  op_mod_i,        
+      |                                   ^~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:96:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/noncomp/noncomp_top.sv:29:19: Bits of signal are not used: 'funct3'[2]
+                                                                                                                                             : ... In instance top.fpu.u_fpu.u_noncomp
+   29 | logic [2:0]       funct3;
+      |                   ^~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:119:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/noncomp/noncomp_top.sv:45:21: Bits of signal are not used: 'class_b'[5,3,1:0]
+                                                                                                                                             : ... In instance top.fpu.u_fpu.u_noncomp
+   45 | fp_class_t class_a, class_b;
+      |                     ^~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:119:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/conv/conv_top.sv:65:33: Signal is not used: 'f2i_round_up'
+                                                                                                                                       : ... In instance top.fpu.u_fpu.u_conv
+   65 | logic                           f2i_round_up;
+      |                                 ^~~~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:141:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/mmu/pte_decode.sv:3:25: Bits of signal are not used: 'pte_i'[9:8,5]
+                                                                                                                                   : ... In instance top.mmu.u_ptw.u_decode
+    3 |     input  logic [31:0] pte_i,
+      |                         ^~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/mmu/ptw_top.sv:91:1: ... note: In file included from ptw_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/mmu/mmu_top.sv:132:1: ... note: In file included from mmu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:987:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fma/fma_special_case.sv:11:37: Bits of signal are not used: 'class_bits_a'[4,1:0]
+                                                                                                                                              : ... In instance top.fpu.u_fpu.u_fma.special_case_logic_U
+   11 |     input fp_class_t                class_bits_a,
+      |                                     ^~~~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fma/fma_top.sv:129:1: ... note: In file included from fma_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:73:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fma/fma_special_case.sv:12:37: Bits of signal are not used: 'class_bits_b'[4,1:0]
+                                                                                                                                              : ... In instance top.fpu.u_fpu.u_fma.special_case_logic_U
+   12 |     input fp_class_t                class_bits_b,
+      |                                     ^~~~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fma/fma_top.sv:129:1: ... note: In file included from fma_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:73:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fma/fma_special_case.sv:13:37: Bits of signal are not used: 'class_bits_c'[4,1:0]
+                                                                                                                                              : ... In instance top.fpu.u_fpu.u_fma.special_case_logic_U
+   13 |     input fp_class_t                class_bits_c,
+      |                                     ^~~~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fma/fma_top.sv:129:1: ... note: In file included from fma_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:73:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fma/fma_special_case.sv:19:37: Bits of signal are not used: 'c'[31]
+                                                                                                                                              : ... In instance top.fpu.u_fpu.u_fma.special_case_logic_U
+   19 |     input logic [DATA_WIDTH-1:0]    c,
+      |                                     ^
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fma/fma_top.sv:129:1: ... note: In file included from fma_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:73:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/divsqrt/divsqrt_pre_shift_sel.sv:15:35: Bits of signal are not used: 'e_unbiased'[9:1]
+                                                                                                                                                       : ... In instance top.fpu.u_fpu.u_divsqrt.pre_shift_sel_P
+   15 | logic signed [EXP_SIGN_WIDTH-1:0] e_unbiased;
+      |                                   ^~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/divsqrt/divsqrt_top.sv:81:1: ... note: In file included from divsqrt_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:96:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/divsqrt/divsqrt_special_case.sv:7:29: Bits of signal are not used: 'class_bits_a'[4,1:0]
+                                                                                                                                                     : ... In instance top.fpu.u_fpu.u_divsqrt.special_case_P
+    7 |     input fp_class_t        class_bits_a,
+      |                             ^~~~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/divsqrt/divsqrt_top.sv:107:1: ... note: In file included from divsqrt_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:96:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/divsqrt/divsqrt_special_case.sv:8:29: Bits of signal are not used: 'class_bits_b'[4,1:0]
+                                                                                                                                                     : ... In instance top.fpu.u_fpu.u_divsqrt.special_case_P
+    8 |     input fp_class_t        class_bits_b,
+      |                             ^~~~~~~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/divsqrt/divsqrt_top.sv:107:1: ... note: In file included from divsqrt_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:96:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/noncomp/noncomp_classify.sv:6:25: Bits of signal are not used: 'a_class'[4]
+                                                                                                                                                 : ... In instance top.fpu.u_fpu.u_noncomp.u_classify
+    6 |     input fp_class_t    a_class,
+      |                         ^~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/noncomp/noncomp_top.sv:142:1: ... note: In file included from noncomp_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:119:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
+%Warning-UNUSED: /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/conv/conv_f2i_early.sv:5:25: Bits of signal are not used: 'class_a'[6,3:0]
+                                                                                                                                            : ... In instance top.fpu.u_fpu.u_conv.u_f2i_early
+    5 |     input fp_class_t    class_a,
+      |                         ^~~~~~~
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/conv/conv_top.sv:135:1: ... note: In file included from conv_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu/fpu_top.sv:141:1: ... note: In file included from fpu_top.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/fpu_execute.sv:82:1: ... note: In file included from fpu_execute.sv
+                 /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/rtl/top.sv:530:1: ... note: In file included from top.sv
 make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tb/obj_dir'
-make: Nothing to be done for 'default'.
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verify.o /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tb/tests/verify.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated_vcd_c.o /usr/local/share/verilator/include/verilated_vcd_c.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vdut.o Vdut.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vdut___024root__DepSet_h5056ad81__0.o Vdut___024root__DepSet_h5056ad81__0.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vdut___024root__DepSet_h5056ad81__1.o Vdut___024root__DepSet_h5056ad81__1.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vdut___024root__DepSet_h5056ad81__2.o Vdut___024root__DepSet_h5056ad81__2.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vdut__Trace__0.o Vdut__Trace__0.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17  -c -o Vdut__ConstPool_0.o Vdut__ConstPool_0.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17  -c -o Vdut___024root__Slow.o Vdut___024root__Slow.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17  -c -o Vdut___024root__DepSet_h5056ad81__0__Slow.o Vdut___024root__DepSet_h5056ad81__0__Slow.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17  -c -o Vdut___024root__DepSet_h5056ad81__1__Slow.o Vdut___024root__DepSet_h5056ad81__1__Slow.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17  -c -o Vdut__Syms.o Vdut__Syms.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17  -c -o Vdut__Trace__0__Slow.o Vdut__Trace__0__Slow.cpp
+echo "" > Vdut__ALL.verilator_deplist.tmp
+Archive ar -rcs Vdut__ALL.a Vdut.o Vdut___024root__DepSet_h5056ad81__0.o Vdut___024root__DepSet_h5056ad81__1.o Vdut___024root__DepSet_h5056ad81__2.o Vdut__Trace__0.o Vdut__ConstPool_0.o Vdut___024root__Slow.o Vdut___024root__DepSet_h5056ad81__0__Slow.o Vdut___024root__DepSet_h5056ad81__1__Slow.o Vdut__Syms.o Vdut__Trace__0__Slow.o
+g++    verify.o verilated.o verilated_vcd_c.o Vdut__ALL.a   -lgtest -lgtest_main -lpthread    -o Vdut
+rm Vdut__ALL.verilator_deplist.tmp
 make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-burst/tb/obj_dir'
 [==========] Running 5 tests from 1 test suite.
 [----------] Global test environment set-up.
 [----------] 5 tests from CpuTestbench
 [ RUN      ] CpuTestbench.TestAddiBne
 Loading rom.
-[       OK ] CpuTestbench.TestAddiBne (144 ms)
+[       OK ] CpuTestbench.TestAddiBne (316 ms)
 [ RUN      ] CpuTestbench.TestLiAdd
 Loading rom.
-[       OK ] CpuTestbench.TestLiAdd (163 ms)
+[       OK ] CpuTestbench.TestLiAdd (142 ms)
 [ RUN      ] CpuTestbench.TestLbuSb
 Loading rom.
-[       OK ] CpuTestbench.TestLbuSb (161 ms)
+[       OK ] CpuTestbench.TestLbuSb (123 ms)
 [ RUN      ] CpuTestbench.TestJalRet
 Loading rom.
-[       OK ] CpuTestbench.TestJalRet (118 ms)
+[       OK ] CpuTestbench.TestJalRet (158 ms)
 [ RUN      ] CpuTestbench.TestPdf
 Loading rom.
-[       OK ] CpuTestbench.TestPdf (5733 ms)
-[----------] 5 tests from CpuTestbench (6322 ms total)
+[       OK ] CpuTestbench.TestPdf (6470 ms)
+[----------] 5 tests from CpuTestbench (7212 ms total)
 
 [----------] Global test environment tear-down
-[==========] 5 tests from 1 test suite ran. (6322 ms total)
+[==========] 5 tests from 1 test suite ran. (7212 ms total)
 [  PASSED  ] 5 tests.

@@ -29,9 +29,9 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] DivTopTest.BackToBackTags
 [       OK ] DivTopTest.BackToBackTags (0 ms)
 [ RUN      ] DivTopTest.Random
-[       OK ] DivTopTest.Random (22 ms)
-[----------] 13 tests from DivTopTest (22 ms total)
+[       OK ] DivTopTest.Random (18 ms)
+[----------] 13 tests from DivTopTest (19 ms total)
 
 [----------] Global test environment tear-down
-[==========] 13 tests from 1 test suite ran. (22 ms total)
+[==========] 13 tests from 1 test suite ran. (19 ms total)
 [  PASSED  ] 13 tests.

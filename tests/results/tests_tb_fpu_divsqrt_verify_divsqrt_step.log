@@ -9,15 +9,15 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] StepTest.DivExactCases
 [       OK ] StepTest.DivExactCases (0 ms)
 [ RUN      ] StepTest.DivRandom
-[       OK ] StepTest.DivRandom (63 ms)
+[       OK ] StepTest.DivRandom (78 ms)
 [ RUN      ] StepTest.SqrtTwoFirstBits
 [       OK ] StepTest.SqrtTwoFirstBits (0 ms)
 [ RUN      ] StepTest.SqrtExactCases
-[       OK ] StepTest.SqrtExactCases (0 ms)
+[       OK ] StepTest.SqrtExactCases (1 ms)
 [ RUN      ] StepTest.SqrtRandom
-[       OK ] StepTest.SqrtRandom (58 ms)
-[----------] 6 tests from StepTest (121 ms total)
+[       OK ] StepTest.SqrtRandom (54 ms)
+[----------] 6 tests from StepTest (135 ms total)
 
 [----------] Global test environment tear-down
-[==========] 6 tests from 1 test suite ran. (121 ms total)
+[==========] 6 tests from 1 test suite ran. (135 ms total)
 [  PASSED  ] 6 tests.

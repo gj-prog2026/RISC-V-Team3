@@ -27,9 +27,9 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] TestLzc.EveryPosition
 [       OK ] TestLzc.EveryPosition (0 ms)
 [ RUN      ] TestLzc.RandomAgainstModel
-[       OK ] TestLzc.RandomAgainstModel (5 ms)
-[----------] 12 tests from TestLzc (5 ms total)
+[       OK ] TestLzc.RandomAgainstModel (3 ms)
+[----------] 12 tests from TestLzc (3 ms total)
 
 [----------] Global test environment tear-down
-[==========] 12 tests from 1 test suite ran. (5 ms total)
+[==========] 12 tests from 1 test suite ran. (3 ms total)
 [  PASSED  ] 12 tests.

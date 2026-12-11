@@ -19,21 +19,21 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] ConvTopTest.I2F_DirectedAllModes
 [       OK ] ConvTopTest.I2F_DirectedAllModes (0 ms)
 [ RUN      ] ConvTopTest.I2F_PowersOfTwoAndNeighbours
-[       OK ] ConvTopTest.I2F_PowersOfTwoAndNeighbours (5 ms)
+[       OK ] ConvTopTest.I2F_PowersOfTwoAndNeighbours (3 ms)
 [ RUN      ] ConvTopTest.I2F_Random
-[       OK ] ConvTopTest.I2F_Random (99 ms)
+[       OK ] ConvTopTest.I2F_Random (81 ms)
 [ RUN      ] ConvTopTest.F2I_KnownValues
 [       OK ] ConvTopTest.F2I_KnownValues (0 ms)
 [ RUN      ] ConvTopTest.F2I_ExponentSweep
-[       OK ] ConvTopTest.F2I_ExponentSweep (36 ms)
+[       OK ] ConvTopTest.F2I_ExponentSweep (45 ms)
 [ RUN      ] ConvTopTest.F2I_IntegerBoundaries
 [       OK ] ConvTopTest.F2I_IntegerBoundaries (0 ms)
 [ RUN      ] ConvTopTest.F2I_Random
-[       OK ] ConvTopTest.F2I_Random (68 ms)
+[       OK ] ConvTopTest.F2I_Random (83 ms)
 [ RUN      ] ConvTopTest.MixedStreamWithRandomBackpressure
 [       OK ] ConvTopTest.MixedStreamWithRandomBackpressure (4 ms)
-[----------] 14 tests from ConvTopTest (215 ms total)
+[----------] 14 tests from ConvTopTest (219 ms total)
 
 [----------] Global test environment tear-down
-[==========] 14 tests from 1 test suite ran. (215 ms total)
+[==========] 14 tests from 1 test suite ran. (219 ms total)
 [  PASSED  ] 14 tests.

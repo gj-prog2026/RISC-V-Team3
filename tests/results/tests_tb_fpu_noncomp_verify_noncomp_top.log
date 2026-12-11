@@ -21,7 +21,7 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [ RUN      ] NoncompTest.ClassifyEveryClass
 [       OK ] NoncompTest.ClassifyEveryClass (0 ms)
 [ RUN      ] NoncompTest.RandomAllOps
-[       OK ] NoncompTest.RandomAllOps (42 ms)
+[       OK ] NoncompTest.RandomAllOps (15 ms)
 [ RUN      ] NoncompTest.ClassifyOneHotRandom
 [       OK ] NoncompTest.ClassifyOneHotRandom (3 ms)
 [ RUN      ] NoncompTest.HoldsResultWhenNotAccepted
@@ -32,8 +32,8 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [       OK ] NoncompTest.FlushDropsResult (0 ms)
 [ RUN      ] NoncompTest.IdleAfterReset
 [       OK ] NoncompTest.IdleAfterReset (0 ms)
-[----------] 14 tests from NoncompTest (46 ms total)
+[----------] 14 tests from NoncompTest (19 ms total)
 
 [----------] Global test environment tear-down
-[==========] 14 tests from 1 test suite ran. (46 ms total)
+[==========] 14 tests from 1 test suite ran. (19 ms total)
 [  PASSED  ] 14 tests.
