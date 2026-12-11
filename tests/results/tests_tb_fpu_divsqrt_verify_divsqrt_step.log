@@ -1,0 +1,23 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/divsqrt/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/divsqrt/obj_dir'
+[==========] Running 6 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 6 tests from StepTest
+[ RUN      ] StepTest.DivWorkedExample
+[       OK ] StepTest.DivWorkedExample (0 ms)
+[ RUN      ] StepTest.DivExactCases
+[       OK ] StepTest.DivExactCases (0 ms)
+[ RUN      ] StepTest.DivRandom
+[       OK ] StepTest.DivRandom (90 ms)
+[ RUN      ] StepTest.SqrtTwoFirstBits
+[       OK ] StepTest.SqrtTwoFirstBits (0 ms)
+[ RUN      ] StepTest.SqrtExactCases
+[       OK ] StepTest.SqrtExactCases (0 ms)
+[ RUN      ] StepTest.SqrtRandom
+[       OK ] StepTest.SqrtRandom (65 ms)
+[----------] 6 tests from StepTest (156 ms total)
+
+[----------] Global test environment tear-down
+[==========] 6 tests from 1 test suite ran. (156 ms total)
+[  PASSED  ] 6 tests.

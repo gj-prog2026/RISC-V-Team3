@@ -1,0 +1,5 @@
+loaded 512 instruction words through the D-cache
+I fetches: 4000, stall cycles 91219 | D accesses: 4512, stall cycles 85089 | 95219 cycles
+after a store to code: I-cache hits and returns 01004013, SDRAM has 0000006f -> STALE, so fence.i must flush the I-cache
+SDRAM rule errors: 0, refreshes: 273
+TWO-CACHE TB: ALL PASSED

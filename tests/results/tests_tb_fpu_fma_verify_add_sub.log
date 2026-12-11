@@ -1,0 +1,41 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+[==========] Running 15 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 15 tests from TestAddSub
+[ RUN      ] TestAddSub.OnePlusOne
+[       OK ] TestAddSub.OnePlusOne (0 ms)
+[ RUN      ] TestAddSub.AddKeepsProductSign
+[       OK ] TestAddSub.AddKeepsProductSign (0 ms)
+[ RUN      ] TestAddSub.ZeroProductPassesC
+[       OK ] TestAddSub.ZeroProductPassesC (0 ms)
+[ RUN      ] TestAddSub.CarryOutOfC
+[       OK ] TestAddSub.CarryOutOfC (0 ms)
+[ RUN      ] TestAddSub.ZeroPlusZero
+[       OK ] TestAddSub.ZeroPlusZero (0 ms)
+[ RUN      ] TestAddSub.TwoMinusOne
+[       OK ] TestAddSub.TwoMinusOne (0 ms)
+[ RUN      ] TestAddSub.ProductLargerKeepsSign
+[       OK ] TestAddSub.ProductLargerKeepsSign (0 ms)
+[ RUN      ] TestAddSub.OneMinusTwo
+[       OK ] TestAddSub.OneMinusTwo (0 ms)
+[ RUN      ] TestAddSub.CLargerNegativeProduct
+[       OK ] TestAddSub.CLargerNegativeProduct (0 ms)
+[ RUN      ] TestAddSub.CMuchLarger
+[       OK ] TestAddSub.CMuchLarger (0 ms)
+[ RUN      ] TestAddSub.ExactCancel
+[       OK ] TestAddSub.ExactCancel (0 ms)
+[ RUN      ] TestAddSub.ExactCancelNegative
+[       OK ] TestAddSub.ExactCancelNegative (0 ms)
+[ RUN      ] TestAddSub.StickyBitAdds
+[       OK ] TestAddSub.StickyBitAdds (0 ms)
+[ RUN      ] TestAddSub.StickyBitSubtracts
+[       OK ] TestAddSub.StickyBitSubtracts (0 ms)
+[ RUN      ] TestAddSub.RandomAgainstModel
+[       OK ] TestAddSub.RandomAgainstModel (5 ms)
+[----------] 15 tests from TestAddSub (6 ms total)
+
+[----------] Global test environment tear-down
+[==========] 15 tests from 1 test suite ran. (6 ms total)
+[  PASSED  ] 15 tests.

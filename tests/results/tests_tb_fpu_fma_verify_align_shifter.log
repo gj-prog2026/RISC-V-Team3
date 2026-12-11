@@ -1,0 +1,33 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+[==========] Running 11 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 11 tests from TestAlign
+[ RUN      ] TestAlign.ZeroShiftPlacesCAtTop
+[       OK ] TestAlign.ZeroShiftPlacesCAtTop (0 ms)
+[ RUN      ] TestAlign.ZeroShiftFullMantissa
+[       OK ] TestAlign.ZeroShiftFullMantissa (0 ms)
+[ RUN      ] TestAlign.ZeroCIsZero
+[       OK ] TestAlign.ZeroCIsZero (0 ms)
+[ RUN      ] TestAlign.ShiftOne
+[       OK ] TestAlign.ShiftOne (0 ms)
+[ RUN      ] TestAlign.ShiftToBottomExact
+[       OK ] TestAlign.ShiftToBottomExact (0 ms)
+[ RUN      ] TestAlign.ShiftOutOneBitSetsSticky
+[       OK ] TestAlign.ShiftOutOneBitSetsSticky (0 ms)
+[ RUN      ] TestAlign.ShiftOutZerosNoSticky
+[       OK ] TestAlign.ShiftOutZerosNoSticky (0 ms)
+[ RUN      ] TestAlign.ShiftHiddenBitToZero
+[       OK ] TestAlign.ShiftHiddenBitToZero (0 ms)
+[ RUN      ] TestAlign.MaxShiftAllSticky
+[       OK ] TestAlign.MaxShiftAllSticky (0 ms)
+[ RUN      ] TestAlign.MaxShiftFullMantissa
+[       OK ] TestAlign.MaxShiftFullMantissa (0 ms)
+[ RUN      ] TestAlign.RandomAgainstModel
+[       OK ] TestAlign.RandomAgainstModel (2 ms)
+[----------] 11 tests from TestAlign (2 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 1 test suite ran. (2 ms total)
+[  PASSED  ] 11 tests.

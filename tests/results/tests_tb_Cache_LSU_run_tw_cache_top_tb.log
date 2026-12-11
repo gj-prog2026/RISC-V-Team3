@@ -1,0 +1,36 @@
+--- sw / lw ---
+PASS lw 0x100 (miss)              = deadbeef
+PASS lw 0x100 again is a hit (0 stalls)
+--- sb into every byte, then lb/lbu ---
+PASS lw 0x200                     = f07f8211
+PASS lb 0x200                     = 00000011
+PASS lb 0x201 (sign ext)          = ffffff82
+PASS lbu 0x201 (zero ext)         = 00000082
+PASS lb 0x202                     = 0000007f
+PASS lb 0x203 (sign ext)          = fffffff0
+PASS lbu 0x203 (zero ext)         = 000000f0
+--- sh into both halves, then lh/lhu ---
+PASS lw 0x300                     = 7ffe8001
+PASS lh 0x300 (sign ext)          = ffff8001
+PASS lhu 0x300 (zero ext)         = 00008001
+PASS lh 0x302                     = 00007ffe
+PASS lhu 0x302                    = 00007ffe
+PASS lh 0x302 after sh (hit)      = ffffc0de
+--- sb/sh only write their own bytes (rs2 upper bits ignored) ---
+PASS sb 0x305 on a hit            = 1122ab44
+PASS sh 0x306 on a hit            = 5566ab44
+--- same set, two ways: sub-word ops on both ---
+PASS 0x400 still a hit
+PASS lw 0x400 (way 0)             = 3456aaaa
+PASS lw 0x480 (way 1)             = bbbb12bb
+PASS lbu 0x481 (way 1)            = 00000012
+PASS lhu 0x402 (way 0)            = 00003456
+PASS 0x500 miss evicts one way
+PASS 0x400 (MRU) survived
+PASS lh 0x482 re-read from memory = ffffbbbb
+PASS lh 0x480 re-read from memory = 000012bb
+PASS lb 0x481 write-through kept  = 00000012
+--- random sb/sh/sw/lb/lbu/lh/lhu/lw vs byte model ---
+PASS random test
+
+ALL TESTS PASSED

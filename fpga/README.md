@@ -5,7 +5,7 @@ The CPU runs at 12.5 MHz from a PLL (Fmax is about 15 MHz), UART on Arduino head
 D0 (RX, PIN_AB5) / D1 (TX, PIN_AB6), 115200 8N1 through a 3.3 V USB-TTL adapter.
 
     ./build.sh                     # f1_board.s: F1 lights on LEDR / HEX
-    ./build.sh monitor.s --program # UART command monitor, talk to it from PuTTY
+    ./build.sh programs/debug/monitor.s --program # UART command monitor, talk to it from PuTTY
 
 build.sh assembles the program at 0xBFC00000, generates the boot rom (instr_mem_fpga.sv,
 because Quartus ignores $readmemh on rtl/instr_mem.sv), regenerates the Quartus file list

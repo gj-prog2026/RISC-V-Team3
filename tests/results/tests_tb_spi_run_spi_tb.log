@@ -1,0 +1,15 @@
+reset not busy     PASS
+reset cs_n high    PASS
+reset sclk high    PASS
+cs_n low           PASS
+busy after write   PASS
+tx busy err        PASS
+8 sclk pulses      PASS
+slave got 0x80     PASS
+rx is 0xe5         PASS
+sclk idle high     PASS
+read tx err        PASS
+write rx err       PASS
+byte write err     PASS
+13 checks
+SPI TB: ALL PASSED

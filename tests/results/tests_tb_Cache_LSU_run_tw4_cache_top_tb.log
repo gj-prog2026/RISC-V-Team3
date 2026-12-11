@@ -1,0 +1,38 @@
+-- sw / lw across one block --
+PASS lw 0x108 misses (fetches the block)
+PASS lw 0x10C hits, same block
+PASS lw 0x100 (word 0)                = 11111111
+PASS lw 0x104 (word 1)                = 22222222
+PASS lw 0x10C (word 3)                = 44444444
+-- byte load that misses in the middle of a block --
+PASS lb 0x20B miss (sign ext)         = ffffff80
+PASS lbu 0x20B hit                    = 00000080
+PASS lb 0x20A                         = ffffffff
+PASS lb 0x208                         = 00000001
+PASS lh 0x20A (sign ext)              = ffff80ff
+PASS lhu 0x208                        = 00007f01
+-- sb into each byte of a cached word --
+PASS lw 0x304 after 4 sb              = f07f8211
+PASS lb 0x305 (sign ext)              = ffffff82
+PASS lbu 0x305                        = 00000082
+PASS lb 0x306                         = 0000007f
+PASS lbu 0x307                        = 000000f0
+-- sh into both halves --
+PASS lw 0x308                         = 7ffe8001
+PASS lh 0x308 (sign ext)              = ffff8001
+PASS lhu 0x308                        = 00008001
+PASS lh 0x30A                         = 00007ffe
+PASS word next to it unchanged        = f07f8211
+-- sub-word stores in both ways of one set --
+PASS lw 0x404 (way 0)                 = 3456aaaa
+PASS lw 0x484 (way 1)                 = bbbb12bb
+PASS lbu 0x485                        = 00000012
+PASS lhu 0x406                        = 00003456
+PASS 0x500 misses
+PASS 0x400 block survived
+PASS 0x480 block evicted
+PASS sb went through to memory        = bbbb12bb
+-- random mix of loads and stores vs byte model --
+PASS random test
+
+ALL TESTS PASSED

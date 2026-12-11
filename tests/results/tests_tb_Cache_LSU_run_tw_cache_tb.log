@@ -1,0 +1,32 @@
+--- stall behaviour ---
+PASS: stall goes high in the same cycle as a read miss
+PASS: stall goes high in the same cycle as a store
+--- store miss, no write-allocate ---
+PASS: load after store miss is still a miss (not allocated), memory got the store
+--- cold miss then hit ---
+PASS: cold miss 0x000 stalls 2, data forwarded from memory
+PASS: second load 0x000 hits, no stall, correct data
+--- two tags in the same set stay cached ---
+PASS: 0x080 (same set 0) misses
+PASS: 0x000 and 0x080 both hit (one per way)
+--- LRU eviction ---
+PASS: 0x100 misses (third tag in set 0)
+PASS: 0x000 survived (it was most recent)
+PASS: 0x080 was evicted -> miss
+PASS: 0x000 evicted by 0x080
+--- store hits with byte enables, in both ways ---
+PASS: sb byte 2 in way 1
+PASS: sh low half + sb byte 3 in way 0
+PASS: way 1 untouched by way 0 store
+PASS: store hit updates LRU (0x114 evicts 0x094)
+PASS: 0x094 re-read from memory has byte-store (write-through)
+--- store miss doesn't disturb the set ---
+PASS: 0x014 and 0x094 still hit after store miss to same set
+--- reset ---
+PASS: miss after reset (valid bits cleared)
+--- random test vs. reference model ---
+  data mismatches: 0, hit/miss mismatches: 0
+PASS: random data
+PASS: random hit/miss matches 2-way LRU model
+
+0 failed

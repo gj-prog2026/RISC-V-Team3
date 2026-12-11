@@ -1,0 +1,36 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/mmu/obj_dir'
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow     -std=c++17  -std=gnu++17 -Os -c -o mmu_tlb_tb.o ../mmu_tlb_tb.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow     -std=c++17  -std=gnu++17 -Os -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+/usr/bin/perl /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vmmu_tlb.cpp Vmmu_tlb___024root__DepSet_h434d000c__0.cpp Vmmu_tlb___024root__Slow.cpp Vmmu_tlb___024root__DepSet_h434d000c__0__Slow.cpp Vmmu_tlb__Syms.cpp > Vmmu_tlb__ALL.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow     -std=c++17  -std=gnu++17 -Os -c -o Vmmu_tlb__ALL.o Vmmu_tlb__ALL.cpp
+echo "" > Vmmu_tlb__ALL.verilator_deplist.tmp
+Archive ar -rcs Vmmu_tlb__ALL.a Vmmu_tlb__ALL.o
+g++    mmu_tlb_tb.o verilated.o Vmmu_tlb__ALL.a   -lgtest -lpthread    -o Vmmu_tlb
+rm Vmmu_tlb__ALL.verilator_deplist.tmp
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/mmu/obj_dir'
+[==========] Running 9 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 9 tests from MmuTlbTest
+[ RUN      ] MmuTlbTest.MissAfterReset
+[       OK ] MmuTlbTest.MissAfterReset (0 ms)
+[ RUN      ] MmuTlbTest.Refill4KiBHitsOnlyItsOwnPage
+[       OK ] MmuTlbTest.Refill4KiBHitsOnlyItsOwnPage (0 ms)
+[ RUN      ] MmuTlbTest.MegapageCoversEveryVpn0
+[       OK ] MmuTlbTest.MegapageCoversEveryVpn0 (0 ms)
+[ RUN      ] MmuTlbTest.RoundRobinOverwritesOldestWhenFull
+[       OK ] MmuTlbTest.RoundRobinOverwritesOldestWhenFull (0 ms)
+[ RUN      ] MmuTlbTest.FlushClearsEverything
+[       OK ] MmuTlbTest.FlushClearsEverything (0 ms)
+[ RUN      ] MmuTlbTest.FlushBeatsRefillInSameCycle
+[       OK ] MmuTlbTest.FlushBeatsRefillInSameCycle (0 ms)
+[ RUN      ] MmuTlbTest.LowestIndexWinsMegapageFirst
+[       OK ] MmuTlbTest.LowestIndexWinsMegapageFirst (0 ms)
+[ RUN      ] MmuTlbTest.LowestIndexWins4KiBFirst
+[       OK ] MmuTlbTest.LowestIndexWins4KiBFirst (0 ms)
+[ RUN      ] MmuTlbTest.RandomAgainstModel
+[       OK ] MmuTlbTest.RandomAgainstModel (7 ms)
+[----------] 9 tests from MmuTlbTest (7 ms total)
+
+[----------] Global test environment tear-down
+[==========] 9 tests from 1 test suite ran. (7 ms total)
+[  PASSED  ] 9 tests.

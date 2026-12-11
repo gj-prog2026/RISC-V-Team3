@@ -1,0 +1,41 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+[==========] Running 15 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 15 tests from TestExpCompare
+[ RUN      ] TestExpCompare.EqualExponents
+[       OK ] TestExpCompare.EqualExponents (0 ms)
+[ RUN      ] TestExpCompare.CSmallerByTen
+[       OK ] TestExpCompare.CSmallerByTen (0 ms)
+[ RUN      ] TestExpCompare.LastRealShift
+[       OK ] TestExpCompare.LastRealShift (0 ms)
+[ RUN      ] TestExpCompare.ClampAtMaxShift
+[       OK ] TestExpCompare.ClampAtMaxShift (0 ms)
+[ RUN      ] TestExpCompare.ClampFarAway
+[       OK ] TestExpCompare.ClampFarAway (0 ms)
+[ RUN      ] TestExpCompare.OneShiftLeft
+[       OK ] TestExpCompare.OneShiftLeft (0 ms)
+[ RUN      ] TestExpCompare.DExactlyZero
+[       OK ] TestExpCompare.DExactlyZero (0 ms)
+[ RUN      ] TestExpCompare.CMuchBigger
+[       OK ] TestExpCompare.CMuchBigger (0 ms)
+[ RUN      ] TestExpCompare.CHugeProductTiny
+[       OK ] TestExpCompare.CHugeProductTiny (0 ms)
+[ RUN      ] TestExpCompare.ZeroCUsesProductExponent
+[       OK ] TestExpCompare.ZeroCUsesProductExponent (0 ms)
+[ RUN      ] TestExpCompare.ZeroCWithPositiveD
+[       OK ] TestExpCompare.ZeroCWithPositiveD (0 ms)
+[ RUN      ] TestExpCompare.NegativeExpProd
+[       OK ] TestExpCompare.NegativeExpProd (0 ms)
+[ RUN      ] TestExpCompare.NegativeExpProdStillShifts
+[       OK ] TestExpCompare.NegativeExpProdStillShifts (0 ms)
+[ RUN      ] TestExpCompare.SweepEc
+[       OK ] TestExpCompare.SweepEc (0 ms)
+[ RUN      ] TestExpCompare.RandomAgainstModel
+[       OK ] TestExpCompare.RandomAgainstModel (1 ms)
+[----------] 15 tests from TestExpCompare (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 15 tests from 1 test suite ran. (1 ms total)
+[  PASSED  ] 15 tests.

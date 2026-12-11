@@ -1,0 +1,27 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/obj_dir'
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from TestFpRegfile
+[ RUN      ] TestFpRegfile.F0IsWritable
+[       OK ] TestFpRegfile.F0IsWritable (0 ms)
+[ RUN      ] TestFpRegfile.WriteAllReadBackAllPorts
+[       OK ] TestFpRegfile.WriteAllReadBackAllPorts (0 ms)
+[ RUN      ] TestFpRegfile.ThreeIndependentReads
+[       OK ] TestFpRegfile.ThreeIndependentReads (0 ms)
+[ RUN      ] TestFpRegfile.NoWriteWhenDisabled
+[       OK ] TestFpRegfile.NoWriteWhenDisabled (0 ms)
+[ RUN      ] TestFpRegfile.WriteOnlyTargetsAddr4
+[       OK ] TestFpRegfile.WriteOnlyTargetsAddr4 (0 ms)
+[ RUN      ] TestFpRegfile.WriteVisibleInSameCycle
+[       OK ] TestFpRegfile.WriteVisibleInSameCycle (0 ms)
+[ RUN      ] TestFpRegfile.Fa0TracksF10
+[       OK ] TestFpRegfile.Fa0TracksF10 (0 ms)
+[ RUN      ] TestFpRegfile.RandomAgainstModel
+[       OK ] TestFpRegfile.RandomAgainstModel (0 ms)
+[----------] 8 tests from TestFpRegfile (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 8 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 8 tests.

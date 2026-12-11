@@ -1,6 +1,5 @@
 # CPU Core Development Log
 
-[← Back to project plan](../../project_plans/plan_19Nov.md)
 
 This log covers the core RV32I datapath: how we planned it, which modules exist, and the decisions and problems we ran into while putting it together. The goal for this stage (18 – 24 Nov) is a working core that runs RV32I instructions as a 5-stage pipeline (Fetch → Decode → Execute → Memory → Writeback). The hazard unit is added after the core works.
 

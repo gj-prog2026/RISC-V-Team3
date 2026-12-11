@@ -1,0 +1,37 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/mdu/div/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/mdu/div/obj_dir'
+[==========] Running 13 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 13 tests from DivTopTest
+[ RUN      ] DivTopTest.ResetState
+[       OK ] DivTopTest.ResetState (0 ms)
+[ RUN      ] DivTopTest.SignCombinations
+[       OK ] DivTopTest.SignCombinations (0 ms)
+[ RUN      ] DivTopTest.ExactAndEqual
+[       OK ] DivTopTest.ExactAndEqual (0 ms)
+[ RUN      ] DivTopTest.DivideByZero
+[       OK ] DivTopTest.DivideByZero (0 ms)
+[ RUN      ] DivTopTest.Overflow
+[       OK ] DivTopTest.Overflow (0 ms)
+[ RUN      ] DivTopTest.EarlyOut
+[       OK ] DivTopTest.EarlyOut (0 ms)
+[ RUN      ] DivTopTest.BusyAndReadyDuringIter
+[       OK ] DivTopTest.BusyAndReadyDuringIter (0 ms)
+[ RUN      ] DivTopTest.HoldUntilReady
+[       OK ] DivTopTest.HoldUntilReady (0 ms)
+[ RUN      ] DivTopTest.SpecialHoldUntilReady
+[       OK ] DivTopTest.SpecialHoldUntilReady (0 ms)
+[ RUN      ] DivTopTest.FlushMidIter
+[       OK ] DivTopTest.FlushMidIter (0 ms)
+[ RUN      ] DivTopTest.FlushInDone
+[       OK ] DivTopTest.FlushInDone (0 ms)
+[ RUN      ] DivTopTest.BackToBackTags
+[       OK ] DivTopTest.BackToBackTags (0 ms)
+[ RUN      ] DivTopTest.Random
+[       OK ] DivTopTest.Random (18 ms)
+[----------] 13 tests from DivTopTest (18 ms total)
+
+[----------] Global test environment tear-down
+[==========] 13 tests from 1 test suite ran. (18 ms total)
+[  PASSED  ] 13 tests.

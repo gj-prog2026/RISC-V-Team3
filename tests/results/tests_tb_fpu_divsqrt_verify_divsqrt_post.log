@@ -1,0 +1,27 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/divsqrt/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/divsqrt/obj_dir'
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from PostTest
+[ RUN      ] PostTest.WalkthroughNormal
+[       OK ] PostTest.WalkthroughNormal (0 ms)
+[ RUN      ] PostTest.ExactNoSticky
+[       OK ] PostTest.ExactNoSticky (0 ms)
+[ RUN      ] PostTest.NegRemainderCorrectsToZero
+[       OK ] PostTest.NegRemainderCorrectsToZero (0 ms)
+[ RUN      ] PostTest.NegRemainderSticky
+[       OK ] PostTest.NegRemainderSticky (0 ms)
+[ RUN      ] PostTest.ExpBoundaries
+[       OK ] PostTest.ExpBoundaries (0 ms)
+[ RUN      ] PostTest.TinyShiftByThree
+[       OK ] PostTest.TinyShiftByThree (0 ms)
+[ RUN      ] PostTest.Clamp
+[       OK ] PostTest.Clamp (0 ms)
+[ RUN      ] PostTest.Random
+[       OK ] PostTest.Random (28 ms)
+[----------] 8 tests from PostTest (28 ms total)
+
+[----------] Global test environment tear-down
+[==========] 8 tests from 1 test suite ran. (28 ms total)
+[  PASSED  ] 8 tests.

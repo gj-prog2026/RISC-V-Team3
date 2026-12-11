@@ -1,0 +1,23 @@
+reset value 0      PASS
+reset shows 0      PASS
+write ok           PASS
+readback           PASS
+hex0 is 6          PASS
+hex5 is 1          PASS
+shows 123456       PASS
+24 bits            PASS
+shows ffffff       PASS
+digits 0-f         PASS
+dots off           PASS
+ready with valid   PASS
+no ready idle      PASS
+write 0x4 err      PASS
+byte write err     PASS
+value unchanged    PASS
+read 0x4 err       PASS
+half read err      PASS
+half read data 0   PASS
+word read no err   PASS
+reset clears       PASS
+21 checks
+SEG7 TB: ALL PASSED

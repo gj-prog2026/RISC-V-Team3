@@ -1,0 +1,25 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/mdu/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/mdu/obj_dir'
+[==========] Running 7 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 7 tests from MduTopTest
+[ RUN      ] MduTopTest.ResetState
+[       OK ] MduTopTest.ResetState (0 ms)
+[ RUN      ] MduTopTest.AllOpsRouted
+[       OK ] MduTopTest.AllOpsRouted (0 ms)
+[ RUN      ] MduTopTest.InReadyFollowsRoutedUnit
+[       OK ] MduTopTest.InReadyFollowsRoutedUnit (0 ms)
+[ RUN      ] MduTopTest.OutOfOrderCompletion
+[       OK ] MduTopTest.OutOfOrderCompletion (0 ms)
+[ RUN      ] MduTopTest.MultiplierPriorityAndHold
+[       OK ] MduTopTest.MultiplierPriorityAndHold (0 ms)
+[ RUN      ] MduTopTest.FlushBothUnits
+[       OK ] MduTopTest.FlushBothUnits (0 ms)
+[ RUN      ] MduTopTest.RandomMix
+[       OK ] MduTopTest.RandomMix (25 ms)
+[----------] 7 tests from MduTopTest (26 ms total)
+
+[----------] Global test environment tear-down
+[==========] 7 tests from 1 test suite ran. (27 ms total)
+[  PASSED  ] 7 tests.

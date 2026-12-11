@@ -1,0 +1,39 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/noncomp/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/noncomp/obj_dir'
+[==========] Running 14 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 14 tests from NoncompTest
+[ RUN      ] NoncompTest.SgnjPseudoInstructions
+[       OK ] NoncompTest.SgnjPseudoInstructions (0 ms)
+[ RUN      ] NoncompTest.SgnjKeepsNaNPayloadNoFlags
+[       OK ] NoncompTest.SgnjKeepsNaNPayloadNoFlags (0 ms)
+[ RUN      ] NoncompTest.CmpDirected
+[       OK ] NoncompTest.CmpDirected (0 ms)
+[ RUN      ] NoncompTest.CmpNaNFlags
+[       OK ] NoncompTest.CmpNaNFlags (0 ms)
+[ RUN      ] NoncompTest.MinMaxSignedZero
+[       OK ] NoncompTest.MinMaxSignedZero (0 ms)
+[ RUN      ] NoncompTest.MinMaxNaN
+[       OK ] NoncompTest.MinMaxNaN (0 ms)
+[ RUN      ] NoncompTest.MinMaxNegatives
+[       OK ] NoncompTest.MinMaxNegatives (0 ms)
+[ RUN      ] NoncompTest.ClassifyEveryClass
+[       OK ] NoncompTest.ClassifyEveryClass (0 ms)
+[ RUN      ] NoncompTest.RandomAllOps
+[       OK ] NoncompTest.RandomAllOps (23 ms)
+[ RUN      ] NoncompTest.ClassifyOneHotRandom
+[       OK ] NoncompTest.ClassifyOneHotRandom (3 ms)
+[ RUN      ] NoncompTest.HoldsResultWhenNotAccepted
+[       OK ] NoncompTest.HoldsResultWhenNotAccepted (0 ms)
+[ RUN      ] NoncompTest.BackToBack
+[       OK ] NoncompTest.BackToBack (0 ms)
+[ RUN      ] NoncompTest.FlushDropsResult
+[       OK ] NoncompTest.FlushDropsResult (0 ms)
+[ RUN      ] NoncompTest.IdleAfterReset
+[       OK ] NoncompTest.IdleAfterReset (0 ms)
+[----------] 14 tests from NoncompTest (27 ms total)
+
+[----------] Global test environment tear-down
+[==========] 14 tests from 1 test suite ran. (27 ms total)
+[  PASSED  ] 14 tests.

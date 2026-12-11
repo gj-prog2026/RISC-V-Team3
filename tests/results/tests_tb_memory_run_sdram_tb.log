@@ -1,0 +1,12 @@
+=== clock period 20 ns ===
+init done after 5045 cycles, 8 refreshes
+write took 3 cycles, read took 6 cycles
+refreshes while idle: 27
+SDRAM rule errors: 0
+SDRAM TB: ALL PASSED
+=== clock period 10 ns ===
+init done after 10070 cycles, 8 refreshes
+write took 4 cycles, read took 7 cycles
+refreshes while idle: 14
+SDRAM rule errors: 0
+SDRAM TB: ALL PASSED

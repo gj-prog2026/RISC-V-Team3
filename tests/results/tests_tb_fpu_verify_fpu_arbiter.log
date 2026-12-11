@@ -1,0 +1,27 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/obj_dir'
+[==========] Running 8 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 8 tests from TestArbiter
+[ RUN      ] TestArbiter.IdleGrantsNothing
+[       OK ] TestArbiter.IdleGrantsNothing (0 ms)
+[ RUN      ] TestArbiter.SingleRequester
+[       OK ] TestArbiter.SingleRequester (0 ms)
+[ RUN      ] TestArbiter.AllValidRotates
+[       OK ] TestArbiter.AllValidRotates (0 ms)
+[ RUN      ] TestArbiter.SkipsInvalid
+[       OK ] TestArbiter.SkipsInvalid (0 ms)
+[ RUN      ] TestArbiter.DropOutIsSkipped
+[       OK ] TestArbiter.DropOutIsSkipped (0 ms)
+[ RUN      ] TestArbiter.StallHoldsGrant
+[       OK ] TestArbiter.StallHoldsGrant (0 ms)
+[ RUN      ] TestArbiter.StallLocksAgainstNewRequester
+[       OK ] TestArbiter.StallLocksAgainstNewRequester (0 ms)
+[ RUN      ] TestArbiter.RandomAgainstModel
+[       OK ] TestArbiter.RandomAgainstModel (1 ms)
+[----------] 8 tests from TestArbiter (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 8 tests from 1 test suite ran. (1 ms total)
+[  PASSED  ] 8 tests.

@@ -1,0 +1,16 @@
+PASS lw 0x100 (miss) = 12345678
+PASS lw 0x100 (hit) = 12345678
+PASS lw 0x200 = f07f8211
+PASS lb 0x201 = ffffff82
+PASS lbu 0x201 = 00000082
+PASS lb 0x202 = 0000007f
+PASS lb 0x203 = fffffff0
+PASS lw 0x300 = 7ffe8001
+PASS lh 0x300 = ffff8001
+PASS lhu 0x300 = 00008001
+PASS lh 0x302 = 00007ffe
+PASS lw 0x300 after sb = 7ffeab01
+PASS lw 0x400 = aaaaaaaa
+PASS lw 0x500 = bbbbbbbb
+PASS lw 0x400 again = aaaaaaaa
+ALL TESTS PASSED

@@ -1,0 +1,35 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+[==========] Running 12 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 12 tests from TestSignLogic
+[ RUN      ] TestSignLogic.AllPositiveAdds
+[       OK ] TestSignLogic.AllPositiveAdds (0 ms)
+[ RUN      ] TestSignLogic.NegProductPositiveC
+[       OK ] TestSignLogic.NegProductPositiveC (0 ms)
+[ RUN      ] TestSignLogic.TwoNegativesMakePositive
+[       OK ] TestSignLogic.TwoNegativesMakePositive (0 ms)
+[ RUN      ] TestSignLogic.NegativeCOnly
+[       OK ] TestSignLogic.NegativeCOnly (0 ms)
+[ RUN      ] TestSignLogic.BothNegative
+[       OK ] TestSignLogic.BothNegative (0 ms)
+[ RUN      ] TestSignLogic.FmsubPositive
+[       OK ] TestSignLogic.FmsubPositive (0 ms)
+[ RUN      ] TestSignLogic.FmsubNegativeC
+[       OK ] TestSignLogic.FmsubNegativeC (0 ms)
+[ RUN      ] TestSignLogic.FnmsubPositive
+[       OK ] TestSignLogic.FnmsubPositive (0 ms)
+[ RUN      ] TestSignLogic.FnmsubNegativeA
+[       OK ] TestSignLogic.FnmsubNegativeA (0 ms)
+[ RUN      ] TestSignLogic.FnmaddPositive
+[       OK ] TestSignLogic.FnmaddPositive (0 ms)
+[ RUN      ] TestSignLogic.FnmaddAllNegative
+[       OK ] TestSignLogic.FnmaddAllNegative (0 ms)
+[ RUN      ] TestSignLogic.Exhaustive
+[       OK ] TestSignLogic.Exhaustive (0 ms)
+[----------] 12 tests from TestSignLogic (0 ms total)
+
+[----------] Global test environment tear-down
+[==========] 12 tests from 1 test suite ran. (0 ms total)
+[  PASSED  ] 12 tests.

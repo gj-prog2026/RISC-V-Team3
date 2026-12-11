@@ -1,0 +1,33 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/obj_dir'
+[==========] Running 11 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 11 tests from TestFPU
+[ RUN      ] TestFPU.RouteFmaAdd
+[       OK ] TestFPU.RouteFmaAdd (0 ms)
+[ RUN      ] TestFPU.RouteFmaMul
+[       OK ] TestFPU.RouteFmaMul (0 ms)
+[ RUN      ] TestFPU.RouteDiv
+[       OK ] TestFPU.RouteDiv (0 ms)
+[ RUN      ] TestFPU.RouteSqrt
+[       OK ] TestFPU.RouteSqrt (0 ms)
+[ RUN      ] TestFPU.RouteNoncomp
+[       OK ] TestFPU.RouteNoncomp (0 ms)
+[ RUN      ] TestFPU.RouteF2I
+[       OK ] TestFPU.RouteF2I (0 ms)
+[ RUN      ] TestFPU.RouteI2F
+[       OK ] TestFPU.RouteI2F (0 ms)
+[ RUN      ] TestFPU.InReadyPerUnit
+[       OK ] TestFPU.InReadyPerUnit (0 ms)
+[ RUN      ] TestFPU.ArbitrationNoLoss
+[       OK ] TestFPU.ArbitrationNoLoss (0 ms)
+[ RUN      ] TestFPU.FlushAllUnits
+[       OK ] TestFPU.FlushAllUnits (0 ms)
+[ RUN      ] TestFPU.FlushSameCycle
+[       OK ] TestFPU.FlushSameCycle (0 ms)
+[----------] 11 tests from TestFPU (1 ms total)
+
+[----------] Global test environment tear-down
+[==========] 11 tests from 1 test suite ran. (1 ms total)
+[  PASSED  ] 11 tests.

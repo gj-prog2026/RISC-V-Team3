@@ -1,0 +1,35 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+make: Nothing to be done for 'default'.
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/fpu/fma/obj_dir'
+[==========] Running 12 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 12 tests from TestLzc
+[ RUN      ] TestLzc.AllZero
+[       OK ] TestLzc.AllZero (0 ms)
+[ RUN      ] TestLzc.TopBitSet
+[       OK ] TestLzc.TopBitSet (0 ms)
+[ RUN      ] TestLzc.AllOnes
+[       OK ] TestLzc.AllOnes (0 ms)
+[ RUN      ] TestLzc.BottomBitOnly
+[       OK ] TestLzc.BottomBitOnly (0 ms)
+[ RUN      ] TestLzc.Bit74
+[       OK ] TestLzc.Bit74 (0 ms)
+[ RUN      ] TestLzc.Bit64
+[       OK ] TestLzc.Bit64 (0 ms)
+[ RUN      ] TestLzc.Bit63
+[       OK ] TestLzc.Bit63 (0 ms)
+[ RUN      ] TestLzc.Bit32
+[       OK ] TestLzc.Bit32 (0 ms)
+[ RUN      ] TestLzc.Bit31
+[       OK ] TestLzc.Bit31 (0 ms)
+[ RUN      ] TestLzc.LowerBitsIgnored
+[       OK ] TestLzc.LowerBitsIgnored (0 ms)
+[ RUN      ] TestLzc.EveryPosition
+[       OK ] TestLzc.EveryPosition (0 ms)
+[ RUN      ] TestLzc.RandomAgainstModel
+[       OK ] TestLzc.RandomAgainstModel (2 ms)
+[----------] 12 tests from TestLzc (3 ms total)
+
+[----------] Global test environment tear-down
+[==========] 12 tests from 1 test suite ran. (3 ms total)
+[  PASSED  ] 12 tests.

@@ -484,21 +484,21 @@ make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/
 [----------] 5 tests from CpuTestbench
 [ RUN      ] CpuTestbench.TestAddiBne
 Loading rom.
-[       OK ] CpuTestbench.TestAddiBne (240 ms)
+[       OK ] CpuTestbench.TestAddiBne (135 ms)
 [ RUN      ] CpuTestbench.TestLiAdd
 Loading rom.
-[       OK ] CpuTestbench.TestLiAdd (180 ms)
+[       OK ] CpuTestbench.TestLiAdd (109 ms)
 [ RUN      ] CpuTestbench.TestLbuSb
 Loading rom.
-[       OK ] CpuTestbench.TestLbuSb (147 ms)
+[       OK ] CpuTestbench.TestLbuSb (126 ms)
 [ RUN      ] CpuTestbench.TestJalRet
 Loading rom.
-[       OK ] CpuTestbench.TestJalRet (122 ms)
+[       OK ] CpuTestbench.TestJalRet (153 ms)
 [ RUN      ] CpuTestbench.TestPdf
 Loading rom.
-[       OK ] CpuTestbench.TestPdf (10941 ms)
-[----------] 5 tests from CpuTestbench (11632 ms total)
+[       OK ] CpuTestbench.TestPdf (8303 ms)
+[----------] 5 tests from CpuTestbench (8829 ms total)
 
 [----------] Global test environment tear-down
-[==========] 5 tests from 1 test suite ran. (11632 ms total)
+[==========] 5 tests from 1 test suite ran. (8829 ms total)
 [  PASSED  ] 5 tests.

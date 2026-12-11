@@ -1,0 +1,48 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/uart/obj_dir'
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow     -std=c++17  -std=gnu++17 -Os -c -o uart_top_tb.o ../uart_top_tb.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow     -std=c++17  -std=gnu++17 -Os -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+/usr/bin/perl /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vuart_top.cpp Vuart_top___024root__DepSet_h647a6929__0.cpp Vuart_top__ConstPool_0.cpp Vuart_top___024root__Slow.cpp Vuart_top___024root__DepSet_h647a6929__0__Slow.cpp Vuart_top__Syms.cpp > Vuart_top__ALL.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow     -std=c++17  -std=gnu++17 -Os -c -o Vuart_top__ALL.o Vuart_top__ALL.cpp
+echo "" > Vuart_top__ALL.verilator_deplist.tmp
+Archive ar -rcs Vuart_top__ALL.a Vuart_top__ALL.o
+g++    uart_top_tb.o verilated.o Vuart_top__ALL.a   -lgtest -lpthread    -o Vuart_top
+rm Vuart_top__ALL.verilator_deplist.tmp
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/uart/obj_dir'
+[==========] Running 15 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 15 tests from UartTopTest
+[ RUN      ] UartTopTest.ResetState
+[       OK ] UartTopTest.ResetState (0 ms)
+[ RUN      ] UartTopTest.ReadDataUpperBitsZero
+[       OK ] UartTopTest.ReadDataUpperBitsZero (0 ms)
+[ RUN      ] UartTopTest.TxSendsFrame
+[       OK ] UartTopTest.TxSendsFrame (0 ms)
+[ RUN      ] UartTopTest.TxBitTiming
+[       OK ] UartTopTest.TxBitTiming (0 ms)
+[ RUN      ] UartTopTest.ThreBeforeTemt
+[       OK ] UartTopTest.ThreBeforeTemt (0 ms)
+[ RUN      ] UartTopTest.LoopbackRoundTrip
+[       OK ] UartTopTest.LoopbackRoundTrip (1 ms)
+[ RUN      ] UartTopTest.RxReceivesFrame
+[       OK ] UartTopTest.RxReceivesFrame (0 ms)
+[ RUN      ] UartTopTest.RxIgnoresGlitch
+[       OK ] UartTopTest.RxIgnoresGlitch (0 ms)
+[ RUN      ] UartTopTest.RxFramingError
+[       OK ] UartTopTest.RxFramingError (0 ms)
+[ RUN      ] UartTopTest.RxBreak
+[       OK ] UartTopTest.RxBreak (0 ms)
+[ RUN      ] UartTopTest.RxOverrunKeepsOldByte
+[       OK ] UartTopTest.RxOverrunKeepsOldByte (0 ms)
+[ RUN      ] UartTopTest.IrqRxData
+[       OK ] UartTopTest.IrqRxData (0 ms)
+[ RUN      ] UartTopTest.IrqThre
+[       OK ] UartTopTest.IrqThre (0 ms)
+[ RUN      ] UartTopTest.IrqPriority
+[       OK ] UartTopTest.IrqPriority (0 ms)
+[ RUN      ] UartTopTest.NewDivisor
+[       OK ] UartTopTest.NewDivisor (0 ms)
+[----------] 15 tests from UartTopTest (3 ms total)
+
+[----------] Global test environment tear-down
+[==========] 15 tests from 1 test suite ran. (3 ms total)
+[  PASSED  ] 15 tests.

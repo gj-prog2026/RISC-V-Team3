@@ -30,3 +30,21 @@ addi_bne         0xFE       PASS     780
 li_add           0x3E8      PASS     7
 lbu_sub          0x12C      PASS     24
 jal_ret          0x35       PASS     28
+pdf              0x3C03     PASS     200632
+fencei           0xF1       PASS     104
+atomics          0xA7       PASS     106
+mdu              0x600D     PASS     292
+fpu_arith        0x600D     PASS     177
+fpu_cvt          0x600D     PASS     100
+fpu_csr_mem      0x600D     PASS     208
+fpu_nonblock     0x600D     PASS     276
+fpu_older_write  0x600D     PASS     168
+fpu_pid          0x600D     PASS     23834
+branch_pred      0x600D     PASS     566
+priv_csr         0x600D     PASS     179
+priv_trap        0x600D     PASS     326
+priv_irq         0x600D     PASS     1231
+mmu              0x600D     PASS     383
+pmp              0x600D     PASS     366
+
+All 42 runs passed.

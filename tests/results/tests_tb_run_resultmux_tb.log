@@ -1,0 +1,18 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/obj_dir/resultmux'
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o resultmux_tb.o /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/resultmux_tb.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+/usr/bin/perl /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vresultmux.cpp Vresultmux___024root__DepSet_h47d3a265__0.cpp Vresultmux___024root__Slow.cpp Vresultmux___024root__DepSet_h47d3a265__0__Slow.cpp Vresultmux__Syms.cpp > Vresultmux__ALL.cpp
+echo "" > Vresultmux__ALL.verilator_deplist.tmp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=0 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=0 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vresultmux__ALL.o Vresultmux__ALL.cpp
+Archive ar -rcs Vresultmux__ALL.a Vresultmux__ALL.o
+g++    resultmux_tb.o verilated.o Vresultmux__ALL.a      -o Vresultmux
+rm Vresultmux__ALL.verilator_deplist.tmp
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/obj_dir/resultmux'
+PASS  resultsrc=0  ALUResult  expected=aaaa0001 got=aaaa0001
+PASS  resultsrc=1  LoadData   expected=bbbb0002 got=bbbb0002
+PASS  resultsrc=2  PCPlus4    expected=00001004 got=00001004
+PASS  resultsrc=3  unused     expected=00000000 got=00000000
+PASS  resultsrc=0  lui        expected=12345000 got=12345000
+PASS  resultsrc=0  auipc      expected=00002000 got=00002000
+
+ALL TESTS PASSED

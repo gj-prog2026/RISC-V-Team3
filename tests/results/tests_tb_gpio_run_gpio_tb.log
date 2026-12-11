@@ -1,0 +1,22 @@
+reset leds off     PASS
+led write ok       PASS
+led pins           PASS
+led readback       PASS
+led 10 bits        PASS
+sw after 1 clk     PASS
+sw after 2 clk     PASS
+key0 pressed       PASS
+both pressed       PASS
+ready with valid   PASS
+no ready idle      PASS
+write sw err       PASS
+write key err      PASS
+byte write err     PASS
+leds unchanged     PASS
+read 0xc err       PASS
+half read err      PASS
+half read data 0   PASS
+word read no err   PASS
+reset clears       PASS
+20 checks
+GPIO TB: ALL PASSED

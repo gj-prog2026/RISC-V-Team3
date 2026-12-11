@@ -1,0 +1,5 @@
+uart DATA_CACHE=0: PASS (547 cycles)
+plic DATA_CACHE=0: PASS (547 cycles)
+uart DATA_CACHE=1: PASS (566 cycles)
+plic DATA_CACHE=1: PASS (566 cycles)
+4 passed, 0 failed

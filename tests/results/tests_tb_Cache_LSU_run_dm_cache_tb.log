@@ -1,0 +1,30 @@
+make: Entering directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/obj_dir'
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o dm_cache_tb.o /home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/tests/tb/Cache_LSU/directmap/dm_cache_tb.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated.o /usr/local/share/verilator/include/verilated.cpp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o verilated_vcd_c.o /usr/local/share/verilator/include/verilated_vcd_c.cpp
+/usr/bin/perl /usr/local/share/verilator/bin/verilator_includer -DVL_INCLUDE_OPT=include Vdm_cache_tb_top.cpp Vdm_cache_tb_top___024root__DepSet_hd11a3ceb__0.cpp Vdm_cache_tb_top__Trace__0.cpp Vdm_cache_tb_top__ConstPool_0.cpp Vdm_cache_tb_top___024root__Slow.cpp Vdm_cache_tb_top___024root__DepSet_hd11a3ceb__0__Slow.cpp Vdm_cache_tb_top__Syms.cpp Vdm_cache_tb_top__Trace__0__Slow.cpp > Vdm_cache_tb_top__ALL.cpp
+echo "" > Vdm_cache_tb_top__ALL.verilator_deplist.tmp
+ccache g++  -I.  -MMD -I/usr/local/share/verilator/include -I/usr/local/share/verilator/include/vltstd -DVM_COVERAGE=0 -DVM_SC=0 -DVM_TRACE=1 -DVM_TRACE_FST=0 -DVM_TRACE_VCD=1 -faligned-new -fcf-protection=none -Wno-bool-operation -Wno-sign-compare -Wno-uninitialized -Wno-unused-but-set-variable -Wno-unused-parameter -Wno-unused-variable -Wno-shadow      -std=gnu++17 -Os -c -o Vdm_cache_tb_top__ALL.o Vdm_cache_tb_top__ALL.cpp
+Archive ar -rcs Vdm_cache_tb_top__ALL.a Vdm_cache_tb_top__ALL.o
+g++    dm_cache_tb.o verilated.o verilated_vcd_c.o Vdm_cache_tb_top__ALL.a      -o Vdm_cache_tb_top
+rm Vdm_cache_tb_top__ALL.verilator_deplist.tmp
+make: Leaving directory '/home/usergingerj07/Documents/iac/lab0-devtools/autumn/workspace/cpu/RISC-V-Team3-mcu/obj_dir'
+PASS: no stall when idle
+PASS: write miss stalls 2
+PASS: read after write miss is a miss
+PASS: read miss data
+PASS: read hit no stall
+PASS: read hit data
+PASS: write hit stalls 2
+PASS: read after write hit
+PASS: load B miss
+PASS: A evicted, memory has write-through value
+PASS: B evicted again
+PASS: sb byte 1
+PASS: sh upper half
+PASS: byte writes reached memory
+PASS: sb on miss
+PASS: miss after reset
+PASS: random test
+
+0 failed
