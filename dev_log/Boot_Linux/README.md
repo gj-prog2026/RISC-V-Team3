@@ -285,6 +285,6 @@ A loopback test (`tests/asm/uart1.s`) sends bytes through UART1 and checks they 
 2. With the 10 ms gap, the readings arrive in Linux on Board B and follow the tilt of Board C (PMP not enabled yet).
 3. The same output with PMP enabled on Board B.
 
-Video: [Board C's readings arriving in Linux on Board B](demo/two_fpga_uart_accel_run.mp4)
+Video: [Board C's readings arriving in Linux on Board B](../Connect_FPGAs/two_fpga_uart_accel_run.mp4)
 
 The odd character can still be dropped. The proper fix is the same as for the console: a receive FIFO in the UART.
