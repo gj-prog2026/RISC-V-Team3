@@ -36,12 +36,6 @@ The relevant formats from the RISC-V privileged spec (Vol. II, Sv32 section):
 
 **The page table is a 2-level tree.** Each table is exactly one 4 KiB page holding 1024 PTEs of 4 bytes each. `satp.PPN` points at the root table.
 
-```
-satp.PPN ──► root table (level 1)                 level-0 table
-             entry [VPN[1]] ──── pointer ───────► entry [VPN[0]] ──── leaf ──► PPN of a 4 KiB page
-                           └──── leaf ──► PPN of a 4 MiB megapage
-```
-
 1. Read the root table at index `VPN[1]`.
 2. If that PTE is a **leaf**, the walk is done and the page is a 4 MiB **megapage**.
 3. If it is a **pointer**, read the level-0 table it points to, at index `VPN[0]`. That PTE must be a leaf (a normal 4 KiB page).
@@ -65,24 +59,6 @@ The walker is split into two sequential and two combinational modules:
 | `ptw_addr` | combinational | computes the address of the PTE to read |
 | `pte_decode` | combinational | looks at the PTE and says pointer, leaf or fault |
 | `ptw_top` | wrapper | connects the four and exposes the refill/fault outputs |
-
-```
- req_valid_i ─────────────────────────────►┌──────────┐── mem_req_o ───────────────► memory
- flush_i ─────────────────────────────────►│ ptw_fsm  │◄─ mem_ready_i, mem_rvalid_i, mem_err_i
-                                           │          │── refill_o, page_fault_o, access_fault_o, busy_o
-                                           └──────────┘
-                                   start, pte_load, descend │     ▲ is_ptr, is_leaf, fault
-                                                            ▼     │
- req_vpn_i, req_is_inst_i, ─────────────►┌──────────┐  pte  ┌────────────┐
- req_is_store_i                          │ ptw_regs │──────►│ pte_decode │── ppn, mega ──► refill_*_o
- mem_rdata_i ───────────────────────────►│          │       └────────────┘
-                                         └──────────┘
-                                       vpn, level │  pte[31:10]
-                                                  ▼
- satp_ppn_i ─────────────────────────────►┌──────────┐
-                                          │ ptw_addr │── mem_addr_o (34 bits) ──► memory
-                                          └──────────┘
-```
 
 ---
 
@@ -180,15 +156,10 @@ The **G bit** is ignored. We don't use ASIDs, so `sfence.vma` always clears the 
 | `AF` | pulse `access_fault_o` | `IDLE` |
 | `DRAIN` | a flush arrived while a read was in flight: wait for its response and throw it away | `IDLE` on `mem_rvalid_i` |
 
-```
-        req_valid_i                  mem_ready_i
- IDLE ─────────────► REQ ─────────────────────────► WAIT ──── rvalid & err ───► AF ──► IDLE
-  ▲                   ▲                              │
-  │                   │ pointer (descend)            │ rvalid
-  │                   └──────────────────────────── CHECK ──── fault ─────────► PF ──► IDLE
-  │                                                  │
-  └──────────────────────────────────────────────── DONE ◄──── leaf
-```
+FSM sketch:
+![alt text](images/ptw_fsm.jpeg)
+
+> Warning: This was the initial FSM before booting the Linux - there is a bug here which was fixed in the boot Linux tests, please refer to the following link () to see
 
 `busy_o` is simply `state != IDLE`.
 

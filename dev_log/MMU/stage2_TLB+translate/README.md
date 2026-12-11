@@ -18,29 +18,6 @@ Stage 1 built the page table walker. It can find a translation, but it needs sev
 
 ![MMU top structure](../mmu_top_structure.jpeg)
 
-```
-                     satp_mode_i, priv_i, mprv_i, mpp_i
-                                  │
-                         ┌────────▼─────────┐
-                         │ mmu_translate_en │── if_en, mem_en, data_priv
-                         └──────────────────┘
-
- FETCH SIDE
- if_va_i ─┬─► ITLB (16) ── hit, ppn, mega, perm ─┬─► mmu_perm_check ── i_perm_fault ──┐
-          │                                      └─► mmu_pa_form ──────► if_pa_o      │
-          │                                            └── i_pa_fault ────────────────┤
-          │                                                                           │
- MEMORY SIDE                                                                          ▼
- mem_va_i ┬─► DTLB (16) ── hit, ppn, mega, perm ─┬─► mmu_perm_check ── d_perm_fault ─► mmu_fault ─► if_fault/cause/tval/stall
-          │                                      └─► mmu_pa_form ──────► mem_pa_o      │           mem_fault/cause/tval/stall
-          │                                            └── d_pa_fault ────────────────┤
-          │                                                                           │
-          │        i_miss, d_miss         req                                         │
-          └──────────────────► mmu_walk_arb ───► ptw_top (stage 1) ── walk pf / af ───┘
-                                                  │    ▲
-                         refill (to ITLB or DTLB) ┘    └── ptw_mem_* ◄─► memory
-```
-
 | Module | Kind | Job |
 |---|---|---|
 | `mmu_translate_en` | comb | decide whether fetch and data accesses are translated, and at which privilege |

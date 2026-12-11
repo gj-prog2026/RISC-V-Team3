@@ -12,11 +12,7 @@ It's a stripped-down 16550: **no FIFOs, no parity, always 8N1** (8 data bits, no
 
 When nothing is being sent the line sits at **1** (idle). Each byte is sent as a **frame**:
 
-```
- idle ‾‾‾‾‾|_____|  d0 |  d1 |  d2 |  d3 |  d4 |  d5 |  d6 |  d7 |‾‾‾‾‾‾‾‾‾‾‾ idle
-           start                                             stop
-           (0)       data bits, LSB first                    (1)
-```
+![bit frame](images/uart_bit_frame.jpeg)
 
 - **start bit** (0): the falling edge tells the receiver a frame is starting.
 - **8 data bits**, least significant bit first.
@@ -39,22 +35,6 @@ There is no clock wire. Both sides only agree on the **baud rate** (bits per sec
 | `uart_status` | sequential + comb | builds LSR and IIR, decides the interrupt and drives `irq_o` |
 | `uart_top` | wrapper | connects the five, ties MSR to a constant, zero-extends read data to 32 bits |
 
-```
- wr_en_i, rd_en_i,          ┌────────────┐
- addr_i[4:2], wdata_i[7:0] ►│  uart_reg  │──► rdata_o (zero-extended to 32 bits)
-                            └────────────┘
-                               │   ▲  ▲
-       divisor ────────────────┘   │  └──── lsr, iir ◄─────────────── uart_status
-       thr_we, wbyte, lcr_frame ──────────► uart_tx                   (+ ier, iir_rd, thr_we)
-       rbr_pop, lsr_rd, loopback ─────────► uart_rx
-                                   └─────── rbr ◄──────────────────── uart_rx
-
- uart_baud ── tick ──► uart_tx, uart_rx
-
- uart_tx ── tx ──┬──► tx_o                 uart_tx ── thre, temt ──────► uart_status
-                 └──► uart_rx (loopback)   uart_rx ── dr, oe, fe, bi ──► uart_status
- rx_i ───────────────► uart_rx             uart_status ── irq_o ───────► interrupt controller
-```
 
 ---
 
@@ -296,15 +276,7 @@ The clear checks `id`, so reading IIR while a higher-priority cause is showing d
 
 ## 9. Modem status (`uart_top`)
 
-The DE10-Lite has no modem lines, so MSR is a constant:
-
-```
-MSR = 8'b1011_0000
-         │ ││
-         │ │└── [4] CTS: clear to send (allowed to send)
-         │ └─── [5] DSR: data set ready (other end switched on)
-         └───── [7] DCD: carrier detect (connected to the other end)
-```
+The DE10-Lite has no modem (modulation and demodulation) lines, so MSR is a constant.
 
 In theory nothing reads it. But if a driver turns on hardware flow control by accident, it waits for CTS = 1 before sending. Tying MSR as if a modem is always there, switched on and ready means it never gets stuck in that wait.
 
@@ -365,11 +337,3 @@ The testbench (`uart_top_tb.cpp`) talks to the UART only through its ports, the 
 | Modem lines / modem status interrupt | not implemented, MSR is a constant `0xB0` |
 | Character timeout interrupt | not needed without an RX FIFO |
 
----
-
-## 12. Next steps
-
-- **Memory map:** give the UART a base address in the SoC address map, decode `wr_en_i`/`rd_en_i` from the LSU's uncached accesses, and make sure loads to it are never speculative (section 4.3).
-- **Interrupt:** connect `irq_o` to the PLIC so the S-mode console driver can use interrupts instead of polling.
-- **Device tree:** describe it as `ns16550a` with `reg-shift = <2>`, `reg-io-width = <4>` and `clock-frequency = <50000000>`.
-- **FPGA:** connect `tx_o`/`rx_i` to the DE10-Lite GPIO pins and a USB-serial adapter, and check the output on a terminal at 115200 baud.
